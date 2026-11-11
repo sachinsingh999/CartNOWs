@@ -1,4 +1,5 @@
 import cron from "node-cron";
+import mongoose from "mongoose";
 import { v2 as cloudinary } from "cloudinary";
 import dailyDealCacheModel from "../models/dailyDealCacheModel.js";
 import dealOfDayModel from "../models/dealOfDayModel.js";
@@ -223,11 +224,13 @@ export const initDealCron = () => {
     await preloadTodayDealImage();
   });
 
-  // Also check immediately on boot asynchronously (with 3s buffer for DB connection)
+  // Also check immediately on boot asynchronously once DB is ready
   setTimeout(() => {
-    preloadTodayDealImage().catch((err) => {
-      console.warn("[DealCron] Initial startup preload check note:", err.message);
-    });
-  }, 3000);
+    if (mongoose.connection.readyState === 1) {
+      preloadTodayDealImage().catch((err) => {
+        console.warn("[DealCron] Initial startup preload check note:", err.message);
+      });
+    }
+  }, 4000);
 };
 

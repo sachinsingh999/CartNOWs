@@ -6,6 +6,7 @@ import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from "lucide-react"
 
 // Context providers
 import { SystemProvider } from "./context/SystemContext";
+import { FestivalProvider } from "./context/FestivalContext";
 
 // Modular structural components
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -21,8 +22,7 @@ const About = React.lazy(() => import("./pages/About"));
 const Product = React.lazy(() => import("./pages/Product"));
 const AudienceCatalog = React.lazy(() => import("./pages/AudienceCatalog"));
 const CatalogDetail = React.lazy(() => import("./pages/CatalogDetail"));
-const Login = React.lazy(() => import("./pages/Login"));
-const Signup = React.lazy(() => import("./pages/Signup"));
+const Auth = React.lazy(() => import("./pages/Auth"));
 const ProductDetail = React.lazy(() => import("./pages/ProductDetail"));
 const Cart = React.lazy(() => import("./pages/Cart"));
 const PlaceOrder = React.lazy(() => import("./pages/PlaceOrder"));
@@ -48,8 +48,9 @@ const TermsAndPolicy = React.lazy(() => import("./pages/TermsAndPolicy"));
 
 const App = () => {
   return (
-    <SystemProvider>
-      <ErrorBoundary>
+    <FestivalProvider>
+      <SystemProvider>
+        <ErrorBoundary>
         <ToastContainer
           position="top-right"
           autoClose={3000}
@@ -102,9 +103,9 @@ const App = () => {
         />
 
         <Suspense fallback={
-          <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 bg-slate-50 dark:bg-slate-950 text-slate-500 font-mono text-xs uppercase tracking-widest">
-            <div className="w-8 h-8 rounded-full border-2 border-slate-300 border-t-slate-800 dark:border-slate-800 dark:border-t-slate-300 animate-spin" />
-            <span>Loading Page...</span>
+          <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3.5 bg-slate-50/50 dark:bg-slate-950/50 text-slate-500 text-xs font-semibold select-none">
+            <div className="w-9 h-9 rounded-full border-2 border-slate-200 dark:border-slate-800 border-t-[#FF5722] dark:border-t-[#FF5722] animate-spin" />
+            <span className="tracking-wider uppercase text-[11px] text-slate-400 dark:text-slate-500 font-bold">Loading Page...</span>
           </div>
         }>
           <Routes>
@@ -142,9 +143,9 @@ const App = () => {
 
               {/* Auth Guest-Only Routes */}
               <Route element={<PublicRoute />}>
-                <Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<Signup />} />
-                <Route path="/register" element={<Signup />} />
+                <Route path="/login" element={<Auth initialMode="login" />} />
+                <Route path="/signup" element={<Auth initialMode="signup" />} />
+                <Route path="/register" element={<Auth initialMode="signup" />} />
               </Route>
 
               {/* Customer Private Routes */}
@@ -170,6 +171,7 @@ const App = () => {
         </Suspense>
       </ErrorBoundary>
     </SystemProvider>
+    </FestivalProvider>
   );
 };
 

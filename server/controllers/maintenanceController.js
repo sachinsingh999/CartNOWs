@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import maintenanceModel from "../models/maintenanceModel.js";
 import auditLogModel from "../models/auditLogModel.js";
 
@@ -9,22 +10,31 @@ export const getMaintenanceSettingsCached = async () => {
   if (maintenanceCache) {
     return maintenanceCache;
   }
-  let settings = await maintenanceModel.findOne({});
-  if (!settings) {
-    settings = await maintenanceModel.create({
-      enabled: false,
-      title: "CartNOW is Under Maintenance",
-      message: "We are improving our services. Please check back shortly.",
-      estimatedReturn: null,
-      bannerImage: "",
-      contactEmail: "support@cartnow.com",
-      contactPhone: "+91 9988776655",
-      whitelistIps: [],
-      updatedBy: "System"
-    });
+  // If database is not connected, do not block incoming requests with a buffering timeout
+  if (mongoose.connection.readyState !== 1) {
+    return null;
   }
-  maintenanceCache = settings;
-  return settings;
+  try {
+    let settings = await maintenanceModel.findOne({});
+    if (!settings) {
+      settings = await maintenanceModel.create({
+        enabled: false,
+        title: "CartNOW is Under Maintenance",
+        message: "We are improving our services. Please check back shortly.",
+        estimatedReturn: null,
+        bannerImage: "",
+        contactEmail: "support@cartnow.com",
+        contactPhone: "+91 9988776655",
+        whitelistIps: [],
+        updatedBy: "System"
+      });
+    }
+    maintenanceCache = settings;
+    return settings;
+  } catch (error) {
+    console.warn("Could not query maintenance settings:", error.message);
+    return null;
+  }
 };
 
 export const clearMaintenanceCache = () => {
@@ -59,10 +69,25 @@ const writeAuditLog = async (req, action, target, details) => {
 export const getMaintenancePublic = async (req, res) => {
   try {
     const settings = await getMaintenanceSettingsCached();
-    
+    if (!settings) {
+      return res.json({
+        success: true,
+        settings: {
+          enabled: false,
+          title: "CartNOW",
+          message: "",
+          estimatedReturn: null,
+          bannerImage: "",
+          contactEmail: "support@cartnow.com",
+          contactPhone: "+91 9988776655",
+          isWhitelisted: false
+        }
+      });
+    }
+
     // Check if client IP is whitelisted
     const clientIp = req.headers["x-forwarded-for"] || req.socket.remoteAddress || "";
-    const isIpWhitelisted = settings.whitelistIps.some(ip => {
+    const isIpWhitelisted = Array.isArray(settings.whitelistIps) && settings.whitelistIps.some(ip => {
       const cleanedIp = ip.trim();
       return cleanedIp && (clientIp.includes(cleanedIp) || cleanedIp.includes(clientIp));
     });
@@ -70,14 +95,14 @@ export const getMaintenancePublic = async (req, res) => {
     return res.json({
       success: true,
       settings: {
-        enabled: settings.enabled,
+        enabled: settings.enabled || false,
         title: settings.title,
         message: settings.message,
         estimatedReturn: settings.estimatedReturn,
         bannerImage: settings.bannerImage,
         contactEmail: settings.contactEmail,
         contactPhone: settings.contactPhone,
-        isWhitelisted: isIpWhitelisted
+        isWhitelisted: Boolean(isIpWhitelisted)
       }
     });
   } catch (error) {
@@ -89,7 +114,15 @@ export const getMaintenancePublic = async (req, res) => {
 export const getMaintenanceAdmin = async (req, res) => {
   try {
     const settings = await getMaintenanceSettingsCached();
-    return res.json({ success: true, settings });
+    return res.json({
+      success: true,
+      settings: settings || {
+        enabled: false,
+        title: "CartNOW is Under Maintenance",
+        message: "We are improving our services. Please check back shortly.",
+        whitelistIps: []
+      }
+    });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }

@@ -22,6 +22,8 @@ import {
   Flame,
   ShieldCheck,
   Sparkles,
+  Palette,
+  Eye,
   Image as ImageIcon
 } from "lucide-react";
 
@@ -68,9 +70,12 @@ const Sidebar = ({ isCollapsed, isMobileOpen, setIsMobileOpen }) => {
     {
       title: "Marketing & Campaigns",
       links: [
+        { path: "/festivals", label: "Festival Themes", icon: Palette, permission: "promos" },
         { path: "/hero-slideshow", label: "Hero Models", icon: Sparkles, permission: "promos" },
         { path: "/banners", label: "Hero Banners", icon: Megaphone, permission: "promos" },
         { path: "/brand-posters", label: "Brand Posters", icon: Award, permission: "promos" },
+        { path: "/curated-looks", label: "Curated Looks", icon: Eye, permission: "promos" },
+        { path: "/seller-spotlight", label: "Seller Spotlight", icon: Sparkles, permission: "promos" },
         { path: "/deal-of-the-day", label: "Deal of Day", icon: Flame, permission: "promos" },
         { path: "/featured-showcase", label: "Featured Deals", icon: Award, permission: "promos" },
         { path: "/promo-banners", label: "Ad Banners", icon: ImageIcon, permission: "promos" },

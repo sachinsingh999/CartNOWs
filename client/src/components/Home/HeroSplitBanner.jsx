@@ -18,7 +18,7 @@ import BrandLogo from "../BrandLogo";
 import { toast } from "react-toastify";
 
 // Hero Model Cutout Assets
-import heroSlide1 from "../../assets/hero_slide_1.webp";
+const heroSlide1 = "/hero_slide_1.webp";
 import heroSlide2 from "../../assets/hero_slide_2.webp";
 import heroSlide3 from "../../assets/hero_slide_3.webp";
 import heroSlide4 from "../../assets/hero_slide_4.webp";
@@ -294,9 +294,9 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
             }
 
               const rawImgUrl = asset.imageUrl?.startsWith("http") ? asset.imageUrl : `${backendUrl}${asset.imageUrl}`;
-              // Deliver high-res uncut image without trimming any borders or subjects
+              // Cleanly trim any transparent canvas borders and stray edge artifacts
               const trimmedImgUrl = rawImgUrl.includes("res.cloudinary.com") && rawImgUrl.includes("/image/upload/")
-                ? rawImgUrl.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_1100/")
+                ? rawImgUrl.replace("/image/upload/", "/image/upload/e_trim,f_auto,q_auto,w_1100/")
                 : getOptimizedImageUrl(rawImgUrl, { width: 1100, quality: 85 });
 
               return {
@@ -364,6 +364,34 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
+  // Touch swipe support for mobile
+  const touchStartX = React.useRef(null);
+  const touchEndX = React.useRef(null);
+
+  const handleTouchStart = (e) => {
+    if (e.targetTouches && e.targetTouches[0]) {
+      touchStartX.current = e.targetTouches[0].clientX;
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    if (e.targetTouches && e.targetTouches[0]) {
+      touchEndX.current = e.targetTouches[0].clientX;
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const diff = touchStartX.current - touchEndX.current;
+    if (diff > 45) {
+      nextSlide();
+    } else if (diff < -45) {
+      prevSlide();
+    }
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
+
   const activeSlide = slides[currentSlide] || slides[0];
 
   return (
@@ -375,6 +403,9 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
         className="relative w-full h-full min-h-[380px] sm:min-h-[420px] lg:min-h-[470px] overflow-hidden group"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
         <div
           className="relative w-full h-full rounded-none border-0 bg-[#FAF7F2] dark:bg-slate-950 overflow-hidden shadow-none transition-colors duration-500"
@@ -384,52 +415,84 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
             <div className={`w-full h-full rounded-full ${activeSlide.glowColor || "bg-orange-300/20"}`} />
           </div>
 
-          {/* Slide Content */}
-          <AnimatePresence mode="wait">
+          {/* Slide Content with Fast, Fluid Staggered Transition */}
+          <AnimatePresence mode="sync">
             <motion.div
               key={activeSlide.id}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.28, ease: "easeInOut" }}
               className="absolute inset-0 w-full h-full flex flex-row items-stretch justify-between z-10 pointer-events-none"
             >
-              {/* Right Model Cutout: Standing on the right side */}
-              <div className="absolute right-0 bottom-0 top-0 h-full w-[52%] sm:w-[50%] md:w-[48%] flex items-end justify-end pointer-events-none z-10 overflow-hidden">
+              {/* Right Model Cutout: Snappy Slide & Scale Entrance */}
+              <motion.div
+                initial={{ opacity: 0, x: 40, scale: 0.95 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: 25, scale: 0.98 }}
+                transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute right-0 bottom-0 top-0 h-full w-[52%] sm:w-[50%] md:w-[48%] flex items-end justify-end pointer-events-none z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,black_90%,transparent_100%)]"
+              >
                 <img
                   src={activeSlide.image}
                   alt={activeSlide.alt}
-                  className="h-full max-h-full w-auto max-w-full object-contain object-bottom select-none opacity-100 drop-shadow-[0_16px_36px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_20px_42px_rgba(0,0,0,0.55)] transition-transform duration-500 scale-100 group-hover:scale-[1.02]"
+                  className="h-full max-h-full w-auto max-w-full object-contain object-bottom select-none opacity-100 transition-transform duration-500 scale-100 group-hover:scale-[1.02]"
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
                 />
-              </div>
+              </motion.div>
 
-              {/* Left Column: Tagline + Headline + Subtitle + CTAs */}
-              <div className="relative w-[58%] sm:w-[56%] md:w-[54%] text-left z-20 flex flex-col justify-between items-start pl-3.5 sm:pl-6 lg:pl-8 pr-2 py-4 sm:py-6 lg:py-8 pointer-events-auto h-full">
+              {/* Left Column: Tagline + Headline + Subtitle + CTAs with Smooth Left Slide */}
+              <motion.div
+                initial={{ opacity: 0, x: -30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1], delay: 0.04 }}
+                className="relative w-[58%] sm:w-[56%] md:w-[54%] text-left z-20 flex flex-col justify-between items-start pl-3.5 sm:pl-6 lg:pl-8 pr-2 py-4 sm:py-6 lg:py-8 pointer-events-auto h-full"
+              >
                 <div className="space-y-2 sm:space-y-3 text-left max-w-[360px]">
                   {/* Orange Dash + Tagline */}
-                  <div className="flex items-center gap-2">
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: 0.06 }}
+                    className="flex items-center gap-2"
+                  >
                     <span className="w-4 sm:w-5 h-[2px] bg-[#FF5722] rounded-full shrink-0" />
                     <span className="text-[9.5px] sm:text-[10.5px] md:text-[11.5px] font-bold tracking-[0.2em] uppercase text-[#FF5722]">
                       {activeSlide.tag || "NEW SEASON COLLECTION"}
                     </span>
-                  </div>
+                  </motion.div>
 
                   {/* Editorial Serif Headline */}
-                  <h1 className="font-editorial text-2xl min-[400px]:text-3xl sm:text-4xl md:text-[42px] lg:text-[44px] font-bold text-slate-950 dark:text-white leading-[1.02] tracking-tight">
+                  <motion.h1
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
+                    className="font-editorial text-2xl min-[400px]:text-3xl sm:text-4xl md:text-[42px] lg:text-[44px] font-bold text-slate-950 dark:text-white leading-[1.02] tracking-tight"
+                  >
                     {renderEditorialTitle(activeSlide)}
-                  </h1>
+                  </motion.h1>
 
                   {/* Subtitle */}
-                  <p className="text-[11px] sm:text-xs md:text-[13px] text-slate-700 dark:text-slate-300 font-normal leading-relaxed line-clamp-2 max-w-[320px]">
+                  <motion.p
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.34, delay: 0.12 }}
+                    className="text-[11px] sm:text-xs md:text-[13px] text-slate-700 dark:text-slate-300 font-normal leading-relaxed line-clamp-2 max-w-[320px]"
+                  >
                     {activeSlide.subtitle || "Discover premium fashion, curated collections and everyday essentials for a better you — only at CartNow."}
-                  </p>
+                  </motion.p>
                 </div>
 
                 {/* Dual Action Pill Buttons */}
-                <div className="flex flex-wrap items-center gap-2 pt-2 relative z-30">
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.32, delay: 0.16 }}
+                  className="flex flex-wrap items-center gap-2 pt-2 relative z-30"
+                >
                   {/* Button 1: Solid Orange Pill */}
                   <button
                     type="button"
@@ -449,8 +512,8 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
                     <span>{activeSlide.secondaryCtaText || "Explore"}</span>
                     <ArrowRight size={12} className="stroke-[2.5] group-hover:translate-x-1 transition-transform" />
                   </button>
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             </motion.div>
           </AnimatePresence>
 
@@ -458,7 +521,7 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
           <button
             onClick={prevSlide}
             aria-label="Previous Slide"
-            className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md flex items-center justify-center cursor-pointer transition-all duration-200 opacity-0 group-hover:opacity-90 hover:scale-105 active:scale-95 border border-slate-200/70 dark:border-slate-800 backdrop-blur-md"
+            className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md flex items-center justify-center cursor-pointer transition-all duration-200 opacity-80 sm:opacity-0 sm:group-hover:opacity-90 hover:scale-105 active:scale-95 border border-slate-200/70 dark:border-slate-800 backdrop-blur-md"
           >
             <ChevronLeft size={16} className="stroke-[2.5]" />
           </button>
@@ -466,7 +529,7 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
           <button
             onClick={nextSlide}
             aria-label="Next Slide"
-            className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md flex items-center justify-center cursor-pointer transition-all duration-200 opacity-0 group-hover:opacity-90 hover:scale-105 active:scale-95 border border-slate-200/70 dark:border-slate-800 backdrop-blur-md"
+            className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md flex items-center justify-center cursor-pointer transition-all duration-200 opacity-80 sm:opacity-0 sm:group-hover:opacity-90 hover:scale-105 active:scale-95 border border-slate-200/70 dark:border-slate-800 backdrop-blur-md"
           >
             <ChevronRight size={16} className="stroke-[2.5]" />
           </button>

@@ -108,6 +108,7 @@ const SellerLayout = () => {
   else if (location.pathname === "/invoices") activeSubTab = "invoices";
   else if (location.pathname === "/reviews") activeSubTab = "reviews";
   else if (location.pathname === "/notifications") activeSubTab = "notifications";
+  else if (location.pathname === "/spotlight") activeSubTab = "spotlight";
   else if (location.pathname === "/returns") activeSubTab = "returns";
   else if (location.pathname === "/profile" || location.pathname === "/settings") activeSubTab = "settings";
 
@@ -303,9 +304,15 @@ const SellerLayout = () => {
       ]
     },
     {
+      group: "Marketing & Growth",
+      items: [
+        { label: "Spotlight Ads", path: "/spotlight", icon: Sparkles, tab: "spotlight", badge: "NEW" },
+        { label: "Promotions", path: "/revenue", icon: Zap, tab: "promotions" },
+      ]
+    },
+    {
       group: "Finance & Store",
       items: [
-        { label: "Promotions", path: "/revenue", icon: Sparkles, tab: "promotions" },
         { label: "Payments / Payouts", path: "/revenue", icon: DollarSign, tab: "revenue" },
         { label: "Tax Invoices", path: "/invoices", icon: FileText, tab: "invoices" },
         { label: "Store Settings", path: "/profile", icon: Settings, tab: "settings" },

@@ -253,7 +253,8 @@ const RecommendedCategories = ({ homepageData }) => {
   const handleScroll = (direction) => {
     if (!scrollContainerRef.current) return;
     const container = scrollContainerRef.current;
-    const scrollAmount = container.clientWidth;
+    const card = container.querySelector(".snap-start");
+    const scrollAmount = card ? (card.offsetWidth + 16) : (container.clientWidth * 0.75);
     container.scrollBy({
       left: direction === "left" ? -scrollAmount : scrollAmount,
       behavior: "smooth"
@@ -264,9 +265,9 @@ const RecommendedCategories = ({ homepageData }) => {
     <section className="w-full px-0 py-0 select-none text-left">
       <div className="w-full bg-white dark:bg-slate-900 border-0 rounded-none px-0 sm:px-4.5 lg:px-5 py-3.5 sm:py-4.5 lg:py-5 shadow-none">
         {/* Section Top Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5 px-3 sm:px-0">
-          <div className="text-left space-y-1">
-            <div className="flex items-center gap-2">
+        <div className="relative mb-5 px-3 sm:px-0">
+          <div className="w-full text-center space-y-1 px-4 sm:px-36 md:px-44">
+            <div className="flex items-center justify-center gap-2">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-orange-50 dark:bg-orange-950/50 border border-orange-200/80 dark:border-orange-800/60 rounded-none text-[9px] font-black uppercase tracking-wider text-[#FF5500] dark:text-orange-300 shadow-2xs">
                 <Sparkles size={11} className="stroke-[2.5]" />
                 <span>POPULAR CATEGORIES</span>
@@ -277,14 +278,14 @@ const RecommendedCategories = ({ homepageData }) => {
               </span>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white inline-flex items-center justify-center gap-2">
               <span>Explore Categories</span>
               <span className="h-1.5 w-1.5 rounded-none bg-[#FF5500] dark:bg-orange-400 animate-pulse" />
             </h2>
           </div>
 
           {/* Top Right Action & Navigation */}
-          <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+          <div className="mt-3 sm:mt-0 sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 flex items-center justify-center sm:justify-end gap-2 shrink-0">
             <button
               onClick={() => navigate("/categories")}
               className="px-3 py-1.5 rounded-none border border-slate-300 dark:border-slate-700 hover:border-slate-900 dark:hover:border-white text-slate-800 dark:text-slate-200 hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer bg-white dark:bg-slate-900 shadow-2xs"

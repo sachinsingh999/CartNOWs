@@ -69,7 +69,7 @@ export const recalculateUserVIPStatus = async (userId, session = null) => {
   const previousLevel = user.membership?.level || "MEMBER";
   const isUpgrade = vipInfo.level !== previousLevel;
 
-  user.membership = {
+  const membershipUpdate = {
     level: vipInfo.level,
     periodStart: user.membership?.periodStart || periodStart,
     periodEnd,
@@ -77,11 +77,16 @@ export const recalculateUserVIPStatus = async (userId, session = null) => {
     upgradedAt: isUpgrade ? now : (user.membership?.upgradedAt || now)
   };
 
-  user.markModified("membership");
-  if (session) {
-    await user.save({ session });
-  } else {
-    await user.save();
+  user.membership = membershipUpdate;
+
+  try {
+    if (session) {
+      await userModel.updateOne({ _id: userId }, { $set: { membership: membershipUpdate } }, { session });
+    } else {
+      await userModel.updateOne({ _id: userId }, { $set: { membership: membershipUpdate } });
+    }
+  } catch (saveErr) {
+    console.warn("Could not persist VIP membership status update:", saveErr.message);
   }
 
   return {

@@ -7,9 +7,14 @@ import Footer from "./Footer";
 import ComparisonTray from "./ComparisonTray";
 import FloatingAiWidget from "./FloatingAiWidget";
 import { useSystem } from "../context/SystemContext";
+import { useFestivalTheme } from "../context/FestivalContext";
+import FestiveAnnouncementBar from "./Festive/FestiveAnnouncementBar";
+import FestiveEffects from "./Festive/FestiveEffects";
+import FestiveSideDecorations from "./Festive/FestiveSideDecorations";
 
 const MainLayout = () => {
   const { showSplash } = useSystem();
+  const { festival, isFestiveActive, isPreview } = useFestivalTheme();
   const location = useLocation();
   const [showPromo, setShowPromo] = useState(false);
 
@@ -92,10 +97,26 @@ const MainLayout = () => {
 
   return (
     <div className={`flex flex-col min-h-screen w-full max-w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-opacity duration-700 ease-out ${showSplash ? "opacity-0 pointer-events-none select-none overflow-hidden h-screen" : "opacity-100"}`}>
+      {/* Dynamic Festive Decorative Effects */}
+      {isFestiveActive && (
+        <FestiveEffects
+          effectType={festival?.effects?.type}
+          density={festival?.effects?.density}
+          enabled={festival?.effects?.enabled}
+        />
+      )}
+
+      {/* Top Festive Announcement Ticker */}
+      {isFestiveActive && (
+        <FestiveAnnouncementBar festival={festival} isPreview={isPreview} />
+      )}
+
       <Navbar />
 
       {/* MAIN must grow */}
-      <main className="flex-1 w-full max-w-full overflow-x-clip">
+      <main className="flex-1 w-full max-w-full overflow-x-clip relative">
+        {/* Authentic Storefront Festival Frame (Top Garland, Lanterns, Diyas, Mandalas) */}
+        {isFestiveActive && <FestiveSideDecorations festival={festival} />}
         <Outlet />
       </main>
 

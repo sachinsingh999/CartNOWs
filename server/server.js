@@ -21,14 +21,19 @@ import { bannerRouter, adminBannerRouter } from "./routers/bannerRouter.js";
 import { dealOfDayRouter, adminDealOfDayRouter } from "./routers/dealOfDayRouter.js";
 import promoBannerRouter from "./routers/promoBannerRouter.js";
 import brandPosterRouter from "./routers/brandPosterRouter.js";
+import curatedLookRouter from "./routers/curatedLookRouter.js";
 import { createServer } from "http";
 import { startTryOnWorker } from "./workers/tryOnWorker.js";
 import { initDealCron } from "./services/dealCronService.js";
+import festivalRouter from "./routers/festivalRouter.js";
+import { initFestivalScheduler } from "./services/festivalSchedulerService.js";
 import maintenanceMiddleware from "./middleware/maintenanceMiddleware.js";
 import systemRouter from "./routers/systemRouter.js";
 import communicationRouter from "./routers/communicationRouter.js";
 import { initSocketServer } from "./socket/socketServer.js";
 import postRouter from "./routers/postRouter.js";
+import sellerSpotlightRouter from "./routers/sellerSpotlightRouter.js";
+import shoppableImageRouter from "./routers/shoppableImageRouter.js";
 import compression from "compression";
 
 // Validate critical environment variables
@@ -42,7 +47,7 @@ const port = process.env.PORT || 4000;
 // Enable Brotli/Gzip compression for all text-based responses
 app.use(compression());
 
-connectDb();
+await connectDb();
 connectCloudinary();
 
 // middlewares
@@ -90,6 +95,10 @@ app.use('/api/dealofday', dealOfDayRouter);
 app.use('/api/admin/dealofday', adminDealOfDayRouter);
 app.use('/api/promo-banners', promoBannerRouter);
 app.use('/api/brand-posters', brandPosterRouter);
+app.use('/api/curated-looks', curatedLookRouter);
+app.use('/api/festival', festivalRouter);
+app.use('/api/seller-spotlight', sellerSpotlightRouter);
+app.use('/api/shoppable-spotlight', shoppableImageRouter);
 
 import invoiceRouter from "./routers/invoiceRouter.js";
 import path from "path";
@@ -158,6 +167,9 @@ startTryOnWorker(io);
 
 // start midnight deal cron (loads AI visual at 12:00 AM)
 initDealCron();
+
+// start festival theme auto-activation scheduler (Asia/Kolkata timezone)
+initFestivalScheduler();
 
 // start server
 httpServer.listen(port, () => {

@@ -631,16 +631,16 @@ const ProductDuel = ({ homepageData, onQuickView, onAddToCart }) => {
     <div className="w-full bg-white dark:bg-slate-900 border-0 rounded-none px-3.5 min-[400px]:px-4.5 sm:px-5 lg:px-6 py-3.5 sm:py-4.5 lg:py-5 shadow-none select-none text-left transition-colors duration-200">
       
       {/* Top Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
-        <div className="text-left">
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+      <div className="relative mb-5">
+        <div className="w-full text-center px-4 sm:px-36 md:px-44">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white inline-flex items-center justify-center gap-2">
             <span>This or That? The Ultimate Showdown</span>
             <span className="h-1.5 w-1.5 rounded-none bg-rose-600 dark:bg-rose-400 animate-pulse" />
           </h2>
         </div>
 
         {/* Top Right Action */}
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+        <div className="mt-3 sm:mt-0 sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 flex items-center justify-center sm:justify-end gap-2 shrink-0">
           <button
             onClick={() => navigate("/product")}
             className="px-3 py-1.5 rounded-none border border-slate-300 dark:border-slate-700 hover:border-slate-900 dark:hover:border-white text-slate-800 dark:text-slate-200 hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer bg-white dark:bg-slate-900 shadow-2xs"

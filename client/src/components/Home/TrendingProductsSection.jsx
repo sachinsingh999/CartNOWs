@@ -762,16 +762,48 @@ export const TrendingProductsSection = ({
     setCurrentPage((prev) => (prev - 1 + totalPages) % totalPages);
   };
 
+  const touchStartX = React.useRef(null);
+  const touchEndX = React.useRef(null);
+
+  const handleTouchStart = (e) => {
+    if (e.targetTouches && e.targetTouches[0]) {
+      touchStartX.current = e.targetTouches[0].clientX;
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    if (e.targetTouches && e.targetTouches[0]) {
+      touchEndX.current = e.targetTouches[0].clientX;
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const diff = touchStartX.current - touchEndX.current;
+    if (diff > 45) {
+      handleNextPage();
+    } else if (diff < -45) {
+      handlePrevPage();
+    }
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
+
   return (
     <section className="w-full bg-[#FAFAFA] dark:bg-slate-950 border-b border-slate-200/90 dark:border-slate-800 px-1 sm:px-1.5 md:px-2 pt-0 pb-3 sm:pb-3.5 select-none">
-      <div className="relative group/carousel w-full">
+      <div 
+        className="relative group/carousel w-full"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
         {/* Left Carousel Arrow */}
         {totalPages > 1 && (
           <button
             type="button"
             onClick={handlePrevPage}
             aria-label="Previous products"
-            className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 z-30 w-8.5 h-8.5 rounded-[2px] bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md flex items-center justify-center cursor-pointer transition-all duration-200 opacity-0 group-hover/carousel:opacity-100 hover:scale-105 active:scale-95 border border-slate-200/90 dark:border-slate-700"
+            className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 z-30 w-8.5 h-8.5 rounded-[2px] bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md flex items-center justify-center cursor-pointer transition-all duration-200 opacity-90 sm:opacity-0 sm:group-hover/carousel:opacity-100 hover:scale-105 active:scale-95 border border-slate-200/90 dark:border-slate-700"
           >
             <ChevronLeft size={16} className="stroke-[2.5]" />
           </button>
@@ -800,7 +832,7 @@ export const TrendingProductsSection = ({
             type="button"
             onClick={handleNextPage}
             aria-label="Next products"
-            className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 z-30 w-8.5 h-8.5 rounded-[2px] bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md flex items-center justify-center cursor-pointer transition-all duration-200 opacity-0 group-hover/carousel:opacity-100 hover:scale-105 active:scale-95 border border-slate-200/90 dark:border-slate-700"
+            className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 z-30 w-8.5 h-8.5 rounded-[2px] bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md flex items-center justify-center cursor-pointer transition-all duration-200 opacity-90 sm:opacity-0 sm:group-hover/carousel:opacity-100 hover:scale-105 active:scale-95 border border-slate-200/90 dark:border-slate-700"
           >
             <ChevronRight size={16} className="stroke-[2.5]" />
           </button>

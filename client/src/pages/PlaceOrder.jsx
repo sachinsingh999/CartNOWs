@@ -1182,6 +1182,13 @@ const PlaceOrder = () => {
 
           if (window.Razorpay) {
             const rzp = new window.Razorpay(options);
+            rzp.on("payment.failed", function (response) {
+              setError(
+                response.error?.description ||
+                response.error?.reason ||
+                "Payment failed on Razorpay."
+              );
+            });
             rzp.open();
           } else {
             setError("Razorpay SDK was not initialized correctly.");

@@ -208,104 +208,70 @@ const HistorySuggestions = ({ fallbackProducts = [], onQuickView }) => {
       <div className="w-full bg-white dark:bg-slate-900 border-0 rounded-none px-0 sm:px-4.5 lg:px-5 py-3.5 sm:py-4.5 lg:py-5 shadow-none">
         
         {/* Section Top Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5 px-3 sm:px-0">
-          <div className="text-left space-y-1">
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-              <span>{hasHistory ? "Pick Up Where You Left Off" : "Inspired By Your Interests"}</span>
-              <span className="h-1.5 w-1.5 rounded-none bg-blue-600 dark:bg-blue-400 animate-pulse" />
-            </h2>
-          </div>
-
-          {/* Action Controls */}
-          <div className="flex items-center gap-2 shrink-0 self-start sm:self-center flex-wrap">
-            {/* Shuffle button */}
-            <button
-              type="button"
-              onClick={() => setShuffleIndex((prev) => prev + 1)}
-              className="px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer bg-white dark:bg-slate-900 shadow-2xs"
-              title="Shuffle & see different product suggestions"
-            >
-              <RefreshCw size={11} className="stroke-[2.5]" />
-              <span className="hidden sm:inline">Different Products</span>
-            </button>
-
-            {hasHistory && (
-              <button
-                type="button"
-                onClick={handleClearHistory}
-                className="px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-slate-800 hover:border-rose-300 dark:hover:border-rose-700/60 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/50 dark:hover:bg-rose-950/20 font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer bg-white dark:bg-slate-900 shadow-2xs"
-                title="Clear Browsing History"
-              >
-                <Trash2 size={11} className="stroke-[2.5]" />
-                <span className="hidden sm:inline">Clear History</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => navigate("/product")}
-              className="px-3 py-1.5 rounded-[4px] border border-slate-300 dark:border-slate-700 hover:border-slate-900 dark:hover:border-white text-slate-800 dark:text-slate-200 hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer bg-white dark:bg-slate-900 shadow-2xs"
-            >
-              <span>Explore All</span>
-              <ArrowRight size={12} className="stroke-[2.5]" />
-            </button>
-
-            {/* Slider Navigation Chevrons */}
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => scrollSlider("left")}
-                aria-label="Previous suggestions"
-                className="w-8 h-8 rounded-[4px] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-2xs cursor-pointer"
-              >
-                <ChevronLeft size={15} className="stroke-[2.5]" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollSlider("right")}
-                aria-label="Next suggestions"
-                className="w-8 h-8 rounded-[4px] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-2xs cursor-pointer"
-              >
-                <ChevronRight size={15} className="stroke-[2.5]" />
-              </button>
-            </div>
-          </div>
+        <div className="text-center mb-5 px-3 sm:px-0">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white inline-flex items-center justify-center gap-2">
+            <span>{hasHistory ? "Pick Up Where You Left Off" : "Inspired By Your Interests"}</span>
+            <span className="h-1.5 w-1.5 rounded-none bg-blue-600 dark:bg-blue-400 animate-pulse" />
+          </h2>
         </div>
 
         {/* Product Carousel Slider with Motion Transition */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${activeCategory}_${shuffleIndex}`}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            id="history-products-slider"
-            className="flex gap-2 sm:gap-2.5 md:gap-3 overflow-x-hidden scroll-smooth snap-x snap-mandatory pb-1"
+        <div className="relative group/historySlider">
+          {/* Floating Left Button */}
+          <button
+            type="button"
+            onClick={() => scrollSlider("left")}
+            aria-label="Previous suggestions"
+            className="hidden sm:flex absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-[4px] bg-white/95 dark:bg-slate-800/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 shadow-md items-center justify-center text-slate-800 dark:text-white transition-all cursor-pointer hover:bg-blue-600 hover:text-white hover:border-blue-600 hover:scale-105 active:scale-95"
           >
-            {displayedProducts.map((product) => (
-              <div
-                key={product._id}
-                className="min-w-[66vw] max-w-[260px] sm:min-w-[calc((100%-0.625rem)/2)] sm:max-w-[calc((100%-0.625rem)/2)] md:min-w-[calc((100%-1.25rem)/3)] md:max-w-[calc((100%-1.25rem)/3)] lg:min-w-[calc((100%-1.875rem)/4)] lg:max-w-[calc((100%-1.875rem)/4)] snap-start flex-shrink-0 relative group"
-              >
-                <ProductCard
-                  product={product}
-                  onQuickView={onQuickView}
-                />
-                {/* Optional Quick Remove button on Recently Viewed cards */}
-                {product._isRecentlyViewed && (
-                  <button
-                    type="button"
-                    onClick={(e) => handleRemoveSingleItem(e, product._id)}
-                    className="absolute top-2 right-2 z-20 w-6 h-6 rounded-[3px] bg-white/90 dark:bg-slate-900/90 text-slate-500 hover:text-rose-600 hover:bg-white dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
-                    title="Remove from history"
-                  >
-                    <X size={12} className="stroke-[2.5]" />
-                  </button>
-                )}
-              </div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
+            <ChevronLeft size={17} className="stroke-[2.5]" />
+          </button>
+
+          {/* Floating Right Button */}
+          <button
+            type="button"
+            onClick={() => scrollSlider("right")}
+            aria-label="Next suggestions"
+            className="hidden sm:flex absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-[4px] bg-white/95 dark:bg-slate-800/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 shadow-md items-center justify-center text-slate-800 dark:text-white transition-all cursor-pointer hover:bg-blue-600 hover:text-white hover:border-blue-600 hover:scale-105 active:scale-95"
+          >
+            <ChevronRight size={17} className="stroke-[2.5]" />
+          </button>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${activeCategory}_${shuffleIndex}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              id="history-products-slider"
+              className="flex gap-2 sm:gap-2.5 md:gap-3 overflow-x-auto no-scrollbar scrollbar-none [&::-webkit-scrollbar]:hidden scroll-smooth snap-x snap-mandatory pb-1"
+            >
+              {displayedProducts.map((product) => (
+                <div
+                  key={product._id}
+                  className="min-w-[66vw] max-w-[260px] sm:min-w-[calc((100%-0.625rem)/2)] sm:max-w-[calc((100%-0.625rem)/2)] md:min-w-[calc((100%-1.25rem)/3)] md:max-w-[calc((100%-1.25rem)/3)] lg:min-w-[calc((100%-1.875rem)/4)] lg:max-w-[calc((100%-1.875rem)/4)] snap-start flex-shrink-0 relative group"
+                >
+                  <ProductCard
+                    product={product}
+                    onQuickView={onQuickView}
+                  />
+                  {/* Optional Quick Remove button on Recently Viewed cards */}
+                  {product._isRecentlyViewed && (
+                    <button
+                      type="button"
+                      onClick={(e) => handleRemoveSingleItem(e, product._id)}
+                      className="absolute top-2 right-2 z-20 w-6 h-6 rounded-[3px] bg-white/90 dark:bg-slate-900/90 text-slate-500 hover:text-rose-600 hover:bg-white dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
+                      title="Remove from history"
+                    >
+                      <X size={12} className="stroke-[2.5]" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
       </div>
     </section>

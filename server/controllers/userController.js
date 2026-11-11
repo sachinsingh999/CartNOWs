@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import userModel from "../models/userModel.js";
 import subAdminModel from "../models/subAdminModel.js";
 import { OAuth2Client } from "google-auth-library";
@@ -216,6 +217,12 @@ const adminLogin = async (req, res) => {
 /* ================= GET USER PROFILE ================= */
 const getUserProfile = async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        message: "Database is reconnecting. Please retry in a moment."
+      });
+    }
     const user = await userModel.findById(req.user._id);
 
     if (!user) {
@@ -225,13 +232,25 @@ const getUserProfile = async (req, res) => {
       });
     }
 
-    // Migrate older users who do not have a key yet
+    // Migrate older users who do not have a key yet safely without triggering full document validation
     if (!user.deliveryVerificationKey) {
-      user.deliveryVerificationKey = Math.random().toString(36).substring(2, 8).toUpperCase();
-      await user.save();
+      const generatedKey = Math.random().toString(36).substring(2, 8).toUpperCase();
+      user.deliveryVerificationKey = generatedKey;
+      await userModel.updateOne(
+        { _id: user._id },
+        { $set: { deliveryVerificationKey: generatedKey } }
+      ).catch(err => console.warn("Failed to persist delivery key:", err.message));
     }
 
-    const vipInfo = await recalculateUserVIPStatus(user._id);
+    let vipInfo = user.membership || { level: "MEMBER" };
+    try {
+      const calculatedVip = await recalculateUserVIPStatus(user._id);
+      if (calculatedVip) {
+        vipInfo = calculatedVip;
+      }
+    } catch (vipErr) {
+      console.warn("VIP recalculation warning (non-critical):", vipErr.message);
+    }
 
     const userProfile = {
       _id: user._id,
@@ -449,14 +468,17 @@ const deleteUserAddress = async (req, res) => {
 
 const getUserNotifications = async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.json({ success: true, notifications: [] });
+    }
     const notifications = await notificationModel
       .find({ userId: req.user._id })
       .sort({ createdAt: -1 })
       .limit(20);
     res.json({ success: true, notifications });
   } catch (error) {
-    console.log("FETCH NOTIFICATIONS ERROR 👉", error);
-    res.status(500).json({ success: false, message: error.message });
+    console.warn("FETCH NOTIFICATIONS WARNING 👉", error.message);
+    res.json({ success: true, notifications: [] });
   }
 };
 

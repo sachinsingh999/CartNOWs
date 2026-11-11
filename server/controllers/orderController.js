@@ -24,12 +24,11 @@ import { processOrderRewards, revertOrderRewards, recalculateUserVIPStatus } fro
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY || "sk_test_placeholder";
 const stripe = new Stripe(stripeSecretKey);
 
-const razorpayKeyId = process.env.RAZORPAY_KEY_ID || "rzp_test_placeholder";
-const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET || "rzp_secret_placeholder";
-const razorpayInstance = new Razorpay({
-  key_id: razorpayKeyId,
-  key_secret: razorpayKeySecret,
-});
+const getRazorpayInstance = () => {
+  const key_id = process.env.RAZORPAY_KEY_ID || "rzp_test_placeholder";
+  const key_secret = process.env.RAZORPAY_KEY_SECRET || "rzp_secret_placeholder";
+  return new Razorpay({ key_id, key_secret });
+};
 
 /* ================= HELPERS ================= */
 const generateOrderNumber = () => {
@@ -616,7 +615,7 @@ const placeOrderRazorpay = async (req, res) => {
         receipt: order._id.toString(),
       };
 
-      const rzpOrder = await razorpayInstance.orders.create(options);
+      const rzpOrder = await getRazorpayInstance().orders.create(options);
       responsePayload = {
         success: true,
         key_id: process.env.RAZORPAY_KEY_ID,
@@ -649,7 +648,7 @@ const placeOrderRazorpay = async (req, res) => {
 /* ================= RAZORPAY VERIFY ================= */
 const verifyRazorpay = async (req, res) => {
   try {
-    const { orderId, isMock, success } = req.body;
+    const { orderId, isMock, success, razorpay_payment_id } = req.body;
     if (success === false || success === "false") {
       // Payment Failed/Cancelled: Release reserved stock safely
       await runInTransaction(async (session) => {
@@ -668,7 +667,11 @@ const verifyRazorpay = async (req, res) => {
       return res.json({ success: false, message: "Payment Failed and Inventory Released" });
     }
 
-    await orderModel.findByIdAndUpdate(orderId, { paymentStatus: "paid", orderStatus: "Processing" });
+    await orderModel.findByIdAndUpdate(orderId, {
+      paymentStatus: "paid",
+      orderStatus: "Processing",
+      paymentId: razorpay_payment_id || undefined,
+    });
     const order = await orderModel.findById(orderId);
     if (order) {
       await cleanUserCart(order.userId, order.items);
@@ -678,7 +681,7 @@ const verifyRazorpay = async (req, res) => {
       await checkAndGenerateInvoice(orderId);
       await processOrderRewards(orderId);
     }
-    res.json({ success: true, message: "Payment Verified Successfully" });
+    res.json({ success: true, message: "Payment Verified Successfully", order });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -38,6 +38,9 @@ import DealOfTheDay from "./pages/DealOfTheDay";
 import FeaturedProducts from "./pages/FeaturedProducts";
 import PromoBanners from "./pages/PromoBanners";
 import BrandPosters from "./pages/BrandPosters";
+import CuratedLooks from "./pages/CuratedLooks";
+import Festivals from "./pages/Festivals";
+import SellerSpotlightAdmin from "./pages/SellerSpotlightAdmin";
 import SubAdmins from "./pages/SubAdmins";
 import SubAdminProfile from "./pages/SubAdminProfile";
 
@@ -182,12 +185,15 @@ const AppContent = () => {
             <Route path="/support" element={<RouteWrapper Component={Support} permission="support" moduleName="Support Tickets" />} />
             <Route path="/sales" element={<RouteWrapper Component={Sales} permission="promos" moduleName="Sales & Campaigns" />} />
             <Route path="/coupons" element={<RouteWrapper Component={Coupons} permission="promos" moduleName="Promo Coupons" />} />
+            <Route path="/festivals" element={<RouteWrapper Component={Festivals} permission="promos" moduleName="Festival Management" />} />
             <Route path="/hero-slideshow" element={<RouteWrapper Component={HeroSlideshow} permission="promos" moduleName="Hero Slideshow" />} />
             <Route path="/banners" element={<RouteWrapper Component={Banners} permission="promos" moduleName="Hero Banners" />} />
             <Route path="/deal-of-the-day" element={<RouteWrapper Component={DealOfTheDay} permission="promos" moduleName="Deal of the Day" />} />
             <Route path="/featured-showcase" element={<RouteWrapper Component={FeaturedProducts} permission="promos" moduleName="Featured Showcase" />} />
             <Route path="/promo-banners" element={<RouteWrapper Component={PromoBanners} permission="promos" moduleName="Promotional Banners" />} />
             <Route path="/brand-posters" element={<RouteWrapper Component={BrandPosters} permission="promos" moduleName="Brand Page Posters" />} />
+            <Route path="/curated-looks" element={<RouteWrapper Component={CuratedLooks} permission="promos" moduleName="Curated Looks Showcase" />} />
+            <Route path="/seller-spotlight" element={<RouteWrapper Component={SellerSpotlightAdmin} permission="promos" moduleName="Seller Spotlight Ads" />} />
             <Route path="/finance" element={<RouteWrapper Component={Finance} permission="finance" moduleName="Finance & Revenue" />} />
             <Route path="/invoices" element={<RouteWrapper Component={InvoiceManagement} permission="finance" moduleName="Invoice Management" />} />
             <Route path="/sub-admins" element={<RouteWrapper Component={SubAdmins} permission="subadmins" moduleName="Staff & Sub-Admins" />} />

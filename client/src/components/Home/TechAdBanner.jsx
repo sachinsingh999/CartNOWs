@@ -407,7 +407,7 @@ const TechAdBanner = () => {
         aria-label={title}
       >
         {/* Dynamic Card Body Container */}
-        <div className="relative w-full overflow-hidden min-h-[320px] min-[400px]:min-h-[350px] sm:min-h-[390px] md:min-h-[430px] lg:min-h-[460px] flex flex-col justify-between">
+        <div className="relative w-full overflow-hidden min-h-[340px] min-[400px]:min-h-[360px] sm:min-h-[390px] md:min-h-[420px] lg:min-h-[440px] flex flex-col justify-between">
           <AnimatePresence initial={false} custom={direction} mode="wait">
             <motion.div
               key={currentBanner._id || currentIndex}
@@ -450,15 +450,15 @@ const TechAdBanner = () => {
               </div>
 
               {/* ═════════════════════════════════════════════════════════════
-                  MAIN CONTENT ROW
+                  MAIN CONTENT ROW (MATCHES HOMEPAGE WIDTH PADDING)
                   ═════════════════════════════════════════════════════════════ */}
-              <div className="relative z-10 w-full h-full flex flex-row items-center justify-between px-4 sm:px-10 md:px-12 lg:px-16 pt-4 sm:pt-7 pb-12 sm:pb-16">
+              <div className="relative z-10 w-full h-full flex flex-row items-center justify-between px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-6 md:pt-8 pb-5 sm:pb-6 md:pb-8">
                 
-                {/* ── LEFT COLUMN: CAMPAIGN EDITORIAL & ACTIONS ── */}
-                <div className="relative z-20 w-[60%] min-[480px]:w-[55%] sm:w-[50%] lg:w-[46%] text-left flex flex-col justify-center pointer-events-auto pr-3 sm:pr-6">
+                {/* ── LEFT COLUMN: FIXED POSITION CAMPAIGN EDITORIAL ── */}
+                <div className="relative z-20 w-[62%] min-[480px]:w-[58%] sm:w-[55%] lg:w-[54%] text-left flex flex-col justify-center pointer-events-auto pr-3 sm:pr-6 h-full">
                   
-                  {/* Eyebrow Pill Badge */}
-                  <div className="inline-flex items-center gap-1.5 mb-2 sm:mb-2.5 w-fit">
+                  {/* Eyebrow Pill Badge (Fixed Height Box) */}
+                  <div className="h-7 sm:h-8 flex items-center mb-1.5 sm:mb-2 w-fit">
                     <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9.5px] sm:text-[11px] font-black tracking-wider uppercase backdrop-blur-md border shadow-2xs transition-all ${theme.eyebrowBadge} bg-white/90 dark:bg-slate-800/90`}>
                       <span className="relative flex h-2 w-2">
                         <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${theme.eyebrowDot}`} />
@@ -469,21 +469,25 @@ const TechAdBanner = () => {
                     </span>
                   </div>
 
-                  {/* High-Impact Editorial Headline */}
-                  <h2 className="text-xl min-[400px]:text-2xl sm:text-3xl md:text-4xl lg:text-[44px] font-black tracking-tight leading-[1.08] text-slate-950 dark:text-white line-clamp-2">
-                    {firstPart ? <span className="mr-2">{firstPart}</span> : null}
-                    <span className={`bg-gradient-to-r ${theme.headlineGradient} bg-clip-text text-transparent drop-shadow-2xs`}>
-                      {highlightPart}
-                    </span>
-                  </h2>
+                  {/* High-Impact Editorial Headline (Fixed Height Box - Top Aligned for Zero CLS) */}
+                  <div className="h-[56px] min-[400px]:h-[64px] sm:h-[80px] md:h-[92px] lg:h-[100px] flex items-start overflow-hidden">
+                    <h2 className="text-xl min-[400px]:text-2xl sm:text-3xl md:text-4xl lg:text-[44px] font-black tracking-tight leading-[1.08] text-slate-950 dark:text-white line-clamp-2">
+                      {firstPart ? <span className="mr-2">{firstPart}</span> : null}
+                      <span className={`bg-gradient-to-r ${theme.headlineGradient} bg-clip-text text-transparent drop-shadow-2xs`}>
+                        {highlightPart}
+                      </span>
+                    </h2>
+                  </div>
 
-                  {/* Subtitle */}
-                  <p className="text-[11px] sm:text-[13px] md:text-sm font-medium text-slate-600 dark:text-slate-300 line-clamp-2 mt-1.5 sm:mt-2.5 max-w-md leading-relaxed">
-                    {subtitle}
-                  </p>
+                  {/* Subtitle (Fixed Height Box) */}
+                  <div className="h-[36px] sm:h-[44px] md:h-[48px] flex items-start overflow-hidden mt-1.5 sm:mt-2">
+                    <p className="text-[11px] sm:text-[13px] md:text-sm font-medium text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed max-w-md">
+                      {subtitle}
+                    </p>
+                  </div>
 
-                  {/* Compact Feature Chips (Rounded Luxury Pills) */}
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2.5 sm:mt-3.5">
+                  {/* Compact Feature Chips (Fixed Height Box) */}
+                  <div className="h-[30px] sm:h-[34px] flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2 sm:mt-3">
                     {theme.chips.map((chip, cIdx) => {
                       const IconComponent = chip.icon;
                       const isExtraOnMobile = cIdx >= 2;
@@ -499,13 +503,13 @@ const TechAdBanner = () => {
                     })}
                   </div>
 
-                  {/* Primary CTA + Carousel Controls Row */}
-                  <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-3.5 sm:mt-5">
+                  {/* Primary CTA + Carousel Controls Row (Fixed Height Box) */}
+                  <div className="h-[44px] sm:h-[48px] flex flex-wrap items-center gap-3 sm:gap-4 mt-3 sm:mt-4">
                     {/* Primary Button */}
                     <button
                       type="button"
                       onClick={handlePrimaryAction}
-                      className="inline-flex items-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full bg-slate-950 hover:bg-indigo-600 dark:bg-white dark:hover:bg-indigo-500 text-white dark:text-slate-950 dark:hover:text-white font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-md hover:shadow-xl hover:shadow-indigo-500/20 active:scale-95 transition-all duration-300 cursor-pointer group/btn shrink-0 border-none"
+                      className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full bg-slate-950 hover:bg-indigo-600 dark:bg-white dark:hover:bg-indigo-500 text-white dark:text-slate-950 dark:hover:text-white font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-md hover:shadow-xl hover:shadow-indigo-500/20 active:scale-95 transition-all duration-300 cursor-pointer group/btn shrink-0 border-none"
                     >
                       <span>{smartCtaText}</span>
                       <ArrowRight size={13} className="stroke-[2.5] group-hover/btn:translate-x-1 transition-transform duration-300" />
@@ -559,78 +563,50 @@ const TechAdBanner = () => {
 
                 </div>
 
-                {/* ── RIGHT COLUMN: ELEGANT GROUNDED MODEL SHOWCASE ── */}
-                <div className="relative w-[40%] min-[480px]:w-[45%] sm:w-[50%] lg:w-[54%] h-full flex items-end justify-center pointer-events-none">
-                  
-                  {/* Floating Discount Pill Badge (Top Right) */}
-                  <div className="absolute top-1 sm:top-2 right-0 sm:right-4 z-30 pointer-events-auto">
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white font-black text-[10px] sm:text-xs tracking-wide shadow-md shadow-orange-500/20">
-                      <Flame size={11} className="fill-white" />
-                      <span>{discountTag || "UP TO 50% OFF"}</span>
-                    </span>
-                  </div>
-
-                  {/* Floor Grounding Shadow Under Model */}
-                  <div className="absolute bottom-0 right-1/4 w-3/5 h-4 sm:h-5 bg-black/15 dark:bg-black/50 blur-lg rounded-full pointer-events-none" />
-
-                  {/* Grounded Model (Anchored to Floor, Perfectly Sized) */}
-                  {displayImages[0] && (
-                    <div className="relative z-20 h-full w-full flex items-end justify-center">
-                      <img
-                        src={displayImages[0]}
-                        alt={title}
-                        className="h-[92%] sm:h-[95%] lg:h-[98%] max-h-[420px] w-auto max-w-full object-contain object-bottom select-none drop-shadow-[0_16px_36px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_20px_42px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-[1.02]"
-                        loading="eager"
-                        fetchPriority="high"
-                        decoding="async"
-                        onError={(e) => {
-                          e.target.src = techHeroPerson;
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  {/* Secondary Image 1 if present */}
-                  {displayImages.length >= 2 && displayImages[1] && (
-                    <div className="hidden md:block absolute right-2 lg:right-6 bottom-2 z-25 max-w-[150px] lg:max-w-[210px] max-h-[180px] lg:max-h-[240px] transition-transform duration-500 hover:-translate-y-2">
-                      <img
-                        src={displayImages[1]}
-                        alt={`${title} 2`}
-                        className="w-auto h-auto max-h-[180px] lg:max-h-[240px] object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.20)]"
-                        onError={(e) => {
-                          e.target.style.display = "none";
-                        }}
-                      />
-                    </div>
-                  )}
-
-                </div>
-
               </div>
 
-              {/* ═════════════════════════════════════════════════════════════
-                  BOTTOM BRAND STRIP (PRESTIGIOUS BRAND SHOWCASE)
-                  ═════════════════════════════════════════════════════════════ */}
-              <div className="absolute bottom-0 left-0 right-0 z-20 w-full px-4 sm:px-10 py-2 sm:py-2.5 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between overflow-x-auto scrollbar-none">
-                <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest shrink-0 mr-3">
-                  <Sparkles size={11} className="text-indigo-500" />
-                  <span>Featured Brands</span>
+              {/* ── RIGHT COLUMN: ELEGANT GROUNDED MODEL SHOWCASE (TOUCHING BOTTOM, BALANCED SCALE) ── */}
+              <div className="absolute right-0 bottom-0 w-[38%] min-[480px]:w-[42%] sm:w-[45%] lg:w-[46%] h-full flex items-end justify-end sm:justify-center pr-1 sm:pr-4 md:pr-6 pointer-events-none z-20">
+                
+                {/* Floating Discount Pill Badge (Top Right) */}
+                <div className="absolute top-2 sm:top-4 right-2 sm:right-6 z-30 pointer-events-auto">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white font-black text-[10px] sm:text-xs tracking-wide shadow-md shadow-orange-500/20">
+                    <Flame size={11} className="fill-white" />
+                    <span>{discountTag || "UP TO 50% OFF"}</span>
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-3 sm:gap-6 md:gap-8 overflow-x-auto scrollbar-none">
-                  {theme.brands.map((brandName, bIdx) => (
-                    <span
-                      key={bIdx}
-                      className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors tracking-wide shrink-0 cursor-pointer"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/product?search=${encodeURIComponent(brandName)}`);
+                {/* Grounded Model (Anchored Directly to Bottom, Slightly Compact Scale) */}
+                {displayImages[0] && (
+                  <div className="relative z-20 h-full w-full flex items-end justify-end sm:justify-center">
+                    <img
+                      src={displayImages[0]}
+                      alt={title}
+                      className="h-[88%] sm:h-[90%] md:h-[92%] max-h-[88%] sm:max-h-[90%] md:max-h-[92%] w-auto max-w-full object-contain object-bottom select-none drop-shadow-[0_14px_30px_rgba(0,0,0,0.16)] dark:drop-shadow-[0_18px_36px_rgba(0,0,0,0.55)] transition-transform duration-700 group-hover:scale-[1.02]"
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                      onError={(e) => {
+                        e.target.src = techHeroPerson;
                       }}
-                    >
-                      {brandName}
-                    </span>
-                  ))}
-                </div>
+                    />
+                  </div>
+                )}
+
+                {/* Secondary Image 1 if present */}
+                {displayImages.length >= 2 && displayImages[1] && (
+                  <div className="hidden md:block absolute right-2 lg:right-6 bottom-0 z-25 max-w-[150px] lg:max-w-[210px] max-h-[180px] lg:max-h-[240px] transition-transform duration-500 hover:-translate-y-2">
+                    <img
+                      src={displayImages[1]}
+                      alt={`${title} 2`}
+                      className="w-auto h-auto max-h-[180px] lg:max-h-[240px] object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.20)]"
+                      onError={(e) => {
+                        e.target.style.display = "none";
+                      }}
+                    />
+                  </div>
+                )}
+
               </div>
 
             </motion.div>

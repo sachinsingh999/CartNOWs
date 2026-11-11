@@ -161,16 +161,23 @@ export const reserveInventoryAndValidateOrder = async ({ items, discount = 0, se
           _id: prodId,
           status: "approved",
           isDeleted: { $ne: true },
-          "variants._id": selectedVariant._id,
-          "variants.stock": { $gte: requestedQty }
+          variants: {
+            $elemMatch: {
+              _id: selectedVariant._id,
+              stock: { $gte: requestedQty }
+            }
+          }
         },
         {
           $inc: {
-            "variants.$.stock": -requestedQty,
+            "variants.$[v].stock": -requestedQty,
             stock: -requestedQty
           }
         },
-        updateOptions
+        {
+          ...updateOptions,
+          arrayFilters: [{ "v._id": selectedVariant._id }]
+        }
       );
     } else {
       // Atomic Update on top-level product stock
@@ -256,8 +263,8 @@ export const restoreItemStockSafely = async (item, session = null) => {
     // Restore matching variant stock and top-level stock
     await productModel.findOneAndUpdate(
       { _id: item.productId, "variants._id": selectedVariant._id },
-      { $inc: { "variants.$.stock": requestedQty, stock: requestedQty } },
-      updateOptions
+      { $inc: { "variants.$[v].stock": requestedQty, stock: requestedQty } },
+      { ...updateOptions, arrayFilters: [{ "v._id": selectedVariant._id }] }
     );
   } else {
     await productModel.findByIdAndUpdate(

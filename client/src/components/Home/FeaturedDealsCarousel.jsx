@@ -258,17 +258,15 @@ const FeaturedDealsCarousel = () => {
         {/* ════════════════════════════════════════════════════════
             HEADER: Featured Deals + Daily Spotlight Badge + Controls
             ════════════════════════════════════════════════════════ */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-          <div className="space-y-0.5 text-left">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-                Featured Deals
-              </h2>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none bg-orange-50 dark:bg-orange-950/40 text-[#FF5500] dark:text-orange-400 border border-orange-200 dark:border-orange-800/60 text-[10px] font-black uppercase tracking-wider">
-                <Flame size={11} className="stroke-[2.5]" />
-                Daily Spotlight
-              </span>
-            </div>
+        <div className="flex items-center justify-center text-center mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+          <div className="inline-flex items-center justify-center gap-2 flex-wrap">
+            <h2 className="text-xl sm:text-2xl md:text-[26px] font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+              Featured Deals
+            </h2>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none bg-orange-50 dark:bg-orange-950/40 text-[#FF5500] dark:text-orange-400 border border-orange-200 dark:border-orange-800/60 text-[10px] font-black uppercase tracking-wider">
+              <Flame size={11} className="stroke-[2.5]" />
+              Daily Spotlight
+            </span>
           </div>
         </div>
 
@@ -276,7 +274,36 @@ const FeaturedDealsCarousel = () => {
             MODE 1: SINGLE PRODUCT SHOWCASE WITH 4-IMAGE MOSAIC
             ════════════════════════════════════════════════════════ */}
         {viewMode === "showcase" ? (
-          <div className="relative min-h-[285px] sm:min-h-[300px] lg:min-h-[315px] flex items-center">
+          <div 
+            className="relative min-h-[285px] sm:min-h-[300px] lg:min-h-[315px] flex items-center group/showcase"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
+            {/* Prev Slide Arrow */}
+            {total > 1 && (
+              <button
+                type="button"
+                onClick={prevSlide}
+                aria-label="Previous featured deal"
+                className="absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-none bg-white/95 dark:bg-slate-800/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-800 dark:text-white hover:bg-[#FF5500] hover:text-white hover:border-[#FF5500] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              >
+                <ChevronLeft size={17} className="stroke-[2.5]" />
+              </button>
+            )}
+
+            {/* Next Slide Arrow */}
+            {total > 1 && (
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="Next featured deal"
+                className="absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-none bg-white/95 dark:bg-slate-800/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-800 dark:text-white hover:bg-[#FF5500] hover:text-white hover:border-[#FF5500] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              >
+                <ChevronRight size={17} className="stroke-[2.5]" />
+              </button>
+            )}
+
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div
                 key={currentProduct._id}

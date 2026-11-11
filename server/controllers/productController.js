@@ -1116,36 +1116,52 @@ let categoryCountMapCacheTime = 0;
 const getCategoriesPublic = async (req, res) => {
   try {
     res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+    
+    // If MongoDB is currently disconnected, return early with empty array rather than timing out
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        categories: [],
+        message: "Database currently reconnecting. Please retry shortly."
+      });
+    }
+
     const categories = await categoryModel.find({ status: "active" }).sort({ displayOrder: 1, name: 1 }).lean();
     
     const now = Date.now();
     let countMap = categoryCountMapCache;
 
     if (!countMap || now - categoryCountMapCacheTime > 120000) {
-      const counts = await productModel.aggregate([
-        { $match: { isDeleted: { $ne: true }, status: "approved" } },
-        { $group: { _id: "$category", count: { $sum: 1 } } }
-      ]);
-      
-      countMap = {};
-      counts.forEach(c => {
-        if (c._id) {
-          countMap[c._id.toLowerCase()] = c.count;
-        }
-      });
+      try {
+        const counts = await productModel.aggregate([
+          { $match: { isDeleted: { $ne: true }, status: "approved" } },
+          { $group: { _id: "$category", count: { $sum: 1 } } }
+        ]);
+        
+        countMap = {};
+        counts.forEach(c => {
+          if (c._id) {
+            countMap[String(c._id).toLowerCase()] = c.count;
+          }
+        });
 
-      categoryCountMapCache = countMap;
-      categoryCountMapCacheTime = now;
+        categoryCountMapCache = countMap;
+        categoryCountMapCacheTime = now;
+      } catch (aggErr) {
+        console.warn("Category product count aggregation failed (non-critical):", aggErr.message);
+        countMap = countMap || {};
+      }
     }
 
-    const enrichedCategories = categories.map(cat => ({
+    const enrichedCategories = (categories || []).map(cat => ({
       ...cat,
-      count: countMap[cat.name.toLowerCase()] || 0
+      count: (cat.name ? countMap[String(cat.name).toLowerCase()] : 0) || 0
     }));
 
     res.json({ success: true, categories: enrichedCategories });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error("getCategoriesPublic error:", error);
+    res.status(500).json({ success: false, categories: [], message: error.message });
   }
 };
 

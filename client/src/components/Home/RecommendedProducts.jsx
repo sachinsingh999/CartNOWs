@@ -69,7 +69,7 @@ const RecommendedProducts = ({
     if (el) {
       const card = el.querySelector(".snap-start");
       const cardWidth = card?.offsetWidth || 280;
-      const gap = 8;
+      const gap = 14;
       const scrollAmt = direction === "left" ? -(cardWidth + gap) : (cardWidth + gap);
       el.scrollBy({ left: scrollAmt, behavior: "smooth" });
     }
@@ -79,16 +79,16 @@ const RecommendedProducts = ({
     <div className="w-full bg-white dark:bg-slate-900 border-0 rounded-none px-0 sm:px-4.5 lg:px-5 py-3.5 sm:py-4.5 lg:py-5 shadow-none select-none text-left">
       
       {/* Section Top Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5 px-3 sm:px-0">
-        <div className="text-left space-y-1">
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+      <div className="relative mb-5 px-3 sm:px-0">
+        <div className="w-full text-center px-4 sm:px-36 md:px-44">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white inline-flex items-center justify-center gap-2">
             <span>For You & Curated Picks</span>
             <span className="h-1.5 w-1.5 rounded-none bg-blue-600 dark:bg-blue-400 animate-pulse" />
           </h2>
         </div>
 
         {/* Top Right Action & Navigation */}
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+        <div className="mt-3 sm:mt-0 sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 flex items-center justify-center sm:justify-end gap-2 shrink-0">
           <button
             onClick={() => navigate("/product")}
             className="px-3 py-1.5 rounded-none border border-slate-300 dark:border-slate-700 hover:border-slate-900 dark:hover:border-white text-slate-800 dark:text-slate-200 hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer bg-white dark:bg-slate-900 shadow-2xs"
@@ -155,32 +155,54 @@ const RecommendedProducts = ({
           <Loader message="" size="sm" color="purple" />
         </div>
       ) : (
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            id="recommended-slider"
-            className="flex gap-3 sm:gap-3.5 overflow-x-hidden scroll-smooth snap-x snap-mandatory pb-1"
+        <div className="relative group/recSlider">
+          {/* Floating Left Button */}
+          <button
+            type="button"
+            onClick={() => scrollSlider("left")}
+            aria-label="Previous products"
+            className="hidden sm:flex absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-none bg-white/95 dark:bg-slate-800/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 shadow-md items-center justify-center text-slate-800 dark:text-white transition-all cursor-pointer hover:bg-blue-600 hover:text-white hover:border-blue-600 hover:scale-105 active:scale-95"
           >
-            {filteredProducts.map((p) => (
-              <div
-                key={p._id}
-                className="min-w-[72vw] max-w-[290px] sm:min-w-[calc((100%-0.875rem)/2)] sm:max-w-[calc((100%-0.875rem)/2)] md:min-w-[calc((100%-1.75rem)/3)] md:max-w-[calc((100%-1.75rem)/3)] lg:min-w-[calc((100%-2.625rem)/4)] lg:max-w-[calc((100%-2.625rem)/4)] snap-start flex-shrink-0"
-              >
-                <ProductCard
-                  product={p}
-                  onQuickView={onQuickView}
-                  onAddToCart={onAddToCart}
-                  onToggleFavorite={onToggleFavorite}
-                  wishlist={wishlist}
-                />
-              </div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
+            <ChevronLeft size={17} className="stroke-[2.5]" />
+          </button>
+
+          {/* Floating Right Button */}
+          <button
+            type="button"
+            onClick={() => scrollSlider("right")}
+            aria-label="Next products"
+            className="hidden sm:flex absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-none bg-white/95 dark:bg-slate-800/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 shadow-md items-center justify-center text-slate-800 dark:text-white transition-all cursor-pointer hover:bg-blue-600 hover:text-white hover:border-blue-600 hover:scale-105 active:scale-95"
+          >
+            <ChevronRight size={17} className="stroke-[2.5]" />
+          </button>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              id="recommended-slider"
+              className="flex gap-3 sm:gap-3.5 overflow-x-auto no-scrollbar scrollbar-none [&::-webkit-scrollbar]:hidden scroll-smooth snap-x snap-mandatory pb-1"
+            >
+              {filteredProducts.map((p) => (
+                <div
+                  key={p._id}
+                  className="min-w-[72vw] max-w-[290px] sm:min-w-[calc((100%-0.875rem)/2)] sm:max-w-[calc((100%-0.875rem)/2)] md:min-w-[calc((100%-1.75rem)/3)] md:max-w-[calc((100%-1.75rem)/3)] lg:min-w-[calc((100%-2.625rem)/4)] lg:max-w-[calc((100%-2.625rem)/4)] snap-start flex-shrink-0"
+                >
+                  <ProductCard
+                    product={p}
+                    onQuickView={onQuickView}
+                    onAddToCart={onAddToCart}
+                    onToggleFavorite={onToggleFavorite}
+                    wishlist={wishlist}
+                  />
+                </div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       )}
     </div>
   );

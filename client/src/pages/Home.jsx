@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { AnimatePresence, motion } from "framer-motion";
 import axios from "axios";
@@ -22,10 +22,9 @@ import ShopByCollections from "../components/Home/ShopByCollections";
 import HistorySuggestions from "../components/Home/HistorySuggestions";
 import BudgetStoreRadar from "../components/Home/BudgetStoreRadar";
 import ProductDuel from "../components/Home/ProductDuel";
-import DealOfTheDay from "../components/Home/DealOfTheDay";
-import SellerSpotlight from "../components/Home/SellerSpotlight";
-import AiRobotChat from "../components/Home/AiRobotChat";
+import SellerSpotlightSection from "../components/Home/SellerSpotlightSection";
 import BenefitsStrip from "../components/Home/BenefitsStrip";
+import CuratedLooksSection from "../components/Home/CuratedLooksSection";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -286,34 +285,117 @@ const Home = () => {
         .animate-float-slow { animation: float-slow 4.5s ease-in-out infinite; }
       `}</style>
 
-      {/* 1. HERO & DEAL OF THE DAY ROW (Side-by-Side Split Banner) */}
-      <section className="w-full px-0 py-0 select-none">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-1.5 sm:gap-2 items-stretch">
-          {/* LEFT: HERO CAROUSEL BANNER (7 Columns on Desktop) */}
-          <div className="lg:col-span-7 xl:col-span-7 relative flex flex-col h-full min-h-[380px] sm:min-h-[420px] lg:min-h-[470px]">
-            <HeroSplitBanner
-              homepageData={homepageData}
-              onAddToCart={onAddToCart}
-              wishlist={wishlist}
-            />
+      {/* Main Home Sections Stream with Balanced Little Gap */}
+      <div className="flex flex-col gap-2 sm:gap-2.5 md:gap-3 w-full">
+        {/* 1. HERO & DEAL OF THE DAY ROW (Side-by-Side Split Banner) */}
+        <section className="w-full px-0 py-0 select-none">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-1.5 sm:gap-2 items-stretch">
+            {/* LEFT: HERO CAROUSEL BANNER (7 Columns on Desktop) */}
+            <div className="lg:col-span-7 xl:col-span-7 relative flex flex-col h-full min-h-[320px] sm:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
+              <HeroSplitBanner
+                homepageData={homepageData}
+                onAddToCart={onAddToCart}
+                wishlist={wishlist}
+              />
+            </div>
+
+            {/* RIGHT: DEAL OF THE DAY SPOTLIGHT (5 Columns on Desktop) */}
+            <div className="lg:col-span-5 xl:col-span-5 relative flex flex-col h-full min-h-[320px] sm:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
+              <DealOfTheDayBanner
+                deals={homepageData.dealsOfDay}
+                activeDeal={activeDeal}
+                onAddToCart={onAddToCart}
+                wishlist={wishlist}
+              />
+            </div>
           </div>
+        </section>
 
-          {/* RIGHT: DEAL OF THE DAY SPOTLIGHT (5 Columns on Desktop) */}
-          <div className="lg:col-span-5 xl:col-span-5 relative flex flex-col h-full min-h-[380px] sm:min-h-[420px] lg:min-h-[470px]">
-            <DealOfTheDayBanner
-              deals={homepageData.dealsOfDay}
-              activeDeal={activeDeal}
-              onAddToCart={onAddToCart}
-              wishlist={wishlist}
-            />
-          </div>
-        </div>
-      </section>
+        {/* 3. DYNAMIC TECH / PROMOTIONAL AD BANNER */}
+        <TechAdBanner />
 
-      {/* 3. DYNAMIC TECH / PROMOTIONAL AD BANNER */}
-      <TechAdBanner />
+        {/* 4. FEATURED DEALS CAROUSEL (Daily Spotlight & Interactive Angles) */}
+        <FeaturedDealsCarousel />
 
-      {/* REVEALED PREMIUM DEAL SPOTLIGHT OVERLAY */}
+        {/* 5. TRENDING PRODUCTS SHOWCASE (3D PEDESTAL SHOWCASE) */}
+        <TrendingProductsSection
+          homepageData={homepageData}
+          onAddToCartProp={onAddToCart}
+          wishlistProp={wishlist}
+        />
+
+        {/* 4. FLASH DEALS 3x3 MATRIX SECTION */}
+        <FlashDealsSection homepageData={homepageData} />
+
+        {/* 5. RECENTLY VIEWED & SMART HISTORY SUGGESTIONS (Pick Up Where You Left Off) */}
+        <HistorySuggestions
+          fallbackProducts={homepageData.recommended || []}
+          onQuickView={setQuickViewProduct}
+        />
+
+        {/* 6. RECOMMENDED CATEGORIES 4-QUADRANT MATRICES */}
+        <RecommendedCategories homepageData={homepageData} />
+
+        {/* 7. POPULAR BRANDS */}
+        <section className="w-full px-0 py-0 select-none">
+          <ShopByBrands popularBrands={homepageData.popularBrands} />
+        </section>
+
+        {/* 8. UNIFIED DISCOVERY & RECOMMENDATION SHOWCASE */}
+        <section className="w-full px-0 py-0 select-none">
+          <RecommendedProducts
+            recommended={homepageData.recommended}
+            trending={homepageData.trending}
+            bestSellers={homepageData.bestSellers}
+            topRated={homepageData.topRated}
+            newArrivals={homepageData.newArrivals}
+            mostViewed={homepageData.mostViewed}
+            dealsOfDay={homepageData.dealsOfDay}
+            mostWishlisted={homepageData.mostWishlisted}
+            loading={loading}
+            onQuickView={setQuickViewProduct}
+            onAddToCart={onAddToCart}
+            onToggleFavorite={onToggleFavorite}
+            wishlist={wishlist}
+          />
+        </section>
+
+        {/* 9. CURATED THEME COLLECTIONS */}
+        <section className="w-full px-0 py-0 select-none">
+          <ShopByCollections trendingCollections={homepageData.trendingCollections} />
+        </section>
+
+        {/* 9B. CURATED LOOKS FOR YOU (3D COVERFLOW SHOWCASE) */}
+        <CuratedLooksSection />
+
+        {/* 10. BUDGET STORE & PRICE DROP RADAR */}
+        <section className="w-full px-0 py-0 select-none">
+          <BudgetStoreRadar
+            homepageData={homepageData}
+            onQuickView={setQuickViewProduct}
+            onAddToCart={onAddToCart}
+            onToggleFavorite={onToggleFavorite}
+            wishlist={wishlist}
+          />
+        </section>
+
+        {/* 11. "THIS OR THAT?" COMMUNITY PRODUCT DUELS */}
+        <section className="w-full px-0 py-0 select-none">
+          <ProductDuel
+            homepageData={homepageData}
+            onQuickView={setQuickViewProduct}
+            onAddToCart={onAddToCart}
+          />
+        </section>
+
+        {/* 12. DEDICATED SELLER SPOTLIGHT SHOWCASE */}
+        <SellerSpotlightSection />
+
+        {/* 13. BRAND BENEFITS & TRUST GUARANTEES */}
+        <BenefitsStrip />
+      </div>
+
+      {/* REVEALED PREMIUM DEAL SPOTLIGHT OVERLAY (Outside flex flow) */}
       <AnimatePresence>
         {showDeal && displayDeal && (
           <motion.div
@@ -338,106 +420,6 @@ const Home = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* 4. FEATURED DEALS CAROUSEL (Daily Spotlight & Interactive Angles) */}
-      <FeaturedDealsCarousel />
-
-      {/* 5. TRENDING PRODUCTS SHOWCASE (3D PEDESTAL SHOWCASE) */}
-      <TrendingProductsSection
-        homepageData={homepageData}
-        onAddToCartProp={onAddToCart}
-        wishlistProp={wishlist}
-      />
-
-      {/* 4. FLASH DEALS 3x3 MATRIX SECTION */}
-      <FlashDealsSection homepageData={homepageData} />
-
-      {/* 5. RECENTLY VIEWED & SMART HISTORY SUGGESTIONS (Pick Up Where You Left Off) */}
-      <HistorySuggestions
-        fallbackProducts={homepageData.recommended || []}
-        onQuickView={setQuickViewProduct}
-      />
-
-      {/* 6. RECOMMENDED CATEGORIES 4-QUADRANT MATRICES */}
-      <RecommendedCategories homepageData={homepageData} />
-
-      {/* 7. POPULAR BRANDS */}
-      <section className="w-full px-0 py-0 select-none">
-        <ShopByBrands popularBrands={homepageData.popularBrands} />
-      </section>
-
-      {/* 8. UNIFIED DISCOVERY & RECOMMENDATION SHOWCASE */}
-      <section className="w-full px-0 py-0 select-none">
-        <RecommendedProducts
-          recommended={homepageData.recommended}
-          trending={homepageData.trending}
-          bestSellers={homepageData.bestSellers}
-          topRated={homepageData.topRated}
-          newArrivals={homepageData.newArrivals}
-          mostViewed={homepageData.mostViewed}
-          dealsOfDay={homepageData.dealsOfDay}
-          mostWishlisted={homepageData.mostWishlisted}
-          loading={loading}
-          onQuickView={setQuickViewProduct}
-          onAddToCart={onAddToCart}
-          onToggleFavorite={onToggleFavorite}
-          wishlist={wishlist}
-        />
-      </section>
-
-      {/* 9. CURATED THEME COLLECTIONS */}
-      <section className="w-full px-0 py-0 select-none">
-        <ShopByCollections trendingCollections={homepageData.trendingCollections} />
-      </section>
-
-      {/* 10. BUDGET STORE & PRICE DROP RADAR */}
-      <section className="w-full px-0 py-0 select-none">
-        <BudgetStoreRadar
-          homepageData={homepageData}
-          onQuickView={setQuickViewProduct}
-          onAddToCart={onAddToCart}
-          onToggleFavorite={onToggleFavorite}
-          wishlist={wishlist}
-        />
-      </section>
-
-      {/* 11. "THIS OR THAT?" COMMUNITY PRODUCT DUELS */}
-      <section className="w-full px-0 py-0 select-none">
-        <ProductDuel
-          homepageData={homepageData}
-          onQuickView={setQuickViewProduct}
-          onAddToCart={onAddToCart}
-        />
-      </section>
-
-      {/* 12. 3-COLUMN FEATURE HUB (Deal of Day, Seller Spotlight, AI Robot Chat) - BOTTOM PLACEMENT */}
-      <section className="w-full px-0 py-0 select-none text-left">
-        <div className="w-full bg-white dark:bg-slate-900 border-0 rounded-none px-0 sm:px-4.5 lg:px-5 py-3.5 sm:py-4.5 lg:py-5 shadow-none transition-colors duration-200">
-          {/* Section Top Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5 px-3 sm:px-0">
-            <div className="text-left space-y-1">
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Deals, Spotlight & AI Assistant</span>
-                <span className="h-1.5 w-1.5 rounded-none bg-amber-500 dark:bg-amber-400 animate-pulse" />
-              </h2>
-            </div>
-          </div>
-
-          {/* 3-Column Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-4.5 text-left items-stretch">
-            <DealOfTheDay
-              deals={homepageData.dealsOfDay}
-              activeDeal={activeDeal}
-              onAddToCart={onAddToCart}
-            />
-            <SellerSpotlight />
-            <AiRobotChat />
-          </div>
-        </div>
-      </section>
-
-      {/* 13. BRAND BENEFITS & TRUST GUARANTEES */}
-      <BenefitsStrip />
 
       {/* 16. QUICK VIEW INTERACTIVE MODAL */}
       <QuickViewModal

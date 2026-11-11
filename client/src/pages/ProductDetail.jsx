@@ -297,6 +297,7 @@ const ProductDetail = () => {
 
   const parsedAttributes = product ? parseAttributes(product) : {};
   const hasDynamicAttrs = Boolean(product?.variants && product.variants.length > 0 && Object.keys(parsedAttributes).length > 0);
+  const hasVariantOptions = Boolean((product?.variants && product.variants.length > 0) || (product?.sizes && product.sizes.length > 0) || hasDynamicAttrs);
 
   useEffect(() => {
     if (product?.sizes && product.sizes.length > 0 && !size) {
@@ -1725,18 +1726,22 @@ ${specsText ? `- Full Specifications: ${specsText}` : ""}
 
             {/* Availability & Stock status block */}
             <div className="flex flex-wrap items-center gap-2 text-xs pt-1.5">
-              <span className={`px-2 py-0.5 rounded-none text-[9px] font-black uppercase tracking-wider ${isAvailable ? "bg-emerald-100/80 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-rose-100/80 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 animate-pulse"}`}>
-                {isAvailable ? "In Stock" : "Out of Stock"}
-              </span>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className={`font-bold ${!isAvailable ? "text-slate-400 dark:text-slate-500" : displayStock <= 5 ? "text-rose-600 dark:text-rose-400 animate-pulse" : "text-slate-600 dark:text-slate-300"}`}>
-                {!isAvailable
-                  ? "Currently Unavailable"
-                  : displayStock <= 5
-                    ? `Only ${displayStock} left in stock!`
-                    : `${displayStock} units available`}
-              </span>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
+              {!hasVariantOptions && (
+                <>
+                  <span className={`px-2 py-0.5 rounded-none text-[9px] font-black uppercase tracking-wider ${isAvailable ? "bg-emerald-100/80 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-rose-100/80 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 animate-pulse"}`}>
+                    {isAvailable ? "In Stock" : "Out of Stock"}
+                  </span>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <span className={`font-bold ${!isAvailable ? "text-slate-400 dark:text-slate-500" : displayStock <= 5 ? "text-rose-600 dark:text-rose-400 animate-pulse" : "text-slate-600 dark:text-slate-300"}`}>
+                    {!isAvailable
+                      ? "Currently Unavailable"
+                      : displayStock <= 5
+                        ? `Only ${displayStock} left in stock!`
+                        : `${displayStock} units available`}
+                  </span>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                </>
+              )}
               <span className="text-slate-500 dark:text-slate-400 font-medium">
                 Ships from {product.location || "Delhi"}
               </span>

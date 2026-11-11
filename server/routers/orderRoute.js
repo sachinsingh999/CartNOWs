@@ -27,6 +27,7 @@ orderRouter.post("/update-item-status", adminAuth, requirePermission("orders"), 
 // Payment feature
 orderRouter.post("/place", authUser, placeOrder);
 orderRouter.post("/stripe", authUser, placeOrderStripe);
+orderRouter.post("/razorpay", authUser, placeOrderRazorpay);
 orderRouter.post("/rozorpay", authUser, placeOrderRazorpay);
 orderRouter.post("/verifyStripe", authUser, verifyStripe);
 orderRouter.post("/verifyRazorpay", authUser, verifyRazorpay);

@@ -52,6 +52,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { toast } from "react-toastify";
 import Logo from "./Logo";
 import { matchesFuzzySearch, rankProductsBySearchRelevance, normalizeAndCorrectQuery } from "../utils/fuzzySearch";
+import { useFestivalTheme } from "../context/FestivalContext";
 
 /* ─────────────── Framer Motion Animation Variants ─────────────── */
 const dropdownVariants = {
@@ -793,6 +794,7 @@ const Navbar = () => {
   const { language, changeLanguage, t } = useLanguage();
 
   const isHomePage = location.pathname === "/";
+  const { festival, isFestiveActive } = useFestivalTheme();
 
   /* State */
   const [navCategories, setNavCategories] = useState([]);
@@ -818,14 +820,14 @@ const Navbar = () => {
   useEffect(() => {
     cachedGet(`${backendUrl}/api/product/categories`)
       .then((res) => {
-        if (res.data.success) {
+        if (res?.data?.success && Array.isArray(res.data.categories)) {
           const rawCats = res.data.categories || [];
           const topCats = rawCats
             .filter((c) => !c.parentCategoryId && c.status === "active")
             .map((c) => ({
               id: c._id,
-              label: c.name,
-              to: `/product?category=${encodeURIComponent(c.slug || c.name.toLowerCase())}`,
+              label: c.name || "Category",
+              to: `/product?category=${encodeURIComponent(c.slug || (c.name ? c.name.toLowerCase() : ""))}`,
               emoji: c.icon || "📦",
             }));
           if (topCats.length > 0) {
@@ -833,7 +835,12 @@ const Navbar = () => {
           }
         }
       })
-      .catch((err) => console.error("Failed to load categories in navbar:", err));
+      .catch((err) => {
+        // Silently fallback to DEFAULT_CATEGORIES during offline/cold starts
+        if (err.response?.status !== 503) {
+          console.warn("Failed to load categories in navbar (using default navigation):", err.message);
+        }
+      });
   }, []);
 
   const displayCategories = useMemo(() => {
@@ -1366,7 +1373,17 @@ const Navbar = () => {
 
       {/* ═══════════ TOP MINIMALIST GLASS NAVBAR ═══════════ */}
       <header id="main-navbar-header" className="sticky top-0 z-50 w-full">
-        <nav className="bg-white dark:bg-slate-950 shadow-xs transition-all duration-300">
+        <nav
+          className="bg-white dark:bg-slate-950 shadow-xs transition-all duration-300"
+          style={
+            isFestiveActive
+              ? {
+                  borderBottom: `2px solid ${festival?.themeColors?.accent || "#fbbf24"}`,
+                  boxShadow: `0 4px 20px ${festival?.themeColors?.primary || "#d97706"}22`,
+                }
+              : undefined
+          }
+        >
           <div className="w-full px-2 sm:px-4 lg:px-6">
             <div className="flex h-16 items-center gap-3 lg:gap-5 w-full">
               {/* ── Logo ── */}

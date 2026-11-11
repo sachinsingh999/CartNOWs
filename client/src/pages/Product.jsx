@@ -1314,52 +1314,74 @@ const Product = () => {
                 </motion.div>
               )}
 
-              {/* Premium Pill & Circle Pagination Controls */}
+              {/* Premium Brand-Cohesive Pagination Controls */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-3 pt-10 pb-4 select-none">
-                  <button
-                    disabled={page === 1}
-                    onClick={() => handlePageChange(page - 1)}
-                    className="h-11 px-5 rounded-full bg-[#B4B6F9] dark:bg-[#5659bf] text-white text-[12px] font-black uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-105 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 border-none shadow-xs"
-                  >
-                    <ChevronLeft size={13} className="stroke-[3px]" />
-                    <span>Previous</span>
-                  </button>
+                <div className="flex flex-col items-center gap-3.5 pt-12 pb-6 select-none">
+                  <div className="flex items-center justify-center gap-2 sm:gap-2.5 flex-wrap">
+                    {/* Previous Button */}
+                    <button
+                      disabled={page === 1}
+                      onClick={() => handlePageChange(page - 1)}
+                      aria-label="Previous page"
+                      className="h-10 px-4 sm:px-5 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-bold uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white dark:disabled:hover:bg-slate-900 disabled:hover:border-slate-200/90 dark:disabled:hover:border-slate-800 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs"
+                    >
+                      <ChevronLeft size={14} className="stroke-[2.5]" />
+                      <span>Previous</span>
+                    </button>
 
-                  <div className="flex items-center gap-2">
-                    {getPageNumbers().map((p, idx) => {
-                      if (p === "...") {
+                    {/* Page Numbers */}
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      {getPageNumbers().map((p, idx) => {
+                        if (p === "...") {
+                          return (
+                            <span
+                              key={`dots-${idx}`}
+                              className="w-7 h-10 flex items-center justify-center text-slate-400 dark:text-slate-500 font-bold text-xs tracking-widest select-none"
+                            >
+                              •••
+                            </span>
+                          );
+                        }
+                        const isCurrent = p === page;
                         return (
-                          <span key={`dots-${idx}`} className="px-1.5 text-slate-400 dark:text-slate-600 font-bold text-sm">
-                            ...
-                          </span>
+                          <button
+                            key={p}
+                            onClick={() => handlePageChange(p)}
+                            aria-label={`Page ${p}`}
+                            aria-current={isCurrent ? "page" : undefined}
+                            className={`h-10 w-10 flex items-center justify-center rounded-full text-xs font-bold transition-all duration-200 cursor-pointer active:scale-90 ${
+                              isCurrent
+                                ? "bg-gradient-to-r from-[#FF5722] to-[#FF6D00] text-white border border-transparent shadow-md shadow-orange-500/30 font-black scale-105"
+                                : "border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-orange-50/30 dark:hover:bg-orange-950/20 hover:border-[#FF5722]/50 hover:text-[#FF5722] dark:hover:text-orange-400 shadow-2xs hover:shadow-xs"
+                            }`}
+                          >
+                            {p}
+                          </button>
                         );
-                      }
-                      const isCurrent = p === page;
-                      return (
-                        <button
-                          key={p}
-                          onClick={() => handlePageChange(p)}
-                          className={`h-11 w-11 flex items-center justify-center rounded-full text-xs font-black transition-all duration-200 cursor-pointer active:scale-90 shadow-sm border ${
-                            isCurrent
-                              ? "bg-[#6c3aed] text-white border-transparent shadow-[0_4px_12px_rgba(108,58,237,0.25)]"
-                              : "border-slate-200/50 dark:border-slate-800 bg-white dark:bg-slate-900 text-[#2C3E50] dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-800"
-                          }`}
-                        >
-                          {p}
-                        </button>
-                      );
-                    })}
+                      })}
+                    </div>
+
+                    {/* Next Button */}
+                    <button
+                      disabled={page === totalPages}
+                      onClick={() => handlePageChange(page + 1)}
+                      aria-label="Next page"
+                      className="h-10 px-4 sm:px-5 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-bold uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white dark:disabled:hover:bg-slate-900 disabled:hover:border-slate-200/90 dark:disabled:hover:border-slate-800 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs"
+                    >
+                      <span>Next</span>
+                      <ChevronRight size={14} className="stroke-[2.5]" />
+                    </button>
                   </div>
 
-                  <button
-                    disabled={page === totalPages}
-                    onClick={() => handlePageChange(page + 1)}
-                    className="h-11 px-5 rounded-full border border-slate-200/60 dark:border-slate-800 bg-white dark:bg-slate-900 text-[#2C3E50] dark:text-slate-300 text-[12px] font-black uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
-                  >
-                    <span>Next</span>
-                    <ChevronRight size={13} className="stroke-[3px]" />
-                  </button>
+                  {/* Context Info */}
+                  {totalCount > 0 && (
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tracking-wide">
+                      Page <span className="font-bold text-slate-800 dark:text-slate-200">{page}</span> of{" "}
+                      <span className="font-bold text-slate-800 dark:text-slate-200">{totalPages}</span>
+                      <span className="mx-2 text-slate-300 dark:text-slate-700">•</span>
+                      <span>{totalCount.toLocaleString()} products</span>
+                    </p>
+                  )}
                 </div>
               )}
             </div>

@@ -10,11 +10,11 @@ export const getHeroAssets = async (req, res) => {
   try {
     const { admin } = req.query;
 
-    // Ensure all existing hero assets have expiresAt cleared so they never auto-expire
-    await heroAssetModel.updateMany(
+    // Ensure all existing hero assets have expiresAt cleared in background
+    heroAssetModel.updateMany(
       { expiresAt: { $ne: null } },
       { $set: { expiresAt: null } }
-    );
+    ).catch(() => {});
 
     const filter = admin === "true" ? {} : { isActive: true };
 

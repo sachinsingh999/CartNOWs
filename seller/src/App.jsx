@@ -28,6 +28,7 @@ import Reviews from "./pages/Reviews";
 import Returns from "./pages/Returns";
 import Notifications from "./pages/Notifications";
 import Profile from "./pages/Profile";
+import SellerSpotlight from "./pages/SellerSpotlight";
 
 import { useOutletContext } from "react-router-dom";
 
@@ -115,6 +116,7 @@ const AppContent = () => {
             <Route path="/reviews" element={<RouteWrapper Component={Reviews} />} />
             <Route path="/returns" element={<RouteWrapper Component={Returns} />} />
             <Route path="/notifications" element={<RouteWrapper Component={Notifications} />} />
+            <Route path="/spotlight" element={<RouteWrapper Component={SellerSpotlight} />} />
             <Route path="/profile" element={<RouteWrapper Component={Profile} />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

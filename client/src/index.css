@@ -7,7 +7,17 @@
 }
 
 .font-editorial {
-  font-family: 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, Cambria, 'Times New Roman', serif;
+  font-feature-settings: "liga" 1, "dlig" 1;
+}
+
+.font-fashion {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Didot, 'Bodoni MT', Georgia, serif;
+}
+
+.font-lux {
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -0.015em;
 }
 
 html {

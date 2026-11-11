@@ -325,7 +325,8 @@ const ShopByCollections = ({ trendingCollections = [] }) => {
   const handleScroll = (direction) => {
     if (!scrollContainerRef.current) return;
     const container = scrollContainerRef.current;
-    const scrollAmount = container.clientWidth * 0.75;
+    const card = container.querySelector(".snap-start");
+    const scrollAmount = card ? (card.offsetWidth + 14) : (container.clientWidth * 0.75);
     container.scrollBy({
       left: direction === "left" ? -scrollAmount : scrollAmount,
       behavior: "smooth"
@@ -335,62 +336,22 @@ const ShopByCollections = ({ trendingCollections = [] }) => {
   return (
     <div className="w-full bg-white dark:bg-slate-900 border-0 rounded-none px-0 sm:px-4.5 lg:px-5 py-3.5 sm:py-4.5 lg:py-5 shadow-none transition-colors duration-200 select-none text-left">
       {/* Section Top Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5 px-3 sm:px-0">
-        <div className="text-left space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-800/60 rounded-none text-[9px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 shadow-2xs">
-              <Sparkles size={11} className="stroke-[2.5]" />
-              <span>CURATED COLLECTIONS</span>
-            </div>
-
-            <span className="px-2 py-0.5 rounded-none bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
-              {collections.length} Lifestyle Hubs
-            </span>
+      <div className="text-center mb-5 px-3 sm:px-0 space-y-1">
+        <div className="flex items-center justify-center gap-2 flex-wrap">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-800/60 rounded-none text-[9px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 shadow-2xs">
+            <Sparkles size={11} className="stroke-[2.5]" />
+            <span>CURATED COLLECTIONS</span>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <span>Shop By Collections</span>
-            <span className="h-1.5 w-1.5 rounded-none bg-indigo-600 dark:bg-indigo-400 animate-pulse" />
-          </h2>
+          <span className="px-2 py-0.5 rounded-none bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
+            {collections.length} Lifestyle Hubs
+          </span>
         </div>
 
-        {/* Action Button & Navigation Controls */}
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-          <div className="hidden sm:flex items-center gap-1 bg-slate-50 dark:bg-slate-950 p-0.5 rounded-none border border-slate-200 dark:border-slate-800">
-            {[
-              { id: "all", label: "All" },
-              { id: "trending", label: "Trending" },
-              { id: "tech", label: "Tech" },
-              { id: "fashion", label: "Fashion" },
-              { id: "lifestyle", label: "Lifestyle" }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  if (scrollContainerRef.current) {
-                    scrollContainerRef.current.scrollTo({ left: 0, behavior: "smooth" });
-                  }
-                }}
-                className={`px-2.5 py-1 rounded-none text-[10px] font-black uppercase tracking-wider transition-all duration-150 cursor-pointer ${
-                  activeTab === tab.id
-                    ? "bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <button
-            onClick={() => navigate("/collections")}
-            className="px-3 py-1.5 rounded-none border border-slate-300 dark:border-slate-700 hover:border-slate-900 dark:hover:border-white text-slate-800 dark:text-slate-200 hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer bg-white dark:bg-slate-900 shadow-2xs group"
-          >
-            <span>View All</span>
-            <ArrowRight size={12} className="stroke-[2.5] transition-transform duration-200 group-hover:translate-x-0.5" />
-          </button>
-        </div>
+        <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white inline-flex items-center justify-center gap-2">
+          <span>Shop By Collections</span>
+          <span className="h-1.5 w-1.5 rounded-none bg-indigo-600 dark:bg-indigo-400 animate-pulse" />
+        </h2>
       </div>
 
       {/* Collections Carousel inside the box */}

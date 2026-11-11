@@ -80,9 +80,9 @@ const ShopByBrands = ({ popularBrands = [] }) => {
   return (
     <div className="w-full bg-white dark:bg-slate-900 border-0 rounded-none px-0 sm:px-4.5 lg:px-5 py-3.5 sm:py-4.5 lg:py-5 shadow-none select-none text-left">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5 px-3 sm:px-0">
-        <div className="text-left space-y-1">
-          <div className="flex items-center gap-2">
+      <div className="relative mb-5 px-3 sm:px-0">
+        <div className="w-full text-center space-y-1 px-4 sm:px-36 md:px-44">
+          <div className="flex items-center justify-center gap-2">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-blue-50 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-800/60 rounded-none text-[9px] font-black uppercase tracking-wider text-blue-700 dark:text-blue-300 shadow-2xs">
               <ShieldCheck size={11} className="stroke-[2.5]" />
               <span>Trusted Brand Stores</span>
@@ -93,14 +93,14 @@ const ShopByBrands = ({ popularBrands = [] }) => {
             </span>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white inline-flex items-center justify-center gap-2">
             <span>Shop By Brands</span>
             <span className="h-1.5 w-1.5 rounded-none bg-blue-600 dark:bg-blue-400 animate-pulse" />
           </h2>
         </div>
 
         {/* Action Button */}
-        <div className="flex items-center gap-2">
+        <div className="mt-3 sm:mt-0 sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 flex items-center justify-center sm:justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={() => navigate("/brands")}
