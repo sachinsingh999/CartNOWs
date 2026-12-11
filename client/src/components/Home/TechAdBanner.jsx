@@ -214,7 +214,7 @@ const getAdminBannerImages = (b) => {
   });
 };
 
-const TechAdBanner = () => {
+const TechAdBanner = ({ compact = false }) => {
   const navigate = useNavigate();
 
   // Instant SWR state initialization from sessionStorage / memory cache
@@ -350,14 +350,6 @@ const TechAdBanner = () => {
     setCurrentIndex((prev) => (prev + 1) % totalBanners);
   }, [totalBanners]);
 
-  const handleDotClick = (idx, e) => {
-    if (e) e.stopPropagation();
-    if (idx === currentIndex) return;
-    setProgress(0);
-    setDirection(idx > currentIndex ? 1 : -1);
-    setCurrentIndex(idx);
-  };
-
   const targetLink = getSmartLink(currentBanner);
   const title = currentBanner.title || "Upgrade Your Digital Life";
   const subtitle = currentBanner.subtitle || "Top brands. Latest flagship gadgets. Unbeatable prices.";
@@ -392,7 +384,7 @@ const TechAdBanner = () => {
   };
 
   return (
-    <section className="w-full px-0 py-0 select-none">
+    <section className={`w-full px-0 py-0 select-none ${compact ? "h-full flex flex-col" : ""}`}>
       {/* ═════════════════════════════════════════════════════════════
           SHARP-CORNER RESPONSIVE CAMPAIGN CARD
           ═════════════════════════════════════════════════════════════ */}
@@ -402,12 +394,22 @@ const TechAdBanner = () => {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="group relative w-full rounded-none overflow-hidden cursor-pointer transition-all duration-500 border-0 bg-white dark:bg-slate-900"
+        className={`group relative w-full rounded-none overflow-hidden cursor-pointer transition-all duration-500 bg-white dark:bg-slate-900 ${
+          compact
+            ? "flex-1 flex flex-col border border-slate-200/80 dark:border-slate-800"
+            : "border-0"
+        }`}
         role="region"
         aria-label={title}
       >
         {/* Dynamic Card Body Container */}
-        <div className="relative w-full overflow-hidden min-h-[340px] min-[400px]:min-h-[360px] sm:min-h-[390px] md:min-h-[420px] lg:min-h-[440px] flex flex-col justify-between">
+        <div
+          className={`relative w-full overflow-hidden flex flex-col justify-between ${
+            compact
+              ? "flex-1 min-h-[340px] sm:min-h-[380px] lg:min-h-full"
+              : "min-h-[340px] min-[400px]:min-h-[360px] sm:min-h-[390px] md:min-h-[420px] lg:min-h-[440px]"
+          }`}
+        >
           <AnimatePresence initial={false} custom={direction} mode="wait">
             <motion.div
               key={currentBanner._id || currentIndex}
@@ -449,165 +451,247 @@ const TechAdBanner = () => {
                 </svg>
               </div>
 
-              {/* ═════════════════════════════════════════════════════════════
-                  MAIN CONTENT ROW (MATCHES HOMEPAGE WIDTH PADDING)
-                  ═════════════════════════════════════════════════════════════ */}
-              <div className="relative z-10 w-full h-full flex flex-row items-center justify-between px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-6 md:pt-8 pb-5 sm:pb-6 md:pb-8">
-                
-                {/* ── LEFT COLUMN: FIXED POSITION CAMPAIGN EDITORIAL ── */}
-                <div className="relative z-20 w-[62%] min-[480px]:w-[58%] sm:w-[55%] lg:w-[54%] text-left flex flex-col justify-center pointer-events-auto pr-3 sm:pr-6 h-full">
-                  
-                  {/* Eyebrow Pill Badge (Fixed Height Box) */}
-                  <div className="h-7 sm:h-8 flex items-center mb-1.5 sm:mb-2 w-fit">
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9.5px] sm:text-[11px] font-black tracking-wider uppercase backdrop-blur-md border shadow-2xs transition-all ${theme.eyebrowBadge} bg-white/90 dark:bg-slate-800/90`}>
-                      <span className="relative flex h-2 w-2">
-                        <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${theme.eyebrowDot}`} />
-                        <span className={`relative inline-flex rounded-full h-2 w-2 ${theme.eyebrowDot}`} />
+              {compact ? (
+                /* ═════════════════════════════════════════════════════════════
+                   COMPACT VERTICAL EDITORIAL LAYOUT: MODEL UPPER, DETAILS LOWER
+                   ═════════════════════════════════════════════════════════════ */
+                <div className="relative z-10 w-full h-full flex flex-col justify-between">
+                  {/* UPPER: Model Showcase Stage */}
+                  <div className="relative flex-1 min-h-[245px] sm:min-h-[275px] flex items-end justify-center px-3 pt-2 overflow-hidden">
+                    {/* Top-Left Eyebrow Pill */}
+                    <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-30 pointer-events-auto max-w-[58%]">
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9.5px] sm:text-[10.5px] font-black tracking-wider uppercase backdrop-blur-md border shadow-2xs ${theme.eyebrowBadge} bg-white/90 dark:bg-slate-800/90 max-w-full`}>
+                        <span className="relative flex h-2 w-2 shrink-0">
+                          <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${theme.eyebrowDot}`} />
+                          <span className={`relative inline-flex rounded-full h-2 w-2 ${theme.eyebrowDot}`} />
+                        </span>
+                        <Sparkles size={11} className="shrink-0" />
+                        <span className="truncate">{tagline}</span>
                       </span>
-                      <Sparkles size={11} className="shrink-0" />
-                      <span className="truncate max-w-[200px] sm:max-w-none">{tagline}</span>
-                    </span>
+                    </div>
+
+                    {/* Top-Right Discount Badge */}
+                    <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 pointer-events-auto">
+                      <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white font-black text-[9.5px] sm:text-[11px] tracking-wide shadow-md shadow-orange-500/20">
+                        <Flame size={11} className="fill-white" />
+                        <span>{discountTag || "UP TO 50% OFF"}</span>
+                      </span>
+                    </div>
+
+                    {/* Centered Upper Model Photo */}
+                    {displayImages[0] && (
+                      <div className="relative z-20 w-full h-full flex items-end justify-center pt-4">
+                        <img
+                          src={displayImages[0]}
+                          alt={title}
+                          className="h-[235px] sm:h-[265px] lg:h-[285px] w-auto max-w-[92%] object-contain object-bottom select-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.16)] dark:drop-shadow-[0_18px_36px_rgba(0,0,0,0.55)] transition-transform duration-700 group-hover:scale-[1.03]"
+                          loading="eager"
+                          fetchPriority="high"
+                          decoding="async"
+                          onError={(e) => {
+                            e.target.src = techHeroPerson;
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    {/* Soft Bottom Fade Seam into Lower Details */}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#FAF9F6] via-[#FAF9F6]/75 to-transparent dark:from-[#0B0D17] dark:via-[#0B0D17]/75 z-25" />
                   </div>
 
-                  {/* High-Impact Editorial Headline (Fixed Height Box - Top Aligned for Zero CLS) */}
-                  <div className="h-[56px] min-[400px]:h-[64px] sm:h-[80px] md:h-[92px] lg:h-[100px] flex items-start overflow-hidden">
-                    <h2 className="text-xl min-[400px]:text-2xl sm:text-3xl md:text-4xl lg:text-[44px] font-black tracking-tight leading-[1.08] text-slate-950 dark:text-white line-clamp-2">
+                  {/* LOWER: Campaign Details & Controls */}
+                  <div className="relative z-30 px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 pt-1 text-left flex flex-col justify-end pointer-events-auto">
+                    <h2 className="text-2xl sm:text-[27px] xl:text-[31px] font-black tracking-tight leading-[1.08] text-slate-950 dark:text-white line-clamp-2">
                       {firstPart ? <span className="mr-2">{firstPart}</span> : null}
                       <span className={`bg-gradient-to-r ${theme.headlineGradient} bg-clip-text text-transparent drop-shadow-2xs`}>
                         {highlightPart}
                       </span>
                     </h2>
-                  </div>
 
-                  {/* Subtitle (Fixed Height Box) */}
-                  <div className="h-[36px] sm:h-[44px] md:h-[48px] flex items-start overflow-hidden mt-1.5 sm:mt-2">
-                    <p className="text-[11px] sm:text-[13px] md:text-sm font-medium text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed max-w-md">
+                    <p className="text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed mt-1.5">
                       {subtitle}
                     </p>
-                  </div>
 
-                  {/* Compact Feature Chips (Fixed Height Box) */}
-                  <div className="h-[30px] sm:h-[34px] flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2 sm:mt-3">
-                    {theme.chips.map((chip, cIdx) => {
-                      const IconComponent = chip.icon;
-                      const isExtraOnMobile = cIdx >= 2;
-                      return (
-                        <span
-                          key={cIdx}
-                          className={`${isExtraOnMobile ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[9px] sm:text-[11px] font-bold bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 shadow-2xs hover:shadow-xs transition-all`}
-                        >
-                          <IconComponent size={11} className="text-indigo-600 dark:text-indigo-400 stroke-[2.5]" />
-                          <span>{chip.label}</span>
-                        </span>
-                      );
-                    })}
-                  </div>
-
-                  {/* Primary CTA + Carousel Controls Row (Fixed Height Box) */}
-                  <div className="h-[44px] sm:h-[48px] flex flex-wrap items-center gap-3 sm:gap-4 mt-3 sm:mt-4">
-                    {/* Primary Button */}
-                    <button
-                      type="button"
-                      onClick={handlePrimaryAction}
-                      className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full bg-slate-950 hover:bg-indigo-600 dark:bg-white dark:hover:bg-indigo-500 text-white dark:text-slate-950 dark:hover:text-white font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-md hover:shadow-xl hover:shadow-indigo-500/20 active:scale-95 transition-all duration-300 cursor-pointer group/btn shrink-0 border-none"
-                    >
-                      <span>{smartCtaText}</span>
-                      <ArrowRight size={13} className="stroke-[2.5] group-hover/btn:translate-x-1 transition-transform duration-300" />
-                    </button>
-
-                    {/* Circular Slide Controls */}
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={handlePrev}
-                        aria-label="Previous Campaign"
-                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-950 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 border border-slate-200/90 dark:border-slate-700/80 shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90"
-                      >
-                        <ChevronLeft size={13} className="stroke-[2.5]" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleNext}
-                        aria-label="Next Campaign"
-                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-950 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 border border-slate-200/90 dark:border-slate-700/80 shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90"
-                      >
-                        <ChevronRight size={13} className="stroke-[2.5]" />
-                      </button>
-                    </div>
-
-                    {/* Smooth Progress Pills */}
-                    <div className="flex items-center gap-1 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md px-2 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700/80 shadow-2xs">
-                      {activeBanners.map((b, idx) => {
-                        const isActive = idx === currentIndex;
+                    {/* Feature Chips */}
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+                      {theme.chips.slice(0, 3).map((chip, cIdx) => {
+                        const IconComponent = chip.icon;
                         return (
-                          <button
-                            key={b._id || idx}
-                            type="button"
-                            onClick={(e) => handleDotClick(idx, e)}
-                            aria-label={`Slide ${idx + 1}`}
-                            className="relative h-1.5 rounded-full overflow-hidden cursor-pointer transition-all duration-300 border-none p-0 bg-slate-300 dark:bg-slate-700"
-                            style={{ width: isActive ? "20px" : "6px" }}
+                          <span
+                            key={cIdx}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 shadow-2xs"
                           >
-                            {isActive && (
-                              <div
-                                className="h-full bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full transition-all duration-100"
-                                style={{ width: `${progress}%` }}
-                              />
-                            )}
-                          </button>
+                            <IconComponent size={11} className="text-indigo-600 dark:text-indigo-400 stroke-[2.5]" />
+                            <span>{chip.label}</span>
+                          </span>
                         );
                       })}
                     </div>
-                  </div>
 
+                    {/* Primary CTA + Carousel Controls */}
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 mt-3.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={handlePrimaryAction}
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-slate-950 hover:bg-indigo-600 dark:bg-white dark:hover:bg-indigo-500 text-white dark:text-slate-950 dark:hover:text-white font-black text-[11px] uppercase tracking-wider shadow-md hover:shadow-xl hover:shadow-indigo-500/20 active:scale-95 transition-all duration-300 cursor-pointer group/btn shrink-0 border-none"
+                      >
+                        <span>{smartCtaText}</span>
+                        <ArrowRight size={13} className="stroke-[2.5] group-hover/btn:translate-x-1 transition-transform duration-300" />
+                      </button>
+
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={handlePrev}
+                            aria-label="Previous Campaign"
+                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-950 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 border border-slate-200/90 dark:border-slate-700/80 shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                          >
+                            <ChevronLeft size={13} className="stroke-[2.5]" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleNext}
+                            aria-label="Next Campaign"
+                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-950 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 border border-slate-200/90 dark:border-slate-700/80 shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                          >
+                            <ChevronRight size={13} className="stroke-[2.5]" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
+              ) : (
+                <>
+                  {/* ═════════════════════════════════════════════════════════════
+                      MAIN CONTENT ROW (FULL-WIDTH MODE)
+                      ═════════════════════════════════════════════════════════════ */}
+                  <div className="relative z-10 w-full h-full flex flex-row items-center justify-between px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-6 md:pt-8 pb-5 sm:pb-6 md:pb-8">
+                    
+                    {/* ── LEFT COLUMN: FIXED POSITION CAMPAIGN EDITORIAL ── */}
+                    <div className="relative z-20 w-[62%] min-[480px]:w-[58%] sm:w-[55%] lg:w-[54%] text-left flex flex-col justify-center pointer-events-auto pr-3 sm:pr-6 h-full">
+                      
+                      {/* Eyebrow Pill Badge (Fixed Height Box) */}
+                      <div className="h-7 sm:h-8 flex items-center mb-1.5 sm:mb-2 w-fit">
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9.5px] sm:text-[11px] font-black tracking-wider uppercase backdrop-blur-md border shadow-2xs transition-all ${theme.eyebrowBadge} bg-white/90 dark:bg-slate-800/90`}>
+                          <span className="relative flex h-2 w-2">
+                            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${theme.eyebrowDot}`} />
+                            <span className={`relative inline-flex rounded-full h-2 w-2 ${theme.eyebrowDot}`} />
+                          </span>
+                          <Sparkles size={11} className="shrink-0" />
+                          <span className="truncate max-w-[200px] sm:max-w-none">{tagline}</span>
+                        </span>
+                      </div>
 
-              </div>
+                      {/* High-Impact Editorial Headline */}
+                      <div className="h-[56px] min-[400px]:h-[64px] sm:h-[80px] md:h-[92px] lg:h-[100px] flex items-start overflow-hidden">
+                        <h2 className="text-xl min-[400px]:text-2xl sm:text-3xl md:text-4xl lg:text-[44px] font-black tracking-tight leading-[1.08] text-slate-950 dark:text-white line-clamp-2">
+                          {firstPart ? <span className="mr-2">{firstPart}</span> : null}
+                          <span className={`bg-gradient-to-r ${theme.headlineGradient} bg-clip-text text-transparent drop-shadow-2xs`}>
+                            {highlightPart}
+                          </span>
+                        </h2>
+                      </div>
 
-              {/* ── RIGHT COLUMN: ELEGANT GROUNDED MODEL SHOWCASE (TOUCHING BOTTOM, BALANCED SCALE) ── */}
-              <div className="absolute right-0 bottom-0 w-[38%] min-[480px]:w-[42%] sm:w-[45%] lg:w-[46%] h-full flex items-end justify-end sm:justify-center pr-1 sm:pr-4 md:pr-6 pointer-events-none z-20">
-                
-                {/* Floating Discount Pill Badge (Top Right) */}
-                <div className="absolute top-2 sm:top-4 right-2 sm:right-6 z-30 pointer-events-auto">
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white font-black text-[10px] sm:text-xs tracking-wide shadow-md shadow-orange-500/20">
-                    <Flame size={11} className="fill-white" />
-                    <span>{discountTag || "UP TO 50% OFF"}</span>
-                  </span>
-                </div>
+                      {/* Subtitle */}
+                      <div className="h-[36px] sm:h-[44px] md:h-[48px] flex items-start overflow-hidden mt-1.5 sm:mt-2">
+                        <p className="text-[11px] sm:text-[13px] md:text-sm font-medium text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed max-w-md">
+                          {subtitle}
+                        </p>
+                      </div>
 
-                {/* Grounded Model (Anchored Directly to Bottom, Slightly Compact Scale) */}
-                {displayImages[0] && (
-                  <div className="relative z-20 h-full w-full flex items-end justify-end sm:justify-center">
-                    <img
-                      src={displayImages[0]}
-                      alt={title}
-                      className="h-[88%] sm:h-[90%] md:h-[92%] max-h-[88%] sm:max-h-[90%] md:max-h-[92%] w-auto max-w-full object-contain object-bottom select-none drop-shadow-[0_14px_30px_rgba(0,0,0,0.16)] dark:drop-shadow-[0_18px_36px_rgba(0,0,0,0.55)] transition-transform duration-700 group-hover:scale-[1.02]"
-                      loading="eager"
-                      fetchPriority="high"
-                      decoding="async"
-                      onError={(e) => {
-                        e.target.src = techHeroPerson;
-                      }}
-                    />
+                      {/* Compact Feature Chips */}
+                      <div className="h-[30px] sm:h-[34px] flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2 sm:mt-3">
+                        {theme.chips.map((chip, cIdx) => {
+                          const IconComponent = chip.icon;
+                          const isExtraOnMobile = cIdx >= 2;
+                          return (
+                            <span
+                              key={cIdx}
+                              className={`${isExtraOnMobile ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[9px] sm:text-[11px] font-bold bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 shadow-2xs hover:shadow-xs transition-all`}
+                            >
+                              <IconComponent size={11} className="text-indigo-600 dark:text-indigo-400 stroke-[2.5]" />
+                              <span>{chip.label}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+
+                      {/* Primary CTA + Carousel Controls Row */}
+                      <div className="h-[44px] sm:h-[48px] flex flex-wrap items-center gap-3 sm:gap-4 mt-3 sm:mt-4">
+                        <button
+                          type="button"
+                          onClick={handlePrimaryAction}
+                          className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full bg-slate-950 hover:bg-indigo-600 dark:bg-white dark:hover:bg-indigo-500 text-white dark:text-slate-950 dark:hover:text-white font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-md hover:shadow-xl hover:shadow-indigo-500/20 active:scale-95 transition-all duration-300 cursor-pointer group/btn shrink-0 border-none"
+                        >
+                          <span>{smartCtaText}</span>
+                          <ArrowRight size={13} className="stroke-[2.5] group-hover/btn:translate-x-1 transition-transform duration-300" />
+                        </button>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={handlePrev}
+                            aria-label="Previous Campaign"
+                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-950 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 border border-slate-200/90 dark:border-slate-700/80 shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                          >
+                            <ChevronLeft size={13} className="stroke-[2.5]" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={handleNext}
+                            aria-label="Next Campaign"
+                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-950 hover:text-white dark:hover:bg-white dark:hover:text-slate-950 border border-slate-200/90 dark:border-slate-700/80 shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                          >
+                            <ChevronRight size={13} className="stroke-[2.5]" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                )}
 
-                {/* Secondary Image 1 if present */}
-                {displayImages.length >= 2 && displayImages[1] && (
-                  <div className="hidden md:block absolute right-2 lg:right-6 bottom-0 z-25 max-w-[150px] lg:max-w-[210px] max-h-[180px] lg:max-h-[240px] transition-transform duration-500 hover:-translate-y-2">
-                    <img
-                      src={displayImages[1]}
-                      alt={`${title} 2`}
-                      className="w-auto h-auto max-h-[180px] lg:max-h-[240px] object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.20)]"
-                      onError={(e) => {
-                        e.target.style.display = "none";
-                      }}
-                    />
+                  {/* ── RIGHT COLUMN: ELEGANT GROUNDED MODEL SHOWCASE ── */}
+                  <div className="absolute right-0 bottom-0 w-[38%] min-[480px]:w-[42%] sm:w-[45%] lg:w-[46%] h-full flex items-end justify-end sm:justify-center pr-1 sm:pr-4 md:pr-6 pointer-events-none z-20">
+                    <div className="absolute top-2 sm:top-4 right-2 sm:right-6 z-30 pointer-events-auto">
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white font-black text-[10px] sm:text-xs tracking-wide shadow-md shadow-orange-500/20">
+                        <Flame size={11} className="fill-white" />
+                        <span>{discountTag || "UP TO 50% OFF"}</span>
+                      </span>
+                    </div>
+
+                    {displayImages[0] && (
+                      <div className="relative z-20 h-full w-full flex items-end justify-end sm:justify-center">
+                        <img
+                          src={displayImages[0]}
+                          alt={title}
+                          className="h-[88%] sm:h-[90%] md:h-[92%] max-h-[88%] sm:max-h-[90%] md:max-h-[92%] w-auto max-w-full object-contain object-bottom select-none drop-shadow-[0_14px_30px_rgba(0,0,0,0.16)] dark:drop-shadow-[0_18px_36px_rgba(0,0,0,0.55)] transition-transform duration-700 group-hover:scale-[1.02]"
+                          loading="eager"
+                          fetchPriority="high"
+                          decoding="async"
+                          onError={(e) => {
+                            e.target.src = techHeroPerson;
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    {displayImages.length >= 2 && displayImages[1] && (
+                      <div className="hidden md:block absolute right-2 lg:right-6 bottom-0 z-25 max-w-[150px] lg:max-w-[210px] max-h-[180px] lg:max-h-[240px] transition-transform duration-500 hover:-translate-y-2">
+                        <img
+                          src={displayImages[1]}
+                          alt={`${title} 2`}
+                          className="w-auto h-auto max-h-[180px] lg:max-h-[240px] object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.20)]"
+                          onError={(e) => {
+                            e.target.style.display = "none";
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
-                )}
-
-              </div>
+                </>
+              )}
 
             </motion.div>
           </AnimatePresence>

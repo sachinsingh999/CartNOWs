@@ -1116,20 +1116,30 @@ const Navbar = () => {
     return rankProductsBySearchRelevance(matched, q).slice(0, 6);
   }, [searchValue, allProducts]);
 
-  /* ── Profile & cart count ── */
+  /* ── Profile sync (cached & deduplicated per token) ── */
   useEffect(() => {
     if (!token) {
       setUsername("");
-      const guestCart = JSON.parse(localStorage.getItem("cart") || "{}");
-      setCartCount(Object.values(guestCart).reduce((s, q) => s + q, 0));
+      setProfilePhoto("");
       return;
     }
     const fetchProfile = async () => {
       try {
-        const res = await axios.get(`${backendUrl}/api/user/profile`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.data.success && res.data.user) {
+        const res = await cachedGet(
+          `${backendUrl}/api/user/profile`,
+          { headers: { Authorization: `Bearer ${token}` } },
+          60000,
+          {
+            onRevalidate: (freshRes) => {
+              if (freshRes?.data?.success && freshRes.data.user) {
+                setUsername(freshRes.data.user.name || "");
+                setProfilePhoto(freshRes.data.user.profilePhoto || "");
+                localStorage.setItem("user", JSON.stringify(freshRes.data.user));
+              }
+            },
+          }
+        );
+        if (res?.data?.success && res.data.user) {
           setUsername(res.data.user.name || "");
           setProfilePhoto(res.data.user.profilePhoto || "");
           localStorage.setItem("user", JSON.stringify(res.data.user));
@@ -1144,6 +1154,16 @@ const Navbar = () => {
         }
       }
     };
+    fetchProfile();
+  }, [token]);
+
+  /* ── Cart count sync ── */
+  useEffect(() => {
+    if (!token) {
+      const guestCart = JSON.parse(localStorage.getItem("cart") || "{}");
+      setCartCount(Object.values(guestCart).reduce((s, q) => s + q, 0));
+      return;
+    }
     const fetchCartCount = async () => {
       try {
         const res = await axios.post(
@@ -1165,7 +1185,6 @@ const Navbar = () => {
         }
       }
     };
-    fetchProfile();
     fetchCartCount();
   }, [token, location.pathname]);
 
@@ -1373,8 +1392,22 @@ const Navbar = () => {
 
       {/* ═══════════ TOP MINIMALIST GLASS NAVBAR ═══════════ */}
       <header id="main-navbar-header" className="sticky top-0 z-50 w-full">
+        {/* Dimmed Click-Outside Backdrop (sits below z-[150] nav & mega menu) */}
+        <AnimatePresence>
+          {categoriesOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              onClick={() => setCategoriesOpen(false)}
+              className="fixed inset-0 z-[140] bg-slate-950/25 backdrop-blur-[1.5px]"
+            />
+          )}
+        </AnimatePresence>
+
         <nav
-          className="bg-white dark:bg-slate-950 shadow-xs transition-all duration-300"
+          className="relative z-[150] bg-white dark:bg-slate-950 shadow-xs transition-all duration-300"
           style={
             isFestiveActive
               ? {
@@ -2458,25 +2491,20 @@ const Navbar = () => {
             </div>
           )}
 
-          {/* ═══════════ CATEGORY MULTI-COLUMN MEGA MENU (SHARP CORNERS, DIRECTLY UNDER SEARCH BAR, NO BG BLUR) ═══════════ */}
+          {/* ═══════════ CATEGORY MULTI-COLUMN MEGA MENU (DOCKED CLEANLY BELOW NAVBAR) ═══════════ */}
           <AnimatePresence>
             {categoriesOpen && (
-              <>
-                {/* Invisible Click-Outside Layer (No Background Blur or Tint) */}
-                <div
-                  onClick={() => setCategoriesOpen(false)}
-                  className="fixed inset-0 z-[140] bg-transparent"
-                />
-                <motion.div
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.15, ease: "easeOut" }}
-                  className="fixed left-1/2 -translate-x-1/2 top-[60px] sm:top-[64px] w-[98vw] max-w-[1240px] rounded-none bg-white dark:bg-slate-950 shadow-2xl z-[150] text-left border border-slate-300 dark:border-slate-700 overflow-hidden flex flex-col"
-                >
-                  {/* ── Top Department Selector Bar (Yellowish Warm Accent, Sharp Corners) ── */}
-                  <div className="flex items-center justify-between border-b border-amber-200/70 dark:border-slate-800 bg-[#fffdf2] dark:bg-slate-900/95 px-4 sm:px-6 py-2 select-none overflow-x-auto scrollbar-hide">
-                    <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+                className="absolute left-0 right-0 top-full z-[150] w-full px-2 sm:px-4 lg:px-6 pt-1 pointer-events-none"
+              >
+                <div className="pointer-events-auto w-full max-w-[1380px] mx-auto rounded-[5px] bg-white dark:bg-slate-950 shadow-[0_22px_55px_rgba(15,23,42,0.18)] text-left border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+                  {/* ── Top Department Selector Bar ── */}
+                  <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/95 px-3 sm:px-5 py-2 select-none overflow-x-auto scrollbar-hide">
+                    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                       {Object.entries(MEGA_MENU_DATA).map(([key, dept]) => {
                         const isActive = activeMegaDept === key;
                         return (
@@ -2485,17 +2513,17 @@ const Navbar = () => {
                             type="button"
                             onMouseEnter={() => setActiveMegaDept(key)}
                             onClick={() => setActiveMegaDept(key)}
-                            className={`relative px-4 sm:px-5 py-2 text-xs sm:text-[13px] font-bold tracking-wider uppercase transition-all cursor-pointer rounded-none shrink-0 ${
+                            className={`relative px-3.5 sm:px-4 py-1.5 text-xs font-bold tracking-wider uppercase transition-all cursor-pointer rounded-[4px] shrink-0 border ${
                               isActive
-                                ? "text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-950 border border-amber-300/80 dark:border-amber-700/80 shadow-2xs font-extrabold"
-                                : "text-slate-700 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-100/50 dark:hover:bg-slate-800/60 border border-transparent"
+                                ? "text-[#FF6A00] dark:text-orange-400 bg-white dark:bg-slate-950 border-slate-200/90 dark:border-slate-700 shadow-2xs"
+                                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-800/70 border-transparent"
                             }`}
                           >
                             {dept.label}
                             {isActive && (
                               <motion.div
                                 layoutId="megaTabActiveLine"
-                                className="absolute top-0 left-0 right-0 h-[2.5px] bg-amber-500"
+                                className="absolute top-0 left-1.5 right-1.5 h-[2px] rounded-full bg-[#FF6A00]"
                               />
                             )}
                           </button>
@@ -2503,40 +2531,57 @@ const Navbar = () => {
                       })}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCategoryLabel("All");
-                        setSearchCategory("all");
-                        setCategoriesOpen(false);
-                        navigate("/product");
-                      }}
-                      className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-amber-500/10 hover:text-amber-600 transition cursor-pointer border border-amber-300/70 dark:border-slate-700 bg-white dark:bg-slate-900 shrink-0"
-                    >
-                      <LayoutGrid size={13} className="text-amber-500" />
-                      <span>All Products</span>
-                    </button>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      {MEGA_MENU_DATA[activeMegaDept]?.tag && (
+                        <span className="hidden xl:inline-block text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                          {MEGA_MENU_DATA[activeMegaDept].tag}
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategoryLabel("All");
+                          setSearchCategory("all");
+                          setCategoriesOpen(false);
+                          navigate("/product");
+                        }}
+                        className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#FF6A00] hover:text-[#FF6A00] dark:hover:text-orange-400 transition cursor-pointer border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shrink-0"
+                      >
+                        <LayoutGrid size={13} className="text-[#FF6A00]" />
+                        <span>All Products</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setCategoriesOpen(false)}
+                        aria-label="Close categories menu"
+                        className="h-7 w-7 flex items-center justify-center rounded-[4px] text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer border border-transparent bg-transparent shrink-0"
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
                   </div>
 
-                  {/* ── 5-Column Category Grid (Sharp Divider Lines, Yellowish / Amber Headings) ── */}
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 divide-x divide-slate-200 dark:divide-slate-800/90 max-h-[70vh] overflow-y-auto bg-white dark:bg-slate-950 scrollbar-thin">
+                  {/* ── 5-Column Category Grid ── */}
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800/80 max-h-[68vh] overflow-y-auto bg-white dark:bg-slate-950 scrollbar-thin">
                     {(MEGA_MENU_DATA[activeMegaDept]?.columns || []).map((col, colIdx) => (
                       <div
                         key={colIdx}
-                        className={`p-4 sm:p-5 flex flex-col space-y-5 ${
-                          colIdx % 2 === 1
-                            ? "bg-amber-50/20 dark:bg-slate-900/20"
-                            : "bg-white dark:bg-slate-950"
-                        }`}
+                        className="p-4 sm:p-5 flex flex-col space-y-5 bg-white dark:bg-slate-950"
                       >
                         {col.sections.map((section, secIdx) => (
-                          <div key={secIdx} className="space-y-1.5">
-                            {/* Yellowish / Warm Amber Header */}
-                            <h4 className="text-[13.5px] font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                              {section.title}
-                            </h4>
+                          <div key={secIdx} className="space-y-2">
+                            {/* Category Group Heading */}
+                            <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-slate-800/80">
+                              <span className="h-3.5 w-[3px] rounded-full bg-[#FF6A00] shrink-0" />
+                              <h4 className="text-[13px] font-bold tracking-tight text-slate-900 dark:text-white truncate">
+                                {section.title}
+                              </h4>
+                            </div>
+
                             {/* Item Links */}
-                            <div className="flex flex-col space-y-1 pt-0.5">
+                            <div className="flex flex-col space-y-0.5">
                               {section.links.map((link) => (
                                 <button
                                   key={link.name}
@@ -2547,10 +2592,14 @@ const Navbar = () => {
                                     setCategoriesOpen(false);
                                     navigate(`/product?search=${encodeURIComponent(link.query || link.name)}`);
                                   }}
-                                  className="text-left text-[13px] text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:font-bold py-0.5 leading-snug transition-colors cursor-pointer truncate"
+                                  className="group flex items-center justify-between gap-2 px-2 py-1.5 -mx-2 rounded-[4px] text-left text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:text-[#FF6A00] dark:hover:text-orange-400 hover:bg-orange-50/75 dark:hover:bg-orange-950/30 leading-snug transition-colors cursor-pointer bg-transparent border-none"
                                   title={link.name}
                                 >
-                                  {link.name}
+                                  <span className="truncate">{link.name}</span>
+                                  <ChevronRight
+                                    size={12}
+                                    className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-[#FF6A00] shrink-0"
+                                  />
                                 </button>
                               ))}
                             </div>
@@ -2560,32 +2609,36 @@ const Navbar = () => {
                     ))}
                   </div>
 
-                  {/* ── Footer Strip (Sharp Corners, Clean Trust Items) ── */}
-                  <div className="flex items-center justify-between px-5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-800 text-xs">
+                  {/* ── Footer Strip ── */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-2.5 bg-slate-50/90 dark:bg-slate-900/90 border-t border-slate-200/80 dark:border-slate-800 text-xs">
                     <div className="flex items-center gap-4 text-slate-500 dark:text-slate-400 font-medium">
                       <span className="flex items-center gap-1.5">
-                        <span className="text-amber-500">✨</span> 100% Original Brands
+                        <Sparkles size={13} className="text-[#FF6A00] shrink-0" />
+                        <span>100% Original Brands</span>
                       </span>
                       <span className="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
                       <span className="hidden sm:flex items-center gap-1.5">
-                        <Truck size={13} className="text-emerald-500" /> Free Shipping ₹499+
+                        <Truck size={13} className="text-emerald-500 shrink-0" />
+                        <span>Free Shipping ₹499+</span>
                       </span>
                       <span className="hidden md:inline text-slate-300 dark:text-slate-700">|</span>
                       <span className="hidden md:flex items-center gap-1.5">
-                        <RotateCcw size={13} className="text-blue-500" /> Easy 14-Day Returns
+                        <RotateCcw size={13} className="text-blue-500 shrink-0" />
+                        <span>Easy 14-Day Returns</span>
                       </span>
                     </div>
+
                     <Link
                       to="/categories"
                       onClick={() => setCategoriesOpen(false)}
-                      className="font-bold text-[#FF6A00] hover:text-[#e55f00] flex items-center gap-1 hover:underline transition"
+                      className="px-3.5 py-1.5 rounded-[4px] bg-[#FF6A00] hover:bg-[#e55f00] text-white font-bold text-xs flex items-center gap-1.5 shadow-2xs transition"
                     >
                       <span>Explore All Categories</span>
                       <ChevronRight size={13} />
                     </Link>
                   </div>
-                </motion.div>
-              </>
+                </div>
+              </motion.div>
             )}
           </AnimatePresence>
         </nav>

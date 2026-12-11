@@ -7,6 +7,8 @@ import jwt from "jsonwebtoken";
 import notificationModel from "../models/notificationModel.js";
 import { validateEmail, validatePassword, validateName, validatePhone } from "../utils/validation.js";
 import { recalculateUserVIPStatus } from "../services/vipService.js";
+import { getVipLevelConfig } from "../config/vipConfig.js";
+import { cacheGet, cacheSet, cacheDel } from "../utils/cache.js";
 
 const createToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET)
@@ -223,7 +225,20 @@ const getUserProfile = async (req, res) => {
         message: "Database is reconnecting. Please retry in a moment."
       });
     }
-    const user = await userModel.findById(req.user._id);
+
+    const userId = req.user._id.toString();
+    const cacheKey = `user_profile_${userId}`;
+    res.setHeader("Cache-Control", "private, max-age=30, stale-while-revalidate=60");
+
+    const cachedProfile = await cacheGet(cacheKey);
+    if (cachedProfile) {
+      return res.json({
+        success: true,
+        user: cachedProfile,
+      });
+    }
+
+    const user = await userModel.findById(userId).lean();
 
     if (!user) {
       return res.json({
@@ -233,23 +248,34 @@ const getUserProfile = async (req, res) => {
     }
 
     // Migrate older users who do not have a key yet safely without triggering full document validation
-    if (!user.deliveryVerificationKey) {
-      const generatedKey = Math.random().toString(36).substring(2, 8).toUpperCase();
-      user.deliveryVerificationKey = generatedKey;
+    let deliveryVerificationKey = user.deliveryVerificationKey;
+    if (!deliveryVerificationKey) {
+      deliveryVerificationKey = Math.random().toString(36).substring(2, 8).toUpperCase();
       await userModel.updateOne(
         { _id: user._id },
-        { $set: { deliveryVerificationKey: generatedKey } }
+        { $set: { deliveryVerificationKey } }
       ).catch(err => console.warn("Failed to persist delivery key:", err.message));
     }
 
-    let vipInfo = user.membership || { level: "MEMBER" };
-    try {
-      const calculatedVip = await recalculateUserVIPStatus(user._id);
-      if (calculatedVip) {
-        vipInfo = calculatedVip;
+    // Compute VIP metadata synchronously when membership qualifyingSpend is already persisted;
+    // only run the full order aggregation when missing (e.g., legacy users).
+    let vipInfo;
+    if (user.membership && typeof user.membership.qualifyingSpend === "number") {
+      vipInfo = {
+        ...getVipLevelConfig(user.membership.qualifyingSpend),
+        walletBalance: user.walletBalance || 0,
+        rewardPoints: user.rewardPoints || 0,
+      };
+    } else {
+      vipInfo = user.membership || { level: "MEMBER" };
+      try {
+        const calculatedVip = await recalculateUserVIPStatus(user._id);
+        if (calculatedVip) {
+          vipInfo = calculatedVip;
+        }
+      } catch (vipErr) {
+        console.warn("VIP recalculation warning (non-critical):", vipErr.message);
       }
-    } catch (vipErr) {
-      console.warn("VIP recalculation warning (non-critical):", vipErr.message);
     }
 
     const userProfile = {
@@ -257,13 +283,16 @@ const getUserProfile = async (req, res) => {
       name: user.name,
       email: user.email,
       profilePhoto: user.profilePhoto || "",
-      deliveryVerificationKey: user.deliveryVerificationKey,
+      deliveryVerificationKey,
       addresses: user.addresses || [],
       appReview: user.appReview || null,
       walletBalance: user.walletBalance || 0,
       rewardPoints: user.rewardPoints || 0,
-      membership: vipInfo
+      membership: vipInfo,
+      createdAt: user.createdAt,
     };
+
+    await cacheSet(cacheKey, userProfile, 120);
 
     res.json({
       success: true,
@@ -340,6 +369,15 @@ const updateUserProfile = async (req, res) => {
     }
 
     await user.save();
+    await cacheDel(`user_profile_${userId.toString()}`);
+
+    const vipInfo = user.membership && typeof user.membership.qualifyingSpend === "number"
+      ? {
+          ...getVipLevelConfig(user.membership.qualifyingSpend),
+          walletBalance: user.walletBalance || 0,
+          rewardPoints: user.rewardPoints || 0,
+        }
+      : user.membership || { level: "MEMBER" };
 
     const userProfile = {
       _id: user._id,
@@ -349,6 +387,10 @@ const updateUserProfile = async (req, res) => {
       deliveryVerificationKey: user.deliveryVerificationKey,
       addresses: user.addresses || [],
       appReview: user.appReview || null,
+      walletBalance: user.walletBalance || 0,
+      rewardPoints: user.rewardPoints || 0,
+      membership: vipInfo,
+      createdAt: user.createdAt,
     };
 
     res.json({
@@ -412,6 +454,7 @@ const addUserAddress = async (req, res) => {
     });
 
     await user.save();
+    await cacheDel(`user_profile_${userId.toString()}`);
 
     res.json({
       success: true,
@@ -451,6 +494,7 @@ const deleteUserAddress = async (req, res) => {
     // Pull or filter out the subdocument
     user.addresses = user.addresses.filter(addr => addr._id.toString() !== addressId);
     await user.save();
+    await cacheDel(`user_profile_${userId.toString()}`);
 
     res.json({
       success: true,
@@ -532,6 +576,7 @@ const addUserAppReview = async (req, res) => {
     };
 
     await user.save();
+    await cacheDel(`user_profile_${userId.toString()}`);
 
     res.json({
       success: true,

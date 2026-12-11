@@ -33,6 +33,7 @@ orderRouter.post("/verifyStripe", authUser, verifyStripe);
 orderRouter.post("/verifyRazorpay", authUser, verifyRazorpay);
 
 // User feature
+orderRouter.get("/userOrder", authUser, userOrders);
 orderRouter.post("/userOrder", authUser, userOrders);
 orderRouter.post("/cancel", authUser, cancelOrder);
 orderRouter.post("/cancel-item", authUser, cancelOrderItem);

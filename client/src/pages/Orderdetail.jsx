@@ -38,6 +38,7 @@ import {
   Star,
   ArrowUpDown,
   Sparkles,
+  MapPin,
 } from "lucide-react";
 import { backendUrl } from "../config";
 import { useLanguage } from "../context/LanguageContext";
@@ -65,6 +66,11 @@ const Orderdetail = () => {
   const [expandedOrders, setExpandedOrders] = useState({});
   const toggleOrderExpand = (orderId) => {
     setExpandedOrders((prev) => ({ ...prev, [orderId]: !prev[orderId] }));
+  };
+
+  const [collapsedMobileOrders, setCollapsedMobileOrders] = useState({});
+  const toggleMobileOrderCollapse = (orderId) => {
+    setCollapsedMobileOrders((prev) => ({ ...prev, [orderId]: !prev[orderId] }));
   };
 
   const cartCount = React.useMemo(() => {
@@ -143,6 +149,24 @@ const Orderdetail = () => {
     return `${dateFormatted} at ${timeFormatted}`;
   };
 
+  const formatMobilePlacedDate = (dateStr) => {
+    if (!dateStr) return "--";
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return "--";
+    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  };
+
+  const formatMobileStepDateTime = (dateStr) => {
+    if (!dateStr) return { date: "--", time: "" };
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return { date: "--", time: "" };
+    const day = d.toLocaleDateString("en-GB", { day: "2-digit" });
+    const month = d.toLocaleDateString("en-GB", { month: "short" });
+    const year = d.getFullYear();
+    const time = d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+    return { date: `${day} ${month}, ${year}`, time };
+  };
+
   const isReturnWindowValid = (order) => {
     if (!order) return false;
     const dateValue = order.deliveredAt || order.updatedAt || order.date || order.createdAt;
@@ -182,12 +206,12 @@ const Orderdetail = () => {
   };
 
   const getStatusStep = (status) => {
-    const s = String(status).toLowerCase();
-    if (s === "placed" || s === "order placed") return 0;
+    const s = String(status || "").trim().toLowerCase();
+    if (s === "placed" || s === "order placed" || s === "processing") return 0;
     if (s === "confirmed" || s === "packed") return 1;
     if (s === "shipped") return 2;
     if (s === "out for delivery") return 3;
-    if (s === "delivered") return 4;
+    if (s === "delivered" || s === "completed") return 4;
     return 0;
   };
   const navigate = useNavigate();
@@ -268,11 +292,16 @@ const Orderdetail = () => {
           };
         });
 
+        const firstRaw = rawItems[0] || {};
         return {
           orderId: order._id,
           orderNumber: order.orderNumber,
           status: order.orderStatus || "Placed",
           date: order.createdAt || order.date || Date.now(),
+          updatedAt: order.updatedAt || null,
+          shippedAt: firstRaw.shippedAt || order.shippedAt || null,
+          outForDeliveryAt: firstRaw.outForDeliveryAt || order.outForDeliveryAt || null,
+          deliveredAt: firstRaw.deliveredAt || order.deliveredAt || null,
           payment: order.paymentStatus === "Paid" || order.paymentStatus === true || order.payment === true,
           paymentMethod: order.paymentMethod,
           amount: order.amount,
@@ -538,76 +567,186 @@ const Orderdetail = () => {
     });
 
   return (
-    <div className="min-h-screen bg-[#F8F9FC] dark:bg-[#050508] px-3 sm:px-6 py-6 sm:py-8 text-[#121217] dark:text-[#FFFFFF] transition-colors duration-200">
-      <div className="w-full max-w-[1536px] mx-auto space-y-6">
+    <div className="min-h-screen bg-[#F7F8FA] dark:bg-[#050508] px-3.5 sm:px-6 py-4 sm:py-8 text-[#121217] dark:text-[#FFFFFF] transition-colors duration-200">
+      <div className="w-full max-w-[1536px] mx-auto space-y-4 md:space-y-6">
         
-        {/* COMPACT & SHARP HEADER BAR */}
-        <div className="flex flex-col gap-3 mb-5 text-left">
-          {/* Top Line: Title & Fast Action Buttons */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => navigate(-1)}
-                className="h-8 w-8 rounded-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition cursor-pointer flex items-center justify-center shrink-0"
-                title="Go Back"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white uppercase">
-                  {t("my_orders")}
-                </h1>
-                <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 rounded-xs">
-                  {orderData.length} Total
-                </span>
-                {activeCount > 0 && (
-                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 rounded-xs">
-                    <span className="h-1.5 w-1.5 rounded-none bg-emerald-500" />
-                    {activeCount} Active
+        {/* MOBILE HEADER BAR (Matches Mockup Exactly) */}
+        <div className="md:hidden flex flex-col gap-3.5 text-left">
+          <div className="flex items-start gap-3">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="h-10 w-10 rounded-md bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-800 shadow-2xs transition cursor-pointer flex items-center justify-center shrink-0 mt-0.5"
+              aria-label="Go Back"
+            >
+              <ChevronLeft size={19} className="stroke-[2.2]" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-[22px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                My Orders
+              </h1>
+              <p className="text-[12.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                Track, manage and get help for your orders
+              </p>
+            </div>
+          </div>
+
+          {/* Mobile Status Filter Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scrollbar-none [&::-webkit-scrollbar]:hidden py-0.5">
+            {["All", "Processing", "Shipped", "Delivered", "Returns", "Cancelled"].map((tab) => {
+              const isActive = selectedTab === tab;
+              const count = orderData.filter((item) => {
+                if (tab === "All") return true;
+                const s = String(item.status || "").toLowerCase();
+                if (tab === "Processing") return ["placed", "order placed", "confirmed", "packed", "processing"].includes(s);
+                if (tab === "Shipped") return ["shipped", "out for delivery"].includes(s);
+                if (tab === "Delivered") return s === "delivered" || s === "completed";
+                if (tab === "Returns") {
+                  const hasReq = returnRequests.some((r) => isOrderMatch(r.orderId, item));
+                  const hasRMA = rmaList.some((rma) => isOrderMatch(rma.orderId, item));
+                  return hasReq || hasRMA || s.includes("return") || s.includes("refund");
+                }
+                if (tab === "Cancelled") return s === "cancelled";
+                return true;
+              }).length;
+
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => {
+                    setSelectedTab(tab);
+                    setOpenActionMenuIndex(null);
+                  }}
+                  className={`px-3.5 py-2 rounded-md text-[12.5px] whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
+                    isActive
+                      ? "bg-[#DF9309] text-white border-[#DF9309] font-bold shadow-xs"
+                      : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200/80 dark:border-slate-800 font-semibold"
+                  }`}
+                >
+                  <span>{tab} </span>
+                  <span className={isActive ? "text-white/95 font-semibold" : "text-slate-500 dark:text-slate-400 font-medium"}>
+                    ({count})
                   </span>
-                )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Mobile Search & Sort Row */}
+          <div className="flex items-center gap-2.5">
+            <div className="relative flex-1 flex items-center">
+              <Search size={16} className="absolute left-3 text-slate-500 dark:text-slate-400 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Search orders, products..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-10 w-full pl-9 pr-7 text-[13px] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-md text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 shadow-2xs outline-none focus:border-[#DF9309] transition"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2 p-0.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const nextSort = sortOrder === "latest" ? "oldest" : "latest";
+                setSortOrder(nextSort);
+                toast.info(`Sorted by ${nextSort === "latest" ? "Latest First" : "Oldest First"}`);
+              }}
+              className="h-10 px-3 rounded-md bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-800 dark:text-slate-200 shrink-0 cursor-pointer active:scale-95 transition"
+            >
+              <ArrowUpDown size={14} className="text-slate-700 dark:text-slate-300 shrink-0" />
+              <span>Sort: {sortOrder === "latest" ? "Latest" : "Oldest"}</span>
+              <ChevronDown size={14} className="text-slate-500 shrink-0" />
+            </button>
+          </div>
+        </div>
+
+        {/* DESKTOP HEADER BAR */}
+        <div className="hidden md:flex flex-col gap-4 mb-5 text-left">
+          {/* Top Line: Back + Title + Subtitle + Quick Actions */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="h-10 w-10 rounded-md bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-800 shadow-2xs transition cursor-pointer flex items-center justify-center shrink-0"
+                title="Go Back"
+                aria-label="Go Back"
+              >
+                <ChevronLeft size={19} className="stroke-[2.2]" />
+              </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5">
+                  <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    {t("my_orders")}
+                  </h1>
+                  <span className="px-2 py-0.5 text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 rounded-sm">
+                    {orderData.length} Total
+                  </span>
+                  {activeCount > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 rounded-sm">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      {activeCount} Active
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Track, manage and get help for your orders
+                </p>
               </div>
             </div>
 
-            {/* Quick Actions: Search Toggle / Input, Refresh, Cart */}
+            {/* Quick Actions: Search, Refresh, Cart */}
             <div className="flex items-center gap-2 shrink-0">
-              {/* Compact Sharp Search Input */}
               <div className="relative flex items-center">
-                <Search size={14} className="absolute left-2.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+                <Search size={15} className="absolute left-3 text-slate-400 dark:text-slate-500 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Search orders or ID..."
+                  placeholder="Search orders, products..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-8 w-36 sm:w-56 pl-7 pr-6 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-indigo-600 dark:focus:border-indigo-500 transition"
+                  className="h-9 w-64 pl-9 pr-7 text-[13px] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-md text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 shadow-2xs outline-none focus:border-[#DF9309] transition"
                 />
                 {searchQuery && (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-1.5 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
+                    className="absolute right-2 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
                   >
-                    <X size={12} />
+                    <X size={13} />
                   </button>
                 )}
               </div>
 
               <button
+                type="button"
                 onClick={handleRefreshOrders}
                 disabled={isRefreshing}
-                className="h-8 w-8 rounded-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+                className="h-9 w-9 rounded-md bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex items-center justify-center transition cursor-pointer disabled:opacity-50"
                 title="Refresh Orders"
               >
-                <RefreshCw size={14} className={isRefreshing ? "animate-spin text-indigo-600 dark:text-indigo-400" : "text-slate-500 dark:text-slate-400"} />
+                <RefreshCw size={15} className={isRefreshing ? "animate-spin text-[#DF9309]" : "text-slate-600 dark:text-slate-400"} />
               </button>
 
               <button
+                type="button"
                 onClick={() => navigate("/cart")}
-                className="h-8 px-2.5 rounded-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 flex items-center gap-1.5 text-xs font-bold relative transition cursor-pointer"
+                className="h-9 px-3 rounded-md bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex items-center gap-1.5 text-xs font-bold relative transition cursor-pointer"
                 title="Shopping Cart"
               >
-                <ShoppingBag size={14} />
+                <ShoppingBag size={15} />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 h-4 w-4 bg-[#10B981] text-[9px] font-black text-white rounded-xs flex items-center justify-center border border-white dark:border-slate-900">
+                  <span className="absolute -top-1.5 -right-1.5 h-4 w-4 bg-[#DF9309] text-[9px] font-black text-white rounded-full flex items-center justify-center border border-white dark:border-slate-900">
                     {cartCount}
                   </span>
                 )}
@@ -615,10 +754,9 @@ const Orderdetail = () => {
             </div>
           </div>
 
-          {/* Bottom Line: Status Filter Tabs & Sort Button (Sharp Corners, Compact) */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-            {/* Status Tabs */}
-            <div className="flex items-center overflow-x-auto scrollbar-none gap-1.5 py-0.5">
+          {/* Bottom Line: Status Filter Tabs & Sort Button */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center overflow-x-auto scrollbar-none gap-2 py-0.5">
               {["All", "Processing", "Shipped", "Delivered", "Returns", "Cancelled"].map((tab) => {
                 const isActive = selectedTab === tab;
                 const count = orderData.filter((item) => {
@@ -639,46 +777,40 @@ const Orderdetail = () => {
                 return (
                   <button
                     key={tab}
+                    type="button"
                     onClick={() => {
                       setSelectedTab(tab);
                       setOpenActionMenuIndex(null);
                     }}
-                    className={`relative px-3 py-1.5 text-xs font-black uppercase tracking-wider rounded-xs outline-none cursor-pointer flex items-center gap-1.5 transition-colors shrink-0 ${
+                    className={`px-3.5 py-2 text-xs rounded-md outline-none cursor-pointer flex items-center gap-1.5 transition-all shrink-0 border ${
                       isActive
-                        ? "bg-indigo-600 text-white border border-indigo-600"
-                        : "bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800"
+                        ? "bg-[#DF9309] text-white border-[#DF9309] font-bold shadow-xs"
+                        : "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 font-semibold"
                     }`}
                   >
                     <span>{tab}</span>
-                    <span
-                      className={`px-1.5 py-0.2 rounded-xs text-[9px] font-mono font-black transition-colors ${
-                        isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
-                      }`}
-                    >
-                      {count}
+                    <span className={isActive ? "text-white/95 font-semibold" : "text-slate-400 dark:text-slate-500 font-medium"}>
+                      ({count})
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Sort Toggle Button with Sharp Corners */}
-            <div className="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
-              <button
-                onClick={() => {
-                  const nextSort = sortOrder === "latest" ? "oldest" : "latest";
-                  setSortOrder(nextSort);
-                  toast.info(`Sorted by ${nextSort === "latest" ? "Latest First" : "Oldest First"} 🔄`);
-                }}
-                className="h-8 px-3 rounded-xs bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition cursor-pointer"
-                title="Toggle sort order"
-              >
-                <ArrowUpDown size={13} className="text-slate-400 shrink-0" />
-                <span>Sort ({sortOrder === "latest" ? "Latest" : "Oldest"})</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const nextSort = sortOrder === "latest" ? "oldest" : "latest";
+                setSortOrder(nextSort);
+                toast.info(`Sorted by ${nextSort === "latest" ? "Latest First" : "Oldest First"}`);
+              }}
+              className="h-9 px-3.5 rounded-md bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 transition cursor-pointer shrink-0"
+              title="Toggle sort order"
+            >
+              <ArrowUpDown size={14} className="text-slate-500 shrink-0" />
+              <span>Sort: {sortOrder === "latest" ? "Latest" : "Oldest"}</span>
+              <ChevronDown size={14} className="text-slate-400 shrink-0" />
+            </button>
           </div>
         </div>
 
@@ -712,13 +844,14 @@ const Orderdetail = () => {
               </div>
             ) : (
 
-        <div className="space-y-6">
+        <div className="space-y-4 md:space-y-6">
           {filteredAndSortedOrders.map((order, index) => {
             const isHighlighted = highlightOrderId && String(order.orderId) === String(highlightOrderId);
             const isCancellable = !["shipped", "out for delivery", "delivered", "completed", "cancelled", "return pending", "return requested", "returned", "return approved"].includes(String(order.status).toLowerCase());
             const items = order.items || [];
             const orderIndexNum = filteredAndSortedOrders.length - index;
             const isExpanded = !!expandedOrders[order.orderId];
+            const isMobileCollapsed = !!collapsedMobileOrders[order.orderId];
             
             const firstItem = items[0] || {};
             const ratingInfo = getProductRating(firstItem.productId, firstItem.name);
@@ -796,61 +929,94 @@ const Orderdetail = () => {
                 );
               }
 
-              const steps = [
-                { label: "Placed", status: "placed" },
-                { label: "Confirmed", status: "confirmed" },
-                { label: "Shipped", status: "shipped" },
-                { label: "Delivered", status: "delivered" }
+              const currentStep = getStatusStep(order.status);
+              const desktopStatusLower = String(order.status || "").trim().toLowerCase();
+              const isDesktopDelivered = desktopStatusLower === "delivered" || desktopStatusLower === "completed";
+              const desktopSteps = [
+                { label: "Placed", stepDate: formatMobileStepDateTime(order.date) },
+                { label: "Confirmed", stepDate: formatMobileStepDateTime(order.date) },
+                { label: "Shipped", stepDate: formatMobileStepDateTime(order.shippedAt || order.updatedAt || order.date) },
+                {
+                  label: isDesktopDelivered
+                    ? "Delivered"
+                    : desktopStatusLower === "out for delivery"
+                    ? "Out for Delivery"
+                    : "Delivered",
+                  stepDate: formatMobileStepDateTime(
+                    isDesktopDelivered
+                      ? order.deliveredAt || order.updatedAt || order.date
+                      : order.outForDeliveryAt || order.updatedAt || order.date
+                  ),
+                },
               ];
 
-              const currentStep = getStatusStep(order.status);
-
               return (
-                <div className="flex flex-col gap-4 text-left">
-                  <span className="text-xs font-bold text-slate-400">Delivery Progress</span>
-                  <div className="flex items-center justify-between w-full relative px-2">
+                <div className="flex flex-col gap-3.5 text-left">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <Truck size={14} className={isDesktopDelivered ? "text-emerald-500" : "text-[#DF9309]"} />
+                      <span>Delivery Progress</span>
+                    </span>
+                    {isDesktopDelivered && (
+                      <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
+                        <CheckCircle2 size={12} />
+                        <span>Delivered</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-start justify-between w-full relative">
                     {/* Connecting Lines */}
-                    <div className="absolute top-[10px] left-[10%] right-[10%] h-[2px] bg-slate-200 dark:bg-slate-800 z-0">
-                      <div 
-                        className="h-full bg-emerald-500 transition-all duration-300"
+                    <div className="absolute top-[11px] left-[12.5%] right-[12.5%] h-[2px] bg-slate-200 dark:bg-slate-800 z-0">
+                      <div
+                        className={`h-full transition-all duration-300 ${
+                          isDesktopDelivered ? "bg-emerald-500" : "bg-[#DF9309]"
+                        }`}
                         style={{ width: `${(Math.min(currentStep, 3) / 3) * 100}%` }}
                       />
                     </div>
 
-                    {steps.map((step, idx) => {
-                      const isCompleted = idx < currentStep || (order.status.toLowerCase() === "delivered" && idx === 3);
-                      const isActive = idx === currentStep && order.status.toLowerCase() !== "delivered";
+                    {desktopSteps.map((step, idx) => {
+                      const isCompleted = idx < currentStep || isDesktopDelivered;
+                      const isActive = idx === currentStep && !isDesktopDelivered;
 
                       return (
-                        <div key={step.label} className="flex flex-col items-center z-10 min-w-[65px] text-center">
-                          {/* Node Icon */}
-                          <div 
-                            className={`h-5 w-5 rounded-full flex items-center justify-center transition-all duration-300 ${
-                              isCompleted 
-                                ? "bg-emerald-500 text-white" 
-                                : isActive 
-                                ? "bg-white dark:bg-[#111622] border-2 border-amber-500 text-amber-500 scale-110" 
-                                : "bg-slate-100 dark:bg-[#1f2937] border-2 border-slate-200 dark:border-[#374151] text-slate-400 dark:text-slate-500"
+                        <div key={step.label} className="flex flex-col items-center z-10 w-1/4 text-center px-1">
+                          <div
+                            className={`h-6 w-6 rounded-full flex items-center justify-center transition-all duration-300 ${
+                              isCompleted
+                                ? isDesktopDelivered
+                                  ? "bg-emerald-500 text-white"
+                                  : "bg-[#DF9309] text-white"
+                                : isActive
+                                ? "bg-white dark:bg-[#111622] border-2 border-[#DF9309]"
+                                : "bg-slate-100 dark:bg-[#1f2937] border-2 border-slate-200 dark:border-[#374151]"
                             }`}
                           >
                             {isCompleted ? (
-                              <Check size={11} className="stroke-[3.5]" />
+                              <Check size={12} className="stroke-[3]" />
                             ) : isActive ? (
-                              <div className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                              <div className="h-2 w-2 rounded-full bg-[#DF9309]" />
                             ) : (
                               <div className="h-1.5 w-1.5 rounded-full bg-slate-400 dark:bg-slate-600" />
                             )}
                           </div>
-                          
-                          {/* Step Label */}
-                          <span className={`text-[10px] font-black mt-2 leading-none block ${isCompleted || isActive ? "text-slate-800 dark:text-slate-100" : "text-slate-500"}`}>
+
+                          <span
+                            className={`text-[10.5px] font-bold mt-1.5 leading-tight whitespace-nowrap ${
+                              isCompleted || isActive ? "text-slate-900 dark:text-slate-100" : "text-slate-400 dark:text-slate-500"
+                            }`}
+                          >
                             {step.label}
                           </span>
-                          
-                          {/* Step Date */}
-                          <span className="text-[9px] font-bold text-slate-500 mt-1 block">
-                            {isCompleted ? formatDateCompact(order.date) : "--"}
+
+                          <span className="text-[9.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">
+                            {isCompleted || isActive ? step.stepDate.date : "--"}
                           </span>
+                          {(isCompleted || isActive) && step.stepDate.time && (
+                            <span className="text-[9px] text-slate-400 dark:text-slate-500 leading-tight">
+                              {step.stepDate.time}
+                            </span>
+                          )}
                         </div>
                       );
                     })}
@@ -859,50 +1025,379 @@ const Orderdetail = () => {
               );
             };
 
+            const mobileDisplayOrderNum = String(order.orderNumber || order.orderId)
+              .replace(/^ORD-/i, "")
+              .toUpperCase();
+            const mobileStatusLower = String(order.status || "").trim().toLowerCase();
+            const isMobileDelivered = mobileStatusLower === "delivered" || mobileStatusLower === "completed";
+            const mobileStepIndex = getStatusStep(order.status);
+            const mobileSteps = [
+              { label: "Placed", stepDate: formatMobileStepDateTime(order.date) },
+              { label: "Confirmed", stepDate: formatMobileStepDateTime(order.date) },
+              { label: "Shipped", stepDate: formatMobileStepDateTime(order.shippedAt || order.updatedAt || order.date) },
+              {
+                label: isMobileDelivered
+                  ? "Delivered"
+                  : mobileStatusLower === "out for delivery"
+                  ? "Out for Delivery"
+                  : "Delivered",
+                stepDate: formatMobileStepDateTime(
+                  isMobileDelivered
+                    ? order.deliveredAt || order.updatedAt || order.date
+                    : order.outForDeliveryAt || order.updatedAt || order.date
+                ),
+              },
+            ];
+
             return (
               <div key={order.orderId || index} className="space-y-2">
-                {/* SINGLE ORDER CARD - Clean Light Design with Sharp Rectangular Corners */}
+                {/* MOBILE ORDER CARD (Sharper corners + Delivered Track support) */}
                 <div
-                  className={`order-group-${order.orderId} group rounded-sm border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0C0F16] overflow-hidden text-left shadow-xs hover:shadow-md transition-all duration-300 relative ${ isHighlighted ? "ring-2 ring-amber-400/80" : "" }`}
+                  className={`md:hidden order-group-${order.orderId} rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0C0F16] overflow-hidden text-left shadow-[0_2px_10px_rgba(15,23,42,0.04)] ${
+                    isHighlighted ? "ring-2 ring-[#DF9309]" : ""
+                  }`}
                 >
-                  {/* Subtle Light Amber Top Accent Strip */}
-                  <div className="h-[2px] w-full bg-gradient-to-r from-amber-400/80 via-yellow-400/80 to-amber-500/80 z-10 relative" />
-
-                  {/* CARD HEADER */}
-                  <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/70 dark:bg-[#0F131C]">
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => navigate(`/order/${order.orderId}`)}
-                        className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5 hover:text-amber-600 dark:hover:text-amber-400 transition cursor-pointer"
-                      >
-                        <Tag size={13} className="text-amber-500" />
-                        ORDER #{String(order.orderNumber || order.orderId).slice(-8).toUpperCase()}
-                      </button>
-                      <span className={`px-2.5 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-wider ${
-                        matchedReq
-                          ? "bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/25"
-                          : order.status === "Delivered" 
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25" 
-                          : order.status === "Cancelled" 
-                          ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25" 
-                          : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25"
+                  {/* Mobile Card Header */}
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/order/${order.orderId}`)}
+                      className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
+                    >
+                      <div className={`h-9 w-9 rounded-md flex items-center justify-center shrink-0 ${
+                        isMobileDelivered
+                          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
+                          : "bg-[#FDF4E3] dark:bg-amber-950/40 text-[#C67B00] dark:text-amber-400"
                       }`}>
-                        {matchedReq ? `${matchedReq.returnType || "RETURN"} ${matchedReq.status || "PENDING"}` : order.status}
-                      </span>
-                    </div>
+                        <Package size={18} strokeWidth={1.8} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[14.5px] font-extrabold text-slate-900 dark:text-white leading-tight truncate">
+                          Order #{mobileDisplayOrderNum}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">
+                          Placed on {formatMobilePlacedDate(order.date)}
+                        </div>
+                      </div>
+                    </button>
 
-                    {/* Chevron expand toggle */}
-                    {items.length > 0 && (
-                      <button
-                        onClick={() => toggleOrderExpand(order.orderId)}
-                        className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-[11px] font-bold border ${
+                          matchedReq
+                            ? "bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800/50"
+                            : isMobileDelivered
+                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/50"
+                            : mobileStatusLower === "cancelled"
+                            ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/50"
+                            : "bg-[#FDF4E3] dark:bg-amber-950/40 text-[#B86E00] dark:text-amber-400 border-[#F3D79E] dark:border-amber-800/50"
+                        }`}
                       >
-                        <span>
-                          {items.length} Product{items.length > 1 ? "s" : ""}
-                        </span>
-                        {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                        {matchedReq ? (
+                          <RotateCcw size={13} className="shrink-0" />
+                        ) : isMobileDelivered ? (
+                          <CheckCircle2 size={13} className="shrink-0" />
+                        ) : mobileStatusLower === "cancelled" ? (
+                          <XCircle size={13} className="shrink-0" />
+                        ) : (
+                          <Truck size={13} className="shrink-0" />
+                        )}
+                        <span>{matchedReq ? `${matchedReq.returnType || "Return"} ${matchedReq.status || "Pending"}` : order.status}</span>
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleMobileOrderCollapse(order.orderId)}
+                        aria-label={isMobileCollapsed ? "Expand order" : "Collapse order"}
+                        className="p-1 text-slate-700 dark:text-slate-300 cursor-pointer"
+                      >
+                        {isMobileCollapsed ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
                       </button>
-                    )}
+                    </div>
+                  </div>
+
+                  {/* Mobile Card Body */}
+                  {!isMobileCollapsed && (
+                    <div className="px-4 pt-3.5 pb-4 space-y-4">
+                      {/* Purchased Product(s) */}
+                      <div className="space-y-4">
+                        {items.map((item, idx) => {
+                          const itemRating = getProductRating(item.productId, item.name);
+                          const itemColorSeed = String(item.productId || "").charCodeAt(0) || 0;
+                          const currentItemColor = item.color || colors[itemColorSeed % colors.length];
+                          const origPrice = Number(item.originalPrice) > Number(item.price)
+                            ? Math.round(Number(item.originalPrice))
+                            : Math.round((Number(item.price) || 0) * 1.3);
+                          const discountPct = origPrice > Number(item.price)
+                            ? Math.round(((origPrice - Number(item.price)) / origPrice) * 100)
+                            : 23;
+
+                          return (
+                            <div
+                              key={item._id || idx}
+                              className={`flex items-start gap-3.5 ${
+                                idx > 0 ? "pt-3.5 border-t border-slate-100 dark:border-slate-800/70" : ""
+                              }`}
+                            >
+                              <Link
+                                to={`/product/${item.productId}`}
+                                className="w-[92px] h-[116px] rounded-md bg-[#F5F2ED] dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 overflow-hidden shrink-0 flex items-center justify-center p-1"
+                              >
+                                <img
+                                  src={item.image?.startsWith("http") ? item.image : `${backendUrl}/${item.image}`}
+                                  alt={item.name}
+                                  className="w-full h-full object-contain rounded-sm"
+                                />
+                              </Link>
+
+                              <div className="flex-1 min-w-0 text-left">
+                                <Link
+                                  to={`/product/${item.productId}`}
+                                  className="text-[14.5px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 block"
+                                >
+                                  {item.name}
+                                </Link>
+
+                                <div className="flex items-center gap-1.5 mt-1">
+                                  {renderStars(itemRating.rating)}
+                                  <span className="text-[11.5px] font-bold text-slate-800 dark:text-slate-200">
+                                    {itemRating.rating}{" "}
+                                    <span className="font-normal text-slate-500 dark:text-slate-400">
+                                      ({itemRating.reviews})
+                                    </span>
+                                  </span>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                                  <span className="px-2 py-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                                    Qty: {item.qty}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                                    Color: {currentItemColor}
+                                  </span>
+                                  {item.size && (
+                                    <span className="px-2 py-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                                      Size: {item.size}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="flex items-center gap-2 mt-2.5 flex-wrap">
+                                  <span className="text-[18px] font-extrabold text-slate-950 dark:text-white leading-none">
+                                    ₹{item.price?.toLocaleString("en-IN")}
+                                  </span>
+                                  <span className="text-[12px] text-slate-400 line-through leading-none">
+                                    ₹{origPrice.toLocaleString("en-IN")}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-sm bg-[#FDF4E3] dark:bg-amber-950/40 text-[#B86E00] dark:text-amber-400 text-[11px] font-bold leading-none">
+                                    {discountPct}% OFF
+                                  </span>
+                                </div>
+
+                                <div className="mt-1.5 text-[11.5px] text-slate-500 dark:text-slate-400">
+                                  Seller:{" "}
+                                  <span className="font-semibold text-[#C67B00] dark:text-amber-400">
+                                    {item.shopName}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Delivery Progress Section */}
+                      <div className="pt-3.5 border-t border-slate-100 dark:border-slate-800/80">
+                        {matchedReq || mobileStatusLower === "cancelled" ? (
+                          renderStepper(order)
+                        ) : (
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 text-[13px] font-bold text-slate-900 dark:text-white">
+                                <Truck size={15} className={isMobileDelivered ? "text-emerald-500" : "text-[#DF9309]"} />
+                                <span>Delivery Progress</span>
+                              </div>
+                              {isMobileDelivered && (
+                                <span className="text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                                  <CheckCircle2 size={12} />
+                                  <span>Delivered</span>
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="relative flex items-start justify-between">
+                              {/* Connecting Line */}
+                              <div className="absolute top-[11px] left-[12.5%] right-[12.5%] h-[2px] bg-slate-200 dark:bg-slate-800 z-0">
+                                <div
+                                  className={`h-full transition-all duration-300 ${
+                                    isMobileDelivered ? "bg-emerald-500" : "bg-[#DF9309]"
+                                  }`}
+                                  style={{ width: `${(Math.min(mobileStepIndex, 3) / 3) * 100}%` }}
+                                />
+                              </div>
+
+                              {mobileSteps.map((step, idx) => {
+                                const isCompleted = idx < mobileStepIndex || isMobileDelivered;
+                                const isActive = idx === mobileStepIndex && !isMobileDelivered;
+
+                                return (
+                                  <div
+                                    key={step.label}
+                                    className="flex flex-col items-center text-center z-10 w-1/4"
+                                  >
+                                    <div
+                                      className={`h-6 w-6 rounded-full flex items-center justify-center transition-all ${
+                                        isCompleted
+                                          ? isMobileDelivered
+                                            ? "bg-emerald-500 text-white"
+                                            : "bg-[#DF9309] text-white"
+                                          : isActive
+                                          ? "bg-white dark:bg-slate-900 border-2 border-[#DF9309]"
+                                          : "bg-slate-100 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700"
+                                      }`}
+                                    >
+                                      {isCompleted ? (
+                                        <Check size={12} className="stroke-[3]" />
+                                      ) : isActive ? (
+                                        <span className="h-2 w-2 rounded-full bg-[#DF9309]" />
+                                      ) : (
+                                        <span className="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+                                      )}
+                                    </div>
+
+                                    <span
+                                      className={`text-[10px] font-bold mt-1.5 leading-tight whitespace-nowrap tracking-tight ${
+                                        isCompleted || isActive
+                                          ? "text-slate-900 dark:text-white"
+                                          : "text-slate-400 dark:text-slate-500"
+                                      }`}
+                                    >
+                                      {step.label}
+                                    </span>
+
+                                    <span className="text-[9.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">
+                                      {isCompleted || isActive ? step.stepDate.date : "--"}
+                                    </span>
+                                    {(isCompleted || isActive) && step.stepDate.time && (
+                                      <span className="text-[9px] text-slate-400 dark:text-slate-500 leading-tight">
+                                        {step.stepDate.time}
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Bottom 3 Action Buttons Row */}
+                      <div className="flex items-center gap-2 pt-1">
+                        {mobileStatusLower !== "cancelled" ? (
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/track/${order.orderId}`)}
+                            className="flex-1 py-2.5 px-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-[11.5px] font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition whitespace-nowrap"
+                          >
+                            <MapPin size={14} className="shrink-0 text-slate-700 dark:text-slate-300" />
+                            <span>Track Order</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/order/${order.orderId}#chat`)}
+                            className="flex-1 py-2.5 px-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-[11.5px] font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition whitespace-nowrap"
+                          >
+                            <MessageSquare size={14} className="shrink-0 text-slate-700 dark:text-slate-300" />
+                            <span>Order Chat</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => navigate("/help")}
+                          className="flex-1 py-2.5 px-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-[11.5px] font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition whitespace-nowrap"
+                        >
+                          <Headset size={14} className="shrink-0 text-slate-700 dark:text-slate-300" />
+                          <span>Get Help</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/order/${order.orderId}`)}
+                          className="flex-[1.2] py-2.5 px-2.5 rounded-md bg-[#DF9309] hover:bg-[#c88206] text-[11.5px] font-bold text-white flex items-center justify-center gap-1 shadow-xs cursor-pointer active:scale-95 transition whitespace-nowrap"
+                        >
+                          <span>Order Details</span>
+                          <ArrowRight size={13} className="shrink-0" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* DESKTOP SINGLE ORDER CARD - Crisp Modern Layout with Sharp Corners */}
+                <div
+                  className={`hidden md:block order-group-${order.orderId} group rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0C0F16] overflow-hidden text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_6px_22px_rgba(15,23,42,0.07)] transition-all duration-200 relative ${ isHighlighted ? "ring-2 ring-[#DF9309]" : "" }`}
+                >
+                  {/* CARD HEADER */}
+                  <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4 bg-slate-50/70 dark:bg-[#0F131C]">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/order/${order.orderId}`)}
+                      className="flex items-center gap-3 min-w-0 text-left cursor-pointer group/hdr"
+                    >
+                      <div className={`h-9 w-9 rounded-md flex items-center justify-center shrink-0 ${
+                        isMobileDelivered
+                          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
+                          : "bg-[#FDF4E3] dark:bg-amber-950/40 text-[#C67B00] dark:text-amber-400"
+                      }`}>
+                        <Package size={18} strokeWidth={1.8} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-extrabold text-slate-900 dark:text-white group-hover/hdr:text-[#C67B00] dark:group-hover/hdr:text-amber-400 transition leading-tight">
+                          Order #{mobileDisplayOrderNum}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">
+                          Placed on {formatMobilePlacedDate(order.date)}
+                        </div>
+                      </div>
+                    </button>
+
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold border ${
+                        matchedReq
+                          ? "bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800/50"
+                          : isMobileDelivered
+                          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/50"
+                          : mobileStatusLower === "cancelled"
+                          ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/50"
+                          : "bg-[#FDF4E3] dark:bg-amber-950/40 text-[#B86E00] dark:text-amber-400 border-[#F3D79E] dark:border-amber-800/50"
+                      }`}>
+                        {matchedReq ? (
+                          <RotateCcw size={13} className="shrink-0" />
+                        ) : isMobileDelivered ? (
+                          <CheckCircle2 size={13} className="shrink-0" />
+                        ) : mobileStatusLower === "cancelled" ? (
+                          <XCircle size={13} className="shrink-0" />
+                        ) : (
+                          <Truck size={13} className="shrink-0" />
+                        )}
+                        <span>{matchedReq ? `${matchedReq.returnType || "Return"} ${matchedReq.status || "Pending"}` : order.status}</span>
+                      </span>
+
+                      {items.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => toggleOrderExpand(order.orderId)}
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-sm bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                        >
+                          <span>
+                            {items.length} Item{items.length > 1 ? "s" : ""}
+                          </span>
+                          {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {/* CARD BODY: Clean Master-Detail Layout */}
@@ -936,20 +1431,26 @@ const Orderdetail = () => {
                           const itemRating = getProductRating(item.productId, item.name);
                           const itemColorSeed = String(item.productId).charCodeAt(0) || 0;
                           const currentItemColor = item.color || colors[itemColorSeed % colors.length];
+                          const desktopOrigPrice = Number(item.originalPrice) > Number(item.price)
+                            ? Math.round(Number(item.originalPrice))
+                            : Math.round((Number(item.price) || 0) * 1.3);
+                          const desktopDiscountPct = desktopOrigPrice > Number(item.price)
+                            ? Math.round(((desktopOrigPrice - Number(item.price)) / desktopOrigPrice) * 100)
+                            : 23;
 
                           return (
                             <div 
                               key={item._id || idx} 
-                              className={`flex flex-col sm:flex-row gap-4 p-4 rounded-xl border transition-colors ${
+                              className={`flex flex-col sm:flex-row gap-4 p-3.5 rounded-md border transition-colors ${
                                 items.length > 1 
-                                  ? "bg-slate-50/60 dark:bg-[#111622]/40 border-slate-200/60 dark:border-slate-800/60 hover:border-slate-300 dark:hover:border-slate-700" 
+                                  ? "bg-slate-50/60 dark:bg-[#111622]/40 border-slate-200/70 dark:border-slate-800/60 hover:border-slate-300 dark:hover:border-slate-700" 
                                   : "border-transparent p-0 bg-transparent"
                               }`}
                             >
                               {/* Product Image */}
                               <Link
                                 to={`/product/${item.productId}`}
-                                className="h-22 w-22 sm:h-24 sm:w-24 rounded-lg bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-2 shrink-0 flex items-center justify-center cursor-pointer hover:border-amber-400 transition-all shadow-2xs group-hover:scale-[1.02]"
+                                className="h-28 w-24 rounded-md bg-[#F5F2ED] dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-1.5 shrink-0 flex items-center justify-center cursor-pointer hover:border-[#DF9309] transition-all shadow-2xs"
                               >
                                 <img 
                                   src={item.image?.startsWith("http") ? item.image : `${backendUrl}/${item.image}`} 
@@ -964,7 +1465,7 @@ const Orderdetail = () => {
                                   <div className="flex items-start justify-between gap-2">
                                     <Link
                                       to={`/product/${item.productId}`}
-                                      className="text-sm font-black text-slate-900 dark:text-white hover:text-amber-600 dark:hover:text-amber-400 transition line-clamp-1"
+                                      className="text-[15px] font-bold text-slate-900 dark:text-white hover:text-[#C67B00] dark:hover:text-amber-400 transition line-clamp-1"
                                     >
                                       {item.name}
                                     </Link>
@@ -974,7 +1475,7 @@ const Orderdetail = () => {
                                       <span className={`px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-wider shrink-0 ${
                                         item.status === "Cancelled" 
                                           ? "bg-rose-500/10 text-rose-500 dark:text-rose-400 border border-rose-500/25" 
-                                          : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25"
+                                          : "bg-[#FDF4E3] text-[#B86E00] dark:text-amber-400 border border-[#F3D79E]"
                                       }`}>
                                         {item.status}
                                       </span>
@@ -984,33 +1485,33 @@ const Orderdetail = () => {
                                   {/* Star Rating Row */}
                                   <div className="flex items-center gap-2 mt-1">
                                     {renderStars(itemRating.rating)}
-                                    <span className="text-[10px] font-bold text-slate-400">
-                                      {itemRating.rating} &nbsp;
-                                      <span className="text-slate-500">({itemRating.reviews})</span>
+                                    <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                                      {itemRating.rating}{" "}
+                                      <span className="font-normal text-slate-500">({itemRating.reviews})</span>
                                     </span>
                                   </div>
 
                                   {/* Specs Badges */}
-                                  <div className="flex flex-wrap items-center gap-1.5 mt-2 text-[10px] text-slate-500 dark:text-slate-400 font-bold">
-                                    <span className="bg-slate-200/60 dark:bg-slate-800/80 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300">Qty: {item.qty}</span>
-                                    <span className="bg-slate-200/60 dark:bg-slate-800/80 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300">Color: {currentItemColor}</span>
-                                    <span className="bg-slate-200/60 dark:bg-slate-800/80 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300">Size: {item.size}</span>
+                                  <div className="flex flex-wrap items-center gap-1.5 mt-2 text-[11px] text-slate-600 dark:text-slate-300 font-medium">
+                                    <span className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 px-2 py-0.5 rounded-sm">Qty: {item.qty}</span>
+                                    <span className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 px-2 py-0.5 rounded-sm">Color: {currentItemColor}</span>
+                                    <span className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 px-2 py-0.5 rounded-sm">Size: {item.size}</span>
                                   </div>
                                 </div>
 
                                 {/* Price & Seller Footer */}
-                                <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2 border-t border-slate-200/40 dark:border-slate-800/40">
+                                <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/60">
                                   <div className="flex items-baseline gap-2">
-                                    <span className="text-base font-black text-slate-900 dark:text-white leading-none">₹{item.price?.toLocaleString("en-IN")}</span>
-                                    <span className="text-xs text-slate-400 line-through leading-none">₹{(item.price * 1.3).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</span>
-                                    <span className="text-[9px] font-black px-1.5 py-0.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-sm border border-amber-500/20 leading-none">
-                                      23% OFF
+                                    <span className="text-lg font-extrabold text-slate-950 dark:text-white leading-none">₹{item.price?.toLocaleString("en-IN")}</span>
+                                    <span className="text-xs text-slate-400 line-through leading-none">₹{desktopOrigPrice.toLocaleString("en-IN")}</span>
+                                    <span className="text-[10.5px] font-bold px-2 py-0.5 bg-[#FDF4E3] dark:bg-amber-950/40 text-[#B86E00] dark:text-amber-400 rounded-sm leading-none">
+                                      {desktopDiscountPct}% OFF
                                     </span>
                                   </div>
 
                                   <div className="flex items-center gap-3">
-                                    <div className="text-[10px] font-bold text-slate-500">
-                                      Seller: <span className="text-amber-600 dark:text-amber-400 font-extrabold">{item.shopName}</span>
+                                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                                      Seller: <span className="text-[#C67B00] dark:text-amber-400 font-semibold">{item.shopName}</span>
                                     </div>
 
                                     {/* Return / Exchange Button if Order is Delivered */}
@@ -1074,12 +1575,12 @@ const Orderdetail = () => {
                     <div className="lg:col-span-5 flex flex-col gap-4">
                       
                       {/* Delivery Stepper Block */}
-                      <div className="bg-slate-50/60 dark:bg-[#111622]/40 p-4 rounded-sm border border-slate-200/60 dark:border-slate-800/60">
+                      <div className="bg-slate-50/70 dark:bg-[#111622]/40 p-4 rounded-md border border-slate-200/70 dark:border-slate-800/60">
                         {renderStepper(order)}
                       </div>
 
                       {/* Summary Data Grid */}
-                      <div className="bg-slate-50/60 dark:bg-[#111622]/40 p-4 rounded-sm border border-slate-200/60 dark:border-slate-800/60 grid grid-cols-2 gap-3.5 text-left">
+                      <div className="bg-slate-50/70 dark:bg-[#111622]/40 p-4 rounded-md border border-slate-200/70 dark:border-slate-800/60 grid grid-cols-2 gap-3.5 text-left">
                         
                         {/* Order Placed */}
                         <div className="space-y-1">
@@ -1157,73 +1658,82 @@ const Orderdetail = () => {
                   </div>
 
                   {/* CARD ACTIONS FOOTER */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 p-3.5 sm:p-4 bg-slate-50/60 dark:bg-[#0A0D14] border-t border-slate-100 dark:border-slate-800/80">
-                    {String(order.status).toLowerCase() !== "cancelled" && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-slate-50/60 dark:bg-[#0A0D14] border-t border-slate-100 dark:border-slate-800/80">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {String(order.status).toLowerCase() !== "cancelled" && (
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/track/${order.orderId}`)}
+                          className="px-3.5 py-2 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 shadow-2xs"
+                        >
+                          <MapPin size={14} className="text-slate-600 dark:text-slate-300" />
+                          <span>Track Order</span>
+                        </button>
+                      )}
+
                       <button
-                        onClick={() => navigate(`/track/${order.orderId}`)}
-                        className="px-4 py-2.5 rounded-sm border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-xs font-black text-amber-600 dark:text-amber-400 flex items-center justify-center gap-2 transition cursor-pointer active:scale-95 shadow-2xs"
+                        type="button"
+                        onClick={() => navigate(`/order/${order.orderId}#chat`)}
+                        className="px-3.5 py-2 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 shadow-2xs"
                       >
-                        <Truck size={15} />
-                        <span>Track Order</span>
+                        <MessageSquare size={14} />
+                        <span>Order Chat</span>
                       </button>
-                    )}
+
+                      <button
+                        type="button"
+                        onClick={() => downloadInvoice(order.orderId)}
+                        className="px-3.5 py-2 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 shadow-2xs"
+                      >
+                        <FileText size={14} />
+                        <span>Invoice</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => navigate("/help")}
+                        className="px-3.5 py-2 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 shadow-2xs"
+                      >
+                        <Headset size={14} />
+                        <span>Get Help</span>
+                      </button>
+
+                      {matchedReq && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (matchedRMA) {
+                              navigate(`/rma/${matchedRMA._id}`);
+                            } else {
+                              toast.info(`Return request (${matchedReq.returnType || "Refund"}) is under review by merchant.`);
+                            }
+                          }}
+                          className={`px-3.5 py-2 rounded-md border text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 shadow-2xs ${
+                            matchedReq.status === "Completed"
+                              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                              : "border-orange-500/40 bg-orange-500/15 text-orange-600 dark:text-orange-400"
+                          }`}
+                        >
+                          <RotateCcw size={14} />
+                          <span>
+                            {matchedReq.status === "Completed"
+                              ? `✓ ${matchedReq.returnType || "Refund"} Completed`
+                              : matchedRMA
+                              ? `Track ${matchedReq.returnType || "Return"}`
+                              : `${matchedReq.returnType || "Return"} Pending`}
+                          </span>
+                        </button>
+                      )}
+                    </div>
 
                     <button
-                      onClick={() => navigate(`/order/${order.orderId}#chat`)}
-                      className="px-4 py-2.5 rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-black text-slate-700 dark:text-slate-300 flex items-center justify-center gap-2 transition cursor-pointer active:scale-95 shadow-2xs"
+                      type="button"
+                      onClick={() => navigate(`/order/${order.orderId}`)}
+                      className="px-4 py-2 rounded-md bg-[#DF9309] hover:bg-[#c88206] text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer active:scale-95"
                     >
-                      <MessageSquare size={15} />
-                      <span>Order Chat</span>
+                      <span>Order Details</span>
+                      <ArrowRight size={14} />
                     </button>
-
-                    <button
-                      onClick={() => downloadInvoice(order.orderId)}
-                      className="px-4 py-2.5 rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-black text-slate-700 dark:text-slate-300 flex items-center justify-center gap-2 transition cursor-pointer active:scale-95 shadow-2xs"
-                    >
-                      <FileText size={15} />
-                      <span>Invoice</span>
-                    </button>
-
-                    {matchedReq ? (
-                      <button
-                        onClick={() => {
-                          if (matchedRMA) {
-                            navigate(`/rma/${matchedRMA._id}`);
-                          } else {
-                            toast.info(`Return request (${matchedReq.returnType || "Refund"}) is under review by merchant.`);
-                          }
-                        }}
-                        className={`px-4 py-2.5 rounded-sm border text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer active:scale-95 shadow-2xs ${
-                          matchedReq.status === "Completed"
-                            ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                            : "border-orange-500/40 bg-orange-500/15 text-orange-600 dark:text-orange-400"
-                        }`}
-                      >
-                        <RotateCcw size={15} />
-                        <span>
-                          {matchedReq.status === "Completed"
-                            ? `✓ ${matchedReq.returnType || "Refund"} Completed`
-                            : matchedRMA
-                            ? `Track ${matchedReq.returnType || "Return"}`
-                            : `${matchedReq.returnType || "Return"} Pending`}
-                        </span>
-                      </button>
-                    ) : String(order.status).toLowerCase() === "cancelled" ? (
-                      <span className="px-4 py-2.5 rounded-sm border border-rose-500/30 bg-rose-500/10 text-xs font-black text-rose-600 dark:text-rose-400 flex items-center justify-center gap-2 select-none shadow-2xs">
-                        <XCircle size={15} />
-                        <span>Cancelled</span>
-                      </span>
-                    ) : String(order.status).toLowerCase() === "delivered" || String(order.status).toLowerCase() === "completed" ? (
-                      <span className="px-4 py-2.5 rounded-sm border border-emerald-500/30 bg-emerald-500/10 text-xs font-black text-emerald-600 dark:text-emerald-400 flex items-center justify-center gap-2 select-none shadow-2xs">
-                        <CheckCircle2 size={14} />
-                        <span>Completed</span>
-                      </span>
-                    ) : (
-                      <span className="px-4 py-2.5 rounded-sm border border-indigo-500/30 bg-indigo-500/10 text-xs font-black text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-2 select-none shadow-2xs">
-                        <Truck size={15} />
-                        <span>{order.status}</span>
-                      </span>
-                    )}
                   </div>
 
                 </div>
@@ -1235,8 +1745,8 @@ const Orderdetail = () => {
     </motion.div>
   </AnimatePresence>
 
-        {/* Mobile Help Card matching Mock */}
-        <div className="block lg:hidden bg-indigo-50/50 dark:bg-indigo-950/15 border border-indigo-100/50 dark:border-indigo-900/30 rounded-md p-4 flex items-center justify-between gap-4 mt-6">
+        {/* Tablet Help Card (hidden on mobile to keep exact mobile card layout) */}
+        <div className="hidden md:flex lg:hidden bg-indigo-50/50 dark:bg-indigo-950/15 border border-indigo-100/50 dark:border-indigo-900/30 rounded-md p-4 items-center justify-between gap-4 mt-6">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
               <Headset size={18} />

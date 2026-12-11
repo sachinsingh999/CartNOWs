@@ -7,14 +7,17 @@ import {
   ArrowRight,
   Star,
   Flame,
-  Truck,
-  RotateCcw,
-  ShieldCheck,
   Sparkles,
   Maximize2,
   Clock,
-  X
+  X,
+  Heart,
+  ShoppingCart,
+  Tag,
+  Zap
 } from "lucide-react";
+import axios from "axios";
+import { toast } from "react-toastify";
 import { backendUrl } from "../../config";
 import { cachedGet } from "../../utils/apiCache";
 import { getOptimizedImageUrl } from "../../utils/imageOptimizer";
@@ -40,6 +43,58 @@ const FeaturedDealsCarousel = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [wishlistIds, setWishlistIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("wishlist")) || [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    const syncWishlist = () => {
+      try {
+        setWishlistIds(JSON.parse(localStorage.getItem("wishlist")) || []);
+      } catch {}
+    };
+    window.addEventListener("wishlistUpdate", syncWishlist);
+    return () => window.removeEventListener("wishlistUpdate", syncWishlist);
+  }, []);
+
+  const handleToggleWishlist = async (e, productId) => {
+    e.stopPropagation();
+    if (!productId) return;
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        const res = await axios.post(
+          `${backendUrl}/api/wishlist/toggle`,
+          { productId },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (res.data?.success) {
+          const updated = res.data.wishlist || [];
+          localStorage.setItem("wishlist", JSON.stringify(updated));
+          setWishlistIds(updated);
+          window.dispatchEvent(new Event("wishlistUpdate"));
+          toast.success(updated.includes(productId) ? "Added to wishlist" : "Removed from wishlist");
+          return;
+        }
+      } catch {}
+    }
+    const list = [...wishlistIds];
+    const idx = list.indexOf(productId);
+    if (idx === -1) {
+      list.push(productId);
+      toast.success("Added to wishlist");
+    } else {
+      list.splice(idx, 1);
+      toast.success("Removed from wishlist");
+    }
+    localStorage.setItem("wishlist", JSON.stringify(list));
+    setWishlistIds(list);
+    window.dispatchEvent(new Event("wishlistUpdate"));
+  };
   const [viewMode, setViewMode] = useState("showcase"); // "showcase" or "all"
   const [loading, setLoading] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
@@ -247,29 +302,31 @@ const FeaturedDealsCarousel = () => {
 
   return (
     <section className="w-full px-0 py-0 select-none">
+      {/* ════════════════════════════════════════════════════════
+          HEADER: Featured Deals + Daily Spotlight Badge
+          ════════════════════════════════════════════════════════ */}
+      <div className="flex items-center justify-center gap-3 sm:gap-4 mb-3 px-3">
+        <span className="hidden sm:block h-[1px] w-16 md:w-28 bg-gradient-to-r from-transparent to-orange-400/80" />
+        <div className="inline-flex items-center justify-center gap-2.5 flex-wrap">
+          <h2 className="text-xl sm:text-2xl md:text-[26px] font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+            Featured Deals
+          </h2>
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF3E6] dark:bg-orange-950/40 text-[#EA580C] dark:text-orange-400 border border-[#FFD8B8] dark:border-orange-800/60 text-[11px] font-bold">
+            <Flame size={12} className="stroke-[2.3]" />
+            Daily Spotlight
+          </span>
+        </div>
+        <span className="hidden sm:block h-[1px] w-16 md:w-28 bg-gradient-to-l from-transparent to-orange-400/80" />
+      </div>
+
       <div
-        className="w-full bg-white dark:bg-slate-900 border-0 rounded-none p-3.5 sm:p-4.5 lg:p-5 shadow-none relative overflow-hidden"
+        className="w-full bg-white dark:bg-slate-900 border-y border-x-0 border-slate-200/80 dark:border-slate-800 rounded-none p-3.5 sm:p-5 lg:p-6 shadow-[0_2px_14px_rgba(15,23,42,0.04)] relative overflow-hidden"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* ════════════════════════════════════════════════════════
-            HEADER: Featured Deals + Daily Spotlight Badge + Controls
-            ════════════════════════════════════════════════════════ */}
-        <div className="flex items-center justify-center text-center mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-          <div className="inline-flex items-center justify-center gap-2 flex-wrap">
-            <h2 className="text-xl sm:text-2xl md:text-[26px] font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-              Featured Deals
-            </h2>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none bg-orange-50 dark:bg-orange-950/40 text-[#FF5500] dark:text-orange-400 border border-orange-200 dark:border-orange-800/60 text-[10px] font-black uppercase tracking-wider">
-              <Flame size={11} className="stroke-[2.5]" />
-              Daily Spotlight
-            </span>
-          </div>
-        </div>
-
         {/* ════════════════════════════════════════════════════════
             MODE 1: SINGLE PRODUCT SHOWCASE WITH 4-IMAGE MOSAIC
             ════════════════════════════════════════════════════════ */}
@@ -280,30 +337,6 @@ const FeaturedDealsCarousel = () => {
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
           >
-            {/* Prev Slide Arrow */}
-            {total > 1 && (
-              <button
-                type="button"
-                onClick={prevSlide}
-                aria-label="Previous featured deal"
-                className="absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-none bg-white/95 dark:bg-slate-800/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-800 dark:text-white hover:bg-[#FF5500] hover:text-white hover:border-[#FF5500] hover:scale-105 active:scale-95 transition-all cursor-pointer"
-              >
-                <ChevronLeft size={17} className="stroke-[2.5]" />
-              </button>
-            )}
-
-            {/* Next Slide Arrow */}
-            {total > 1 && (
-              <button
-                type="button"
-                onClick={nextSlide}
-                aria-label="Next featured deal"
-                className="absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-none bg-white/95 dark:bg-slate-800/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-800 dark:text-white hover:bg-[#FF5500] hover:text-white hover:border-[#FF5500] hover:scale-105 active:scale-95 transition-all cursor-pointer"
-              >
-                <ChevronRight size={17} className="stroke-[2.5]" />
-              </button>
-            )}
-
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div
                 key={currentProduct._id}
@@ -317,22 +350,36 @@ const FeaturedDealsCarousel = () => {
                 {/* ──────────────────────────────────────────────────────────
                     LEFT SIDE (~42%): Product Details
                     ────────────────────────────────────────────────────────── */}
-                <div className="lg:col-span-5 space-y-2 flex flex-col justify-center order-2 lg:order-1 text-left">
-                  {/* Category & Deal Badges */}
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-none bg-orange-50 dark:bg-orange-950/40 text-[#FF5500] dark:text-orange-400 text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1 border border-orange-200/80 dark:border-orange-800/60">
-                      <Sparkles size={11} className="stroke-[2.5]" />
-                      TODAY'S DEAL
-                    </span>
-                    <span className="px-2 py-0.5 rounded-none bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-black uppercase tracking-wider">
-                      {currentProduct.category || "ELECTRONICS"}
-                    </span>
+                <div className="lg:col-span-5 space-y-2.5 flex flex-col justify-center order-2 lg:order-1 text-left">
+                  {/* Category, Deal Badges & Wishlist */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-1 rounded-md bg-[#FF6B00] text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-2xs">
+                        <Zap size={11} className="fill-white" />
+                        Today&apos;s Deal
+                      </span>
+                      <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
+                        {currentProduct.category || "Featured"}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      aria-label={wishlistIds.includes(currentProduct._id) ? "Remove from wishlist" : "Add to wishlist"}
+                      onClick={(e) => handleToggleWishlist(e, currentProduct._id)}
+                      className="w-8 h-8 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 transition cursor-pointer shrink-0 active:scale-90"
+                    >
+                      <Heart
+                        size={15}
+                        className={wishlistIds.includes(currentProduct._id) ? "fill-rose-500 text-rose-500" : "stroke-[2]"}
+                      />
+                    </button>
                   </div>
 
                   {/* Product Title */}
                   <h3
                     onClick={() => navigate(`/product/${currentProduct._id}`)}
-                    className="text-lg sm:text-xl lg:text-[22px] font-black text-slate-900 dark:text-white leading-[1.2] tracking-tight hover:text-[#FF5500] transition-colors cursor-pointer"
+                    className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-[1.22] tracking-tight hover:text-[#FF6B00] transition-colors cursor-pointer"
                     title={currentProduct.name}
                   >
                     {currentProduct.name}
@@ -344,105 +391,80 @@ const FeaturedDealsCarousel = () => {
                       {[1, 2, 3, 4, 5].map((star) => (
                         <Star
                           key={star}
-                          size={13}
+                          size={14}
                           className={`${
-                            star <= Math.round(currentProduct.rating || 4.7)
+                            star <= Math.round(currentProduct.rating || 4.8)
                               ? "fill-amber-400 text-amber-400"
                               : "fill-slate-200 dark:fill-slate-700 text-slate-200 dark:text-slate-700"
                           }`}
                         />
                       ))}
                     </div>
-                    <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white ml-0.5">
-                      {Number(currentProduct.rating || 4.7).toFixed(1)}
+                    <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white ml-0.5">
+                      {Number(currentProduct.rating || 4.8).toFixed(1)}
                     </span>
-                    <span className="text-[11px] text-slate-400 font-medium ml-0.5">
-                      ({Number(currentProduct.reviewCount || 128).toLocaleString()} ratings)
+                    <span className="text-xs text-slate-400 font-medium">
+                      ({Number(currentProduct.reviewCount || 3).toLocaleString()} ratings)
                     </span>
                   </div>
 
                   {/* Price & Discount */}
-                  <div className="flex items-baseline gap-2 flex-wrap pt-0.5">
-                    <span className="text-2xl sm:text-[26px] font-black text-slate-900 dark:text-white tracking-tight leading-none">
+                  <div className="flex items-center gap-2.5 flex-wrap pt-0.5">
+                    <span className="text-2xl sm:text-[28px] font-extrabold text-slate-950 dark:text-white tracking-tight leading-none">
                       ₹{price.toLocaleString()}
                     </span>
                     {originalPrice > price && (
-                      <span className="text-xs sm:text-sm text-slate-400 line-through font-semibold">
+                      <span className="text-sm text-slate-400 line-through font-medium">
                         ₹{originalPrice.toLocaleString()}
                       </span>
                     )}
                     {discount > 0 && (
-                      <span className="bg-emerald-500 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-none tracking-wider shadow-2xs">
+                      <span className="bg-[#16A34A] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-2xs">
                         {discount}% OFF
                       </span>
                     )}
                   </div>
 
                   {/* Product Short Description */}
-                  <p className="text-xs text-slate-600 dark:text-slate-300 font-normal leading-snug line-clamp-2 max-w-sm">
+                  <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-300 font-normal leading-relaxed line-clamp-3 max-w-md">
                     {currentProduct.shortDescription ||
                       currentProduct.description ||
-                      "Elegantly crafted 2-in-1 touchscreen notebook featuring Intel Core Ultra 7, OLED display panel, and rechargeable stylus pen...."}
+                      "Elegantly crafted featured selection designed for daily durability and timeless style."}
                   </p>
 
                   {/* Action Buttons */}
-                  <div className="flex items-center gap-2.5 pt-0.5">
+                  <div className="flex items-center gap-2.5 pt-1">
                     <button
                       onClick={() => navigate(`/product/${currentProduct._id}`)}
-                      className="inline-flex items-center gap-1.5 bg-[#FF5500] hover:bg-[#E04B00] active:scale-95 text-white font-bold text-xs sm:text-sm px-4.5 py-2 rounded-none shadow-xs hover:shadow transition cursor-pointer border-none"
+                      className="inline-flex items-center justify-center gap-2 bg-[#FF6B00] hover:bg-[#E55E00] active:scale-95 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-md shadow-xs hover:shadow transition cursor-pointer border-none"
                     >
+                      <ShoppingCart size={15} className="stroke-[2.2]" />
                       <span>Shop Now</span>
-                      <ArrowRight size={14} className="stroke-[2.5]" />
                     </button>
 
                     <button
                       onClick={() => navigate(`/product/${currentProduct._id}`)}
-                      className="inline-flex items-center px-4 py-2 rounded-none bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer border-none"
+                      className="inline-flex items-center justify-center px-6 py-2.5 rounded-md bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer"
                     >
                       <span>View Details</span>
                     </button>
                   </div>
-
-                  {/* Benefits Strip */}
-                  <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-5 pt-2 sm:pt-2.5 mt-1 sm:mt-1.5 border-t border-slate-100 dark:border-slate-800 text-left">
-                    <div className="flex items-center gap-1 sm:gap-1.5">
-                      <Truck size={14} className="text-emerald-500 stroke-[2.2] shrink-0" />
-                      <div>
-                        <p className="text-[10px] sm:text-[11px] font-bold text-slate-900 dark:text-white leading-none">Free Delivery</p>
-                        <p className="text-[8.5px] sm:text-[9.5px] text-slate-400 mt-0.5">All orders</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 sm:gap-1.5">
-                      <RotateCcw size={13} className="text-blue-500 stroke-[2.2] shrink-0" />
-                      <div>
-                        <p className="text-[10px] sm:text-[11px] font-bold text-slate-900 dark:text-white leading-none">Easy Returns</p>
-                        <p className="text-[8.5px] sm:text-[9.5px] text-slate-400 mt-0.5">7-day</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 sm:gap-1.5">
-                      <ShieldCheck size={14} className="text-orange-500 stroke-[2.2] shrink-0" />
-                      <div>
-                        <p className="text-[10px] sm:text-[11px] font-bold text-slate-900 dark:text-white leading-none">Secure Pay</p>
-                        <p className="text-[8.5px] sm:text-[9.5px] text-slate-400 mt-0.5">100% safe</p>
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
                 {/* ──────────────────────────────────────────────────────────
-                    RIGHT SIDE (~58%): ASYMMETRICAL 4-IMAGE MOSAIC GRID
+                    RIGHT SIDE (~58%): ASYMMETRICAL 4-IMAGE MOSAIC GRID (SHARPER CORNERS)
                     ────────────────────────────────────────────────────────── */}
                 <div className="lg:col-span-7 xl:col-span-7 w-full order-1 lg:order-2">
-                  <div className="grid grid-cols-2 gap-0 h-[190px] min-[420px]:h-[220px] sm:h-[300px] lg:h-[315px] border border-slate-200/80 dark:border-slate-800 rounded-none overflow-hidden">
+                  <div className="grid grid-cols-2 gap-2 h-[220px] min-[420px]:h-[250px] sm:h-[300px] lg:h-[320px]">
                     {/* Slot 0: Tall Main Image (Left Half) */}
                     <div
                       onClick={() => navigate(`/product/${currentProduct._id}`)}
-                      className="group/s0 relative w-full h-full min-h-0 rounded-none overflow-hidden bg-slate-950 transition-all cursor-pointer border-r border-slate-200/80 dark:border-slate-800"
+                      className="group/s0 relative w-full h-full min-h-0 rounded-[5px] overflow-hidden bg-slate-950 transition-all cursor-pointer border border-slate-200/70 dark:border-slate-800"
                     >
                       {/* Discount Badge */}
                       {discount > 0 && (
-                        <div className="absolute top-2.5 left-2.5 z-20 bg-[#FF5500] text-white text-[10px] sm:text-[11px] font-black uppercase px-2 py-0.5 rounded-none shadow-sm tracking-wider flex items-center gap-1 pointer-events-none">
-                          <Sparkles size={10} className="stroke-[2.5]" />
+                        <div className="absolute top-2.5 left-2.5 z-20 bg-[#FF5500] text-white text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shadow-sm flex items-center gap-1 pointer-events-none">
+                          <Tag size={10} className="stroke-[2.5]" />
                           <span>{discount}% OFF</span>
                         </div>
                       )}
@@ -455,11 +477,63 @@ const FeaturedDealsCarousel = () => {
                           setSelectedImageIdx(0);
                           setIsLightboxOpen(true);
                         }}
-                        className="absolute top-2.5 right-2.5 z-20 w-7 h-7 rounded-none bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-sm hover:scale-110 transition-transform cursor-pointer border border-slate-200/60"
+                        className="absolute top-2.5 right-2.5 z-20 w-7 h-7 rounded-full bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-sm hover:scale-110 transition-transform cursor-pointer border border-slate-200/60"
                         title="View Full Size"
                       >
                         <Maximize2 size={11} className="stroke-[2.5]" />
                       </button>
+
+                      {/* Inside Prev / Next Slide Arrows */}
+                      {total > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              prevSlide();
+                            }}
+                            aria-label="Previous featured deal"
+                            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition cursor-pointer border border-slate-200/60"
+                          >
+                            <ChevronLeft size={14} className="stroke-[2.5]" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              nextSlide();
+                            }}
+                            aria-label="Next featured deal"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition cursor-pointer border border-slate-200/60"
+                          >
+                            <ChevronRight size={14} className="stroke-[2.5]" />
+                          </button>
+                        </>
+                      )}
+
+                      {/* Bottom Pagination Dots inside Main Image */}
+                      {total > 1 && (
+                        <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
+                          {displayProducts.slice(0, 6).map((_, idx) => {
+                            const isActive = idx === currentIndex;
+                            return (
+                              <button
+                                key={idx}
+                                type="button"
+                                aria-label={`Go to deal ${idx + 1}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDirection(idx > currentIndex ? 1 : -1);
+                                  setCurrentIndex(idx);
+                                }}
+                                className={`h-1.5 rounded-full transition-all border-none p-0 cursor-pointer ${
+                                  isActive ? "w-4 bg-[#FF6B00]" : "w-1.5 bg-white/80 hover:bg-white"
+                                }`}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
 
                       <img
                         src={mosaicImages[0]}
@@ -475,11 +549,11 @@ const FeaturedDealsCarousel = () => {
                     </div>
 
                     {/* Right Half: Grid of 2 rows (Top Wide + Bottom 2 Cards) */}
-                    <div className="grid grid-rows-[1.15fr_1fr] gap-0 h-full min-h-0">
+                    <div className="grid grid-rows-[1.12fr_1fr] gap-2 h-full min-h-0">
                       {/* Slot 1: Top Wide Card */}
                       <div
                         onClick={() => navigate(`/product/${currentProduct._id}`)}
-                        className="group/s1 relative w-full h-full min-h-0 rounded-none overflow-hidden bg-slate-950 transition-all cursor-pointer border-b border-slate-200/80 dark:border-slate-800"
+                        className="group/s1 relative w-full h-full min-h-0 rounded-[5px] overflow-hidden bg-slate-950 transition-all cursor-pointer border border-slate-200/70 dark:border-slate-800"
                       >
                         <button
                           type="button"
@@ -488,7 +562,7 @@ const FeaturedDealsCarousel = () => {
                             setSelectedImageIdx(1);
                             setIsLightboxOpen(true);
                           }}
-                          className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-none bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-sm hover:scale-110 transition-transform cursor-pointer border border-slate-200/60"
+                          className="absolute top-2 right-2 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-sm hover:scale-110 transition-transform cursor-pointer border border-slate-200/60"
                           title="View Full Size"
                         >
                           <Maximize2 size={11} className="stroke-[2.5]" />
@@ -508,11 +582,11 @@ const FeaturedDealsCarousel = () => {
                       </div>
 
                       {/* Bottom Row: 2 Cards Side-by-Side */}
-                      <div className="grid grid-cols-2 gap-0 h-full min-h-0">
+                      <div className="grid grid-cols-2 gap-2 h-full min-h-0">
                         {/* Slot 2: Bottom-Left Card */}
                         <div
                           onClick={() => navigate(`/product/${currentProduct._id}`)}
-                          className="group/s2 relative w-full h-full min-h-0 rounded-none overflow-hidden bg-slate-950 transition-all cursor-pointer border-r border-slate-200/80 dark:border-slate-800"
+                          className="group/s2 relative w-full h-full min-h-0 rounded-[5px] overflow-hidden bg-slate-950 transition-all cursor-pointer border border-slate-200/70 dark:border-slate-800"
                         >
                           <button
                             type="button"
@@ -521,7 +595,7 @@ const FeaturedDealsCarousel = () => {
                               setSelectedImageIdx(2);
                               setIsLightboxOpen(true);
                             }}
-                            className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-none bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-sm hover:scale-110 transition-transform cursor-pointer border border-slate-200/60"
+                            className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-sm hover:scale-110 transition-transform cursor-pointer border border-slate-200/60"
                             title="View Full Size"
                           >
                             <Maximize2 size={10} className="stroke-[2.5]" />
@@ -543,7 +617,7 @@ const FeaturedDealsCarousel = () => {
                         {/* Slot 3: Bottom-Right Card */}
                         <div
                           onClick={() => navigate(`/product/${currentProduct._id}`)}
-                          className="group/s3 relative w-full h-full min-h-0 rounded-none overflow-hidden bg-slate-950 transition-all cursor-pointer border-none"
+                          className="group/s3 relative w-full h-full min-h-0 rounded-[5px] overflow-hidden bg-slate-950 transition-all cursor-pointer border border-slate-200/70 dark:border-slate-800"
                         >
                           <button
                             type="button"
@@ -552,7 +626,7 @@ const FeaturedDealsCarousel = () => {
                               setSelectedImageIdx(3);
                               setIsLightboxOpen(true);
                             }}
-                            className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-none bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-sm hover:scale-110 transition-transform cursor-pointer border border-slate-200/60"
+                            className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-sm hover:scale-110 transition-transform cursor-pointer border border-slate-200/60"
                             title="View Full Size"
                           >
                             <Maximize2 size={10} className="stroke-[2.5]" />

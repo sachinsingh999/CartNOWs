@@ -84,6 +84,19 @@ const formatLookData = (rawList) => {
   });
 };
 
+const getCoverflowMetrics = (viewportWidth) => {
+  if (viewportWidth >= 1280) {
+    return { cardWidth: 330, step1: 235, step2: 430, stageHeight: 520 };
+  }
+  if (viewportWidth >= 1024) {
+    return { cardWidth: 300, step1: 205, step2: 375, stageHeight: 475 };
+  }
+  if (viewportWidth >= 640) {
+    return { cardWidth: 260, step1: 165, step2: 300, stageHeight: 415 };
+  }
+  return { cardWidth: 220, step1: 120, step2: 215, stageHeight: 355 };
+};
+
 const CuratedLooksSection = () => {
   const navigate = useNavigate();
 
@@ -98,8 +111,19 @@ const CuratedLooksSection = () => {
 
   const [activeIndex, setActiveIndex] = useState(2); // Center on 3rd look initially
   const [hoveredHotspot, setHoveredHotspot] = useState(null);
+  const [metrics, setMetrics] = useState(() =>
+    getCoverflowMetrics(typeof window !== "undefined" ? window.innerWidth : 1280)
+  );
 
   const total = looks.length;
+
+  useEffect(() => {
+    const handleResize = () => {
+      setMetrics(getCoverflowMetrics(window.innerWidth));
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // Fetch dynamic curated looks from admin endpoint
   useEffect(() => {
@@ -157,25 +181,27 @@ const CuratedLooksSection = () => {
   if (total === 0) return null;
 
   return (
-    <section className="w-full py-10 sm:py-14 bg-[#F5F5F7] dark:bg-[#0B0F17] overflow-hidden select-none transition-colors duration-200">
-      <div className="w-full max-w-[1400px] mx-auto px-2 sm:px-4 lg:px-6">
+    <section className="w-full py-5 sm:py-7 bg-white dark:bg-slate-900 border-y border-slate-200/70 dark:border-slate-800/80 overflow-hidden select-none transition-colors duration-200">
+      <div className="w-full max-w-[1440px] mx-auto px-2 sm:px-4 lg:px-6">
         
         {/* Section Header */}
-        <div className="text-center mb-8 sm:mb-10">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <div className="text-center mb-4 sm:mb-5">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Curated Looks For You
           </h2>
         </div>
 
-        {/* 3D Coverflow Carousel Stage */}
-        <div className="relative w-full h-[460px] sm:h-[520px] md:h-[560px] flex items-center justify-center">
-          
-          {/* Circular Navigation Buttons */}
+        {/* Gapless Overlapping 3D Coverflow Stage */}
+        <div
+          style={{ height: `${metrics.stageHeight}px` }}
+          className="relative w-full flex items-center justify-center"
+        >
+          {/* Circular Navigation Buttons positioned at carousel edges */}
           <button
             type="button"
             onClick={handlePrev}
             aria-label="Previous look"
-            className="absolute left-1 sm:left-3 md:left-6 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-md border border-slate-200/60 dark:border-slate-700 flex items-center justify-center transition-transform hover:scale-110 active:scale-95 cursor-pointer"
+            className="absolute left-1 sm:left-3 md:left-5 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 dark:bg-slate-800/95 text-slate-800 dark:text-slate-100 shadow-lg border border-slate-200/80 dark:border-slate-700 backdrop-blur-sm flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
           >
             <ChevronLeft size={18} className="stroke-[2.5]" />
           </button>
@@ -184,7 +210,7 @@ const CuratedLooksSection = () => {
             type="button"
             onClick={handleNext}
             aria-label="Next look"
-            className="absolute right-1 sm:right-3 md:right-6 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-md border border-slate-200/60 dark:border-slate-700 flex items-center justify-center transition-transform hover:scale-110 active:scale-95 cursor-pointer"
+            className="absolute right-1 sm:right-3 md:right-5 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 dark:bg-slate-800/95 text-slate-800 dark:text-slate-100 shadow-lg border border-slate-200/80 dark:border-slate-700 backdrop-blur-sm flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
           >
             <ChevronRight size={18} className="stroke-[2.5]" />
           </button>
@@ -201,12 +227,18 @@ const CuratedLooksSection = () => {
 
               const isCenter = offset === 0;
               const isAdjacent = Math.abs(offset) === 1;
+              const sign = offset === 0 ? 0 : offset > 0 ? 1 : -1;
 
-              // Symmetrical spacing multipliers matching reference image
-              const xTranslation = offset === 0 ? 0 : offset * (offset > 0 ? 270 : 270);
-              const scale = isCenter ? 1 : isAdjacent ? 0.88 : 0.74;
+              // Tight interlocking spacing so adjacent & outer cards overlap with zero white gaps
+              const xTranslation =
+                offset === 0
+                  ? 0
+                  : isAdjacent
+                  ? sign * metrics.step1
+                  : sign * metrics.step2;
+              const scale = isCenter ? 1 : isAdjacent ? 0.9 : 0.8;
               const zIndex = isCenter ? 30 : isAdjacent ? 20 : 10;
-              const opacity = isCenter ? 1 : isAdjacent ? 0.95 : 0.82;
+              const opacity = isCenter ? 1 : isAdjacent ? 0.96 : 0.88;
 
               return (
                 <motion.div
@@ -214,32 +246,42 @@ const CuratedLooksSection = () => {
                   onClick={() => {
                     if (!isCenter) setActiveIndex(idx);
                   }}
+                  style={{ width: `${metrics.cardWidth}px` }}
                   animate={{
                     x: xTranslation,
-                    scale: scale,
-                    opacity: opacity,
-                    zIndex: zIndex
+                    scale,
+                    opacity,
+                    zIndex
                   }}
                   transition={{
                     type: "spring",
-                    stiffness: 280,
-                    damping: 28,
-                    mass: 0.9
+                    stiffness: 300,
+                    damping: 30,
+                    mass: 0.85
                   }}
-                  className={`absolute w-[240px] sm:w-[280px] md:w-[320px] aspect-[3/4.8] rounded-xl sm:rounded-2xl overflow-hidden border-[5px] sm:border-[6px] border-white dark:border-slate-800 shadow-[0_10px_35px_rgba(0,0,0,0.12)] transition-shadow duration-300 ${
-                    isCenter ? "cursor-default" : "cursor-pointer hover:brightness-105"
+                  className={`absolute aspect-[3/4.6] rounded-2xl overflow-hidden border-[3px] sm:border-[4px] border-white dark:border-slate-800 transition-shadow duration-300 ${
+                    isCenter
+                      ? "shadow-[0_18px_45px_rgba(15,23,42,0.24)] cursor-default ring-1 ring-slate-900/5 dark:ring-white/10"
+                      : "shadow-[0_10px_28px_rgba(15,23,42,0.14)] cursor-pointer hover:brightness-105"
                   }`}
                 >
                   {/* Portrait Model Image */}
                   <img
                     src={look.image}
                     alt={look.title}
-                    className="w-full h-full object-cover object-top select-none"
+                    className={`w-full h-full object-cover object-top select-none transition-all duration-300 ${
+                      isCenter ? "brightness-100" : "brightness-[0.94]"
+                    }`}
                     loading="eager"
                   />
 
-                  {/* Interactive Hotspot Tag on Outfit */}
-                  {look.hotspot && (
+                  {/* Bottom gradient scrim on active card for crisp contrast */}
+                  {isCenter && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 via-black/25 to-transparent z-10" />
+                  )}
+
+                  {/* Interactive Hotspot Tag on Active Outfit */}
+                  {isCenter && look.hotspot && (
                     <div
                       style={{ top: look.hotspot.top, left: look.hotspot.left }}
                       className="absolute z-30 -translate-x-1/2 -translate-y-1/2"
@@ -249,7 +291,7 @@ const CuratedLooksSection = () => {
                       <button
                         type="button"
                         onClick={(e) => handleShopAll(look, e)}
-                        className="group flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/70 hover:bg-black/85 text-white text-[10px] font-bold tracking-wider backdrop-blur-sm border border-white/20 shadow-md transition-all active:scale-95 cursor-pointer"
+                        className="group flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 hover:bg-black/90 text-white text-[10px] font-bold tracking-wider backdrop-blur-sm border border-white/25 shadow-md transition-all active:scale-95 cursor-pointer"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                         <span>{look.hotspot.label}</span>
@@ -274,17 +316,31 @@ const CuratedLooksSection = () => {
                     </div>
                   )}
 
-                  {/* Bottom "Shop All" Pill Button */}
-                  <div className="absolute bottom-3 right-3 sm:bottom-3.5 sm:right-3.5 z-20">
-                    <button
-                      type="button"
-                      onClick={(e) => handleShopAll(look, e)}
-                      className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-white text-slate-800 text-[11px] font-bold shadow-md hover:bg-slate-50 active:scale-95 transition-all cursor-pointer border border-slate-100"
-                    >
-                      <ShoppingBag size={12} className="stroke-[2.2]" />
-                      <span>Shop All</span>
-                    </button>
-                  </div>
+                  {/* Active Card Footer: Title + Shop All Pill (never clipped by neighboring cards) */}
+                  {isCenter && (
+                    <div className="absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-3.5 z-20 flex items-end justify-between gap-2">
+                      {look.title && (
+                        <div className="min-w-0 text-left">
+                          {look.category && look.category !== "all" && (
+                            <span className="block text-[9px] font-bold uppercase tracking-widest text-amber-300/95 leading-none mb-1">
+                              {look.category}
+                            </span>
+                          )}
+                          <p className="text-xs sm:text-sm font-bold text-white truncate drop-shadow">
+                            {look.title}
+                          </p>
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => handleShopAll(look, e)}
+                        className="shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-[11px] font-bold shadow-lg hover:bg-amber-50 active:scale-95 transition-all cursor-pointer border border-white/80"
+                      >
+                        <ShoppingBag size={12} className="stroke-[2.2]" />
+                        <span>Shop All</span>
+                      </button>
+                    </div>
+                  )}
                 </motion.div>
               );
             })}

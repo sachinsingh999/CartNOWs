@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import userModel from "../models/userModel.js";
 import orderModel from "../models/orderModel.js";
 import { VIP_CONFIG, getVipLevelConfig } from "../config/vipConfig.js";
+import { cacheDel } from "../utils/cache.js";
 
 /**
  * Calculates user's qualifying spend within the qualification period (default: 365 days).
@@ -88,6 +89,8 @@ export const recalculateUserVIPStatus = async (userId, session = null) => {
   } catch (saveErr) {
     console.warn("Could not persist VIP membership status update:", saveErr.message);
   }
+
+  await cacheDel(`user_profile_${userId.toString()}`);
 
   return {
     ...vipInfo,

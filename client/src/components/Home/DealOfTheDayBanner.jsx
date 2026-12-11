@@ -5,10 +5,6 @@ import {
   Flame,
   Zap,
   ShoppingCart,
-  Truck,
-  ShieldCheck,
-  RotateCcw,
-  CreditCard,
   ArrowRight,
   Heart,
   ChevronLeft,
@@ -286,14 +282,9 @@ const DealOfTheDayBanner = ({
                 )}
               </div>
 
-              {/* Thumbnails Row - Only authentic product images */}
+              {/* Thumbnails Row - Compact authentic product thumbnails */}
               {thumbnailImages.length > 1 && (
-                <div
-                  className="grid gap-1.5 sm:gap-2 pt-2 sm:pt-2.5 w-full shrink-0"
-                  style={{
-                    gridTemplateColumns: `repeat(${thumbnailImages.length}, minmax(0, 1fr))`
-                  }}
-                >
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2 pt-2 w-full shrink-0 flex-wrap">
                   {thumbnailImages.map((imgUrl, idx) => (
                     <button
                       key={idx}
@@ -302,7 +293,7 @@ const DealOfTheDayBanner = ({
                         e.stopPropagation();
                         setActiveImgIdx(idx);
                       }}
-                      className={`aspect-square rounded-none overflow-hidden border-2 transition-all p-0.5 cursor-pointer bg-white dark:bg-slate-900 ${
+                      className={`w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-[3px] overflow-hidden border-2 transition-all p-0.5 cursor-pointer bg-white dark:bg-slate-900 ${
                         activeImgIdx === idx
                           ? "border-[#FF5722] ring-1 ring-orange-500/40 shadow-xs"
                           : "border-slate-200 dark:border-slate-700/80 opacity-70 hover:opacity-100"
@@ -311,7 +302,7 @@ const DealOfTheDayBanner = ({
                       <img
                         src={imgUrl}
                         alt={`Thumb ${idx + 1}`}
-                        className="w-full h-full object-cover object-top rounded-none"
+                        className="w-full h-full object-cover object-top rounded-[2px]"
                         loading="lazy"
                       />
                     </button>
@@ -458,28 +449,6 @@ const DealOfTheDayBanner = ({
               </button>
             </div>
 
-          </div>
-        </div>
-
-        {/* ════════════════════════════════════════════════════════
-            BOTTOM TRUST STRIP: 4 Features with Clean Spacing
-            ════════════════════════════════════════════════════════ */}
-        <div className="relative z-10 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-2 text-left text-[11px] text-slate-600 dark:text-slate-400 font-medium">
-          <div className="flex items-center gap-1.5 sm:border-r border-slate-200/80 dark:border-slate-800 pr-2">
-            <Truck size={13} className="text-slate-500 dark:text-slate-400 shrink-0" />
-            <span className="whitespace-nowrap">Free Delivery</span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:border-r border-slate-200/80 dark:border-slate-800 pr-2">
-            <ShieldCheck size={13} className="text-slate-500 dark:text-slate-400 shrink-0" />
-            <span className="whitespace-nowrap">Original Products</span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:border-r border-slate-200/80 dark:border-slate-800 pr-2">
-            <RotateCcw size={13} className="text-slate-500 dark:text-slate-400 shrink-0" />
-            <span className="whitespace-nowrap">Easy Returns</span>
-          </div>
-          <div className="flex items-center gap-1.5 pl-0 sm:pl-1">
-            <CreditCard size={13} className="text-slate-500 dark:text-slate-400 shrink-0" />
-            <span className="whitespace-nowrap">Secure Payment</span>
           </div>
         </div>
 

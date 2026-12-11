@@ -311,18 +311,25 @@ const Home = () => {
           </div>
         </section>
 
-        {/* 3. DYNAMIC TECH / PROMOTIONAL AD BANNER */}
-        <TechAdBanner />
+        {/* 3. COMBINED CAMPAIGN BANNER & TRENDING 3D SHOWCASE ROW */}
+        <section className="w-full px-0 py-0 select-none">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-1.5 sm:gap-2 items-stretch">
+            <div className="lg:col-span-5 relative flex flex-col">
+              <TechAdBanner compact />
+            </div>
+            <div className="lg:col-span-7 relative flex flex-col">
+              <TrendingProductsSection
+                homepageData={homepageData}
+                onAddToCartProp={onAddToCart}
+                wishlistProp={wishlist}
+                compact
+              />
+            </div>
+          </div>
+        </section>
 
         {/* 4. FEATURED DEALS CAROUSEL (Daily Spotlight & Interactive Angles) */}
         <FeaturedDealsCarousel />
-
-        {/* 5. TRENDING PRODUCTS SHOWCASE (3D PEDESTAL SHOWCASE) */}
-        <TrendingProductsSection
-          homepageData={homepageData}
-          onAddToCartProp={onAddToCart}
-          wishlistProp={wishlist}
-        />
 
         {/* 4. FLASH DEALS 3x3 MATRIX SECTION */}
         <FlashDealsSection homepageData={homepageData} />

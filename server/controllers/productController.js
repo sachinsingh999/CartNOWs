@@ -16,6 +16,18 @@ import { generateDynamicFilters, buildDynamicAttributeConditions } from "../serv
 import { resolveCategoryQuery } from "../services/categoryResolver.js";
 import { autoProcessProductCardImage } from "../services/bgRemovalService.js";
 
+const PRODUCTS_LIST_VERSION_KEY = "products_list_version";
+
+const getProductsListVersion = async () => {
+  const ver = await cacheGet(PRODUCTS_LIST_VERSION_KEY);
+  return ver || 1;
+};
+
+const bumpProductsListVersion = async () => {
+  const ver = await getProductsListVersion();
+  await cacheSet(PRODUCTS_LIST_VERSION_KEY, ver + 1, 86400);
+};
+
 const addProducts = async (req, res) => {
   try {
     const {
@@ -167,6 +179,8 @@ const addProducts = async (req, res) => {
 
     const product = new productModel(productData);
     await product.save();
+    await cacheDel("public_homepage_data_v2");
+    await bumpProductsListVersion();
 
     res.json({
       success: true,
@@ -238,6 +252,17 @@ const listProducts = async (req, res) => {
     }
 
     res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+
+    // Check server-side cache for non-search catalog list requests
+    let listCacheKey = null;
+    if (!searchTerm) {
+      const ver = await getProductsListVersion();
+      listCacheKey = `products_list_v${ver}_${req.originalUrl || req.url}`;
+      const cachedList = await cacheGet(listCacheKey);
+      if (cachedList) {
+        return res.json(cachedList);
+      }
+    }
 
     // Collection filter (matches both collection string, collections array, or audience fallback)
     if (collection && collection !== "all") {
@@ -590,7 +615,7 @@ const listProducts = async (req, res) => {
     const dynamicFilterData = await generateDynamicFilters(query, activeFiltersContext);
     const totalPages = Math.ceil(total / limit);
 
-    res.json({
+    const responsePayload = {
       success: true,
       products: enrichedProducts.map(formatProductResponse),
       total,
@@ -601,7 +626,13 @@ const listProducts = async (req, res) => {
       category: resolvedCategoryMeta || undefined,
       filters: dynamicFilterData.filters || {},
       priceRange: dynamicFilterData.priceRange || { min: 0, max: 200000 }
-    });
+    };
+
+    if (listCacheKey) {
+      await cacheSet(listCacheKey, responsePayload, 120);
+    }
+
+    res.json(responsePayload);
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -627,6 +658,8 @@ const removeProduct = async (req, res) => {
     // Clean up dynamic attribute values and media
     await listingAttributeValueModel.deleteMany({ listingId: id });
     await listingMediaModel.deleteMany({ listingId: id });
+    await cacheDel("public_homepage_data_v2");
+    await bumpProductsListVersion();
 
     // 2️⃣ remove product from ALL carts
     const users = await userModel.find({ cartData: { $exists: true } });
@@ -1969,8 +2002,9 @@ const updateProductFeaturedStatus = async (req, res) => {
       return res.status(404).json({ success: false, message: "Product not found" });
     }
 
-    // Clear public homepage cache so changes show immediately
+    // Clear public homepage and product list caches so changes show immediately
     await cacheDel("public_homepage_data_v2");
+    await bumpProductsListVersion();
 
     res.json({
       success: true,

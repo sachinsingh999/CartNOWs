@@ -19,6 +19,16 @@ import { calculateParentOrderStatus, syncParentOrderStatus } from "../utils/orde
 import { runInTransaction } from "../utils/transactionHelper.js";
 import { reserveInventoryAndValidateOrder, restoreItemStockSafely, InventoryError } from "../services/inventoryService.js";
 import { processOrderRewards, revertOrderRewards, recalculateUserVIPStatus } from "../services/vipService.js";
+import { cacheGet, cacheSet, cacheDel } from "../utils/cache.js";
+
+const invalidateUserOrderAndProfileCache = async (userId) => {
+  if (!userId) return;
+  const uid = userId.toString();
+  await Promise.all([
+    cacheDel(`user_orders_${uid}`),
+    cacheDel(`user_profile_${uid}`),
+  ]);
+};
 
 // Initialize payment integrations
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY || "sk_test_placeholder";
@@ -364,6 +374,7 @@ const placeOrder = async (req, res) => {
     await trackPurchase(items);
     await autoAssignDeliveryAgent(order._id);
     await createChatRoomForOrder(order);
+    await invalidateUserOrderAndProfileCache(req.user._id);
 
     const responsePayload = { success: true, order };
     if (idempotencyKey) {
@@ -500,6 +511,7 @@ const placeOrderStripe = async (req, res) => {
       );
     }
 
+    await invalidateUserOrderAndProfileCache(userId);
     res.json(responsePayload);
   } catch (error) {
     if (error.name === "InventoryError") {
@@ -528,6 +540,7 @@ const verifyStripe = async (req, res) => {
         await createChatRoomForOrder(order);
         await checkAndGenerateInvoice(orderId);
         await processOrderRewards(orderId);
+        await invalidateUserOrderAndProfileCache(order.userId);
       }
       res.json({ success: true, message: "Payment Verified Successfully" });
     } else {
@@ -631,6 +644,7 @@ const placeOrderRazorpay = async (req, res) => {
       );
     }
 
+    await invalidateUserOrderAndProfileCache(userId);
     res.json(responsePayload);
   } catch (error) {
     if (error.name === "InventoryError") {
@@ -680,6 +694,7 @@ const verifyRazorpay = async (req, res) => {
       await createChatRoomForOrder(order);
       await checkAndGenerateInvoice(orderId);
       await processOrderRewards(orderId);
+      await invalidateUserOrderAndProfileCache(order.userId);
     }
     res.json({ success: true, message: "Payment Verified Successfully", order });
   } catch (error) {
@@ -701,11 +716,23 @@ const allOrders = async (req, res) => {
 /* ================= USER: MY ORDERS ================= */
 const userOrders = async (req, res) => {
   try {
+    const userId = req.user._id.toString();
+    const cacheKey = `user_orders_${userId}`;
+    res.setHeader("Cache-Control", "private, max-age=15, stale-while-revalidate=30");
+
+    const cachedOrders = await cacheGet(cacheKey);
+    if (cachedOrders) {
+      return res.json({ success: true, orders: cachedOrders });
+    }
+
     const orders = await orderModel
       .find({ userId: req.user._id })
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     const enrichedOrders = await enrichOrdersWithSellerDetails(orders);
+    await cacheSet(cacheKey, enrichedOrders, 60);
+
     res.json({ success: true, orders: enrichedOrders });
   } catch (error) {
     res.json({ success: false, message: error.message });
@@ -820,6 +847,7 @@ const cancelOrderItem = async (req, res) => {
 
     // Re-evaluate parent order status & sync embedded items
     const parentStatus = await syncParentOrderStatus(item.orderId);
+    await invalidateUserOrderAndProfileCache(item.userId);
 
     // Cancel active delivery assignment if parent order is completely cancelled
     if (parentStatus === "Cancelled") {
@@ -835,6 +863,7 @@ const cancelOrderItem = async (req, res) => {
       "Item Cancelled",
       `Your item "${item.productName}" from order #${item.orderNumber} has been cancelled.`
     );
+    await invalidateUserOrderAndProfileCache(item.userId);
 
     res.json({
       success: true,
@@ -895,6 +924,7 @@ const cancelOrder = async (req, res) => {
 
     await syncParentOrderStatus(order._id);
     await revertOrderRewards(order._id);
+    await invalidateUserOrderAndProfileCache(order.userId);
 
     res.json({ success: true, message: "Order cancelled successfully", orderStatus: "Cancelled" });
   } catch (error) {
@@ -954,6 +984,7 @@ const returnOrderItem = async (req, res) => {
     }
 
     const parentStatus = await syncParentOrderStatus(item.orderId);
+    await invalidateUserOrderAndProfileCache(item.userId);
 
     await createNotification(
       item.userId,
@@ -961,6 +992,7 @@ const returnOrderItem = async (req, res) => {
       "Return Requested",
       `Return request received for "${item.productName}". We will arrange pickup soon.`
     );
+    await invalidateUserOrderAndProfileCache(item.userId);
 
     res.json({
       success: true,
@@ -994,6 +1026,7 @@ const updateOrderItemStatusAdmin = async (req, res) => {
     await item.save();
 
     const parentStatus = await syncParentOrderStatus(item.orderId);
+    await invalidateUserOrderAndProfileCache(item.userId);
 
     res.json({
       success: true,
@@ -1017,6 +1050,7 @@ const updateStatus = async (req, res) => {
 
     // Update all child items to match top-level override if provided
     await orderItemModel.updateMany({ orderId }, { $set: { status } });
+    await invalidateUserOrderAndProfileCache(order.userId);
 
     res.json({ success: true, message: "Status Updated" });
   } catch (error) {

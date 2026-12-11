@@ -1,4 +1,6 @@
 import apiClient from "./apiClient";
+import { backendUrl } from "../config";
+import { cachedGet } from "../utils/apiCache";
 
 export const authApi = {
   // Login customer / general
@@ -34,10 +36,11 @@ export const authApi = {
     return res.data;
   },
 
-  // User Profile
-  getProfile: async (customToken) => {
-    const config = customToken ? { headers: { Authorization: `Bearer ${customToken}`, token: customToken } } : {};
-    const res = await apiClient.get("/api/user/profile", config);
+  // User Profile (cached & deduplicated across AuthContext, Navbar, and Profile)
+  getProfile: async (customToken, options = {}) => {
+    const activeToken = customToken || localStorage.getItem("token") || "";
+    const config = activeToken ? { headers: { Authorization: `Bearer ${activeToken}` } } : {};
+    const res = await cachedGet(`${backendUrl}/api/user/profile`, config, 60000, options);
     return res.data;
   },
 

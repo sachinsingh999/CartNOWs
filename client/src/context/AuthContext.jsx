@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
 import { authApi } from "../services";
 import { toast } from "react-toastify";
+import { clearApiCache } from "../utils/apiCache";
 
 const AuthContext = createContext();
 
@@ -23,7 +24,7 @@ export const AuthProvider = ({ children }) => {
       return null;
     }
   });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !(token && role && user));
 
   // Synchronous initial loading check:
   // If there's no token, we are immediately not loading.
@@ -38,6 +39,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
     localStorage.removeItem("user");
+    clearApiCache();
     setToken("");
     setRole("");
     setUser(null);
@@ -107,7 +109,14 @@ export const AuthProvider = ({ children }) => {
 
       try {
         if (role === "customer") {
-          const resData = await authApi.getProfile(token);
+          const resData = await authApi.getProfile(token, {
+            onRevalidate: (freshRes) => {
+              if (freshRes?.data?.success && freshRes.data.user) {
+                setUser(freshRes.data.user);
+                localStorage.setItem("user", JSON.stringify(freshRes.data.user));
+              }
+            }
+          });
           if (resData.success) {
             setUser(resData.user);
             localStorage.setItem("user", JSON.stringify(resData.user));

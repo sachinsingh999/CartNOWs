@@ -233,8 +233,20 @@ const TrendingProductCard = ({
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
 
-  const images = product.images || [product.image || "/favicon.png"];
-  const currentImage = images[activeImageIndex] || images[0] || "/favicon.webp";
+  const [failedImages, setFailedImages] = useState({});
+  const fallbackProductImg = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80";
+
+  const images = product.images || [product.image || fallbackProductImg];
+  const firstWorkingImage = images.find((img) => img && !failedImages[img]) || fallbackProductImg;
+  const currentImage =
+    images[activeImageIndex] && !failedImages[images[activeImageIndex]]
+      ? images[activeImageIndex]
+      : firstWorkingImage;
+
+  const markImageFailed = (badSrc) => {
+    if (!badSrc || badSrc === fallbackProductImg) return;
+    setFailedImages((prev) => (prev[badSrc] ? prev : { ...prev, [badSrc]: true }));
+  };
 
   // Check if current image is a cutout or has background removed
   const isImageCutout =
@@ -364,11 +376,7 @@ const TrendingProductCard = ({
                 transition={{ duration: 0.25 }}
                 src={currentImage}
                 alt={product.title}
-                onError={(e) => {
-                  if (e.currentTarget.src !== images[0] && images[0]) {
-                    e.currentTarget.src = images[0];
-                  }
-                }}
+                onError={() => markImageFailed(currentImage)}
                 className="max-h-[175px] max-w-[90%] w-auto object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.14)] dark:drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)] group-hover:scale-105 transition-transform duration-500 ease-out"
                 loading="lazy"
                 decoding="async"
@@ -383,11 +391,7 @@ const TrendingProductCard = ({
                 transition={{ duration: 0.25 }}
                 src={currentImage}
                 alt={product.title}
-                onError={(e) => {
-                  if (e.currentTarget.src !== images[0] && images[0]) {
-                    e.currentTarget.src = images[0];
-                  }
-                }}
+                onError={() => markImageFailed(currentImage)}
                 className={`w-full h-full object-cover ${
                   product.brand?.toLowerCase().includes("shirt") ||
                   product.title?.toLowerCase().includes("shirt") ||
@@ -454,14 +458,9 @@ const TrendingProductCard = ({
               }`}
             >
               <img
-                src={thumb}
+                src={failedImages[thumb] ? firstWorkingImage : thumb}
                 alt={`${product.title} angle ${idx + 1}`}
-                onError={(e) => {
-                  // Gracefully fall back if a remote thumbnail URL fails to load
-                  if (e.currentTarget.src !== currentImage && currentImage) {
-                    e.currentTarget.src = currentImage;
-                  }
-                }}
+                onError={() => markImageFailed(thumb)}
                 className={`h-full w-full ${isCutoutView ? "object-contain p-0.5" : "object-cover"}`}
                 loading="lazy"
                 decoding="async"
@@ -571,7 +570,8 @@ const TrendingProductCard = ({
 export const TrendingProductsSection = ({
   homepageData,
   onAddToCartProp,
-  wishlistProp
+  wishlistProp,
+  compact = false
 }) => {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState("All");
@@ -752,7 +752,8 @@ export const TrendingProductsSection = ({
         return p.categories.some((c) => c && c.toLowerCase().includes(catLower));
       });
 
-  const totalPages = Math.ceil(filteredProducts.length / 4) || 1;
+  const pageSize = compact ? 2 : 4;
+  const totalPages = Math.ceil(filteredProducts.length / pageSize) || 1;
 
   const handleNextPage = () => {
     setCurrentPage((prev) => (prev + 1) % totalPages);
@@ -790,15 +791,58 @@ export const TrendingProductsSection = ({
   };
 
   return (
-    <section className="w-full bg-[#FAFAFA] dark:bg-slate-950 border-b border-slate-200/90 dark:border-slate-800 px-1 sm:px-1.5 md:px-2 pt-0 pb-3 sm:pb-3.5 select-none">
+    <section
+      className={`w-full select-none ${
+        compact
+          ? "h-full flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-3"
+          : "bg-[#FAFAFA] dark:bg-slate-950 border-b border-slate-200/90 dark:border-slate-800 px-1 sm:px-1.5 md:px-2 pt-0 pb-3 sm:pb-3.5"
+      }`}
+    >
+      {compact && (
+        <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+          <div className="flex items-center gap-2 min-w-0">
+            <h3 className="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+              Trending 3D Showcase
+            </h3>
+            <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#FFF0EB] dark:bg-orange-950/60 text-[#FF5722] dark:text-orange-400 border border-[#FFD8CC] dark:border-orange-800/50 text-[10px] font-bold uppercase tracking-wider shrink-0">
+              <Sparkles size={10} />
+              Live
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {totalPages > 1 && (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handlePrevPage}
+                  aria-label="Previous products"
+                  className="w-7 h-7 rounded-[2px] bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center cursor-pointer transition active:scale-95"
+                >
+                  <ChevronLeft size={14} className="stroke-[2.5]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextPage}
+                  aria-label="Next products"
+                  className="w-7 h-7 rounded-[2px] bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center cursor-pointer transition active:scale-95"
+                >
+                  <ChevronRight size={14} className="stroke-[2.5]" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <div 
-        className="relative group/carousel w-full"
+        className={`relative group/carousel w-full ${compact ? "flex-1 flex flex-col justify-center" : ""}`}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         {/* Left Carousel Arrow */}
-        {totalPages > 1 && (
+        {!compact && totalPages > 1 && (
           <button
             type="button"
             onClick={handlePrevPage}
@@ -809,25 +853,33 @@ export const TrendingProductsSection = ({
           </button>
         )}
 
-        {/* ── 4 CARDS GRID (100% Full Width with tight gaps) ── */}
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2">
-          {filteredProducts.slice(currentPage * 4, currentPage * 4 + 4).map((prod) => (
-            <TrendingProductCard
-              key={prod.id}
-              product={prod}
-              isWishlisted={localWishlist.includes(prod.id)}
-              onToggleWishlist={toggleWishlist}
-              onAddToCart={handleAddToCart}
-              onOpen3DModal={(p) => {
-                setActive3DProduct(p);
-                setRotationAngle(0);
-              }}
-            />
-          ))}
+        {/* ── CARDS GRID ── */}
+        <div
+          className={`w-full grid gap-2 ${
+            compact
+              ? "grid-cols-1 sm:grid-cols-2 flex-1 items-stretch"
+              : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 sm:gap-2 gap-1.5"
+          }`}
+        >
+          {filteredProducts
+            .slice(currentPage * pageSize, currentPage * pageSize + pageSize)
+            .map((prod) => (
+              <TrendingProductCard
+                key={prod.id}
+                product={prod}
+                isWishlisted={localWishlist.includes(prod.id)}
+                onToggleWishlist={toggleWishlist}
+                onAddToCart={handleAddToCart}
+                onOpen3DModal={(p) => {
+                  setActive3DProduct(p);
+                  setRotationAngle(0);
+                }}
+              />
+            ))}
         </div>
 
         {/* Right Carousel Arrow */}
-        {totalPages > 1 && (
+        {!compact && totalPages > 1 && (
           <button
             type="button"
             onClick={handleNextPage}
