@@ -184,12 +184,12 @@ const BudgetStoreRadar = ({
               transition={{ duration: 0.22, ease: "easeOut" }}
               ref={sliderRef}
               id="budget-radar-slider"
-              className="flex gap-3 sm:gap-3.5 overflow-x-auto no-scrollbar scrollbar-none [&::-webkit-scrollbar]:hidden scroll-smooth snap-x snap-mandatory pb-1"
+              className="flex gap-2 sm:gap-3.5 overflow-x-auto no-scrollbar scrollbar-none [&::-webkit-scrollbar]:hidden scroll-smooth snap-x snap-mandatory pb-1"
             >
               {displayProducts.map((p) => (
                 <div
                   key={p._id}
-                  className="min-w-[72vw] max-w-[290px] sm:min-w-[calc((100%-0.875rem)/2)] sm:max-w-[calc((100%-0.875rem)/2)] md:min-w-[calc((100%-1.75rem)/3)] md:max-w-[calc((100%-1.75rem)/3)] lg:min-w-[calc((100%-2.625rem)/4)] lg:max-w-[calc((100%-2.625rem)/4)] snap-start flex-shrink-0"
+                  className="min-w-[calc((100%-0.5rem)/2)] max-w-[calc((100%-0.5rem)/2)] sm:min-w-[calc((100%-0.875rem)/2)] sm:max-w-[calc((100%-0.875rem)/2)] md:min-w-[calc((100%-1.75rem)/3)] md:max-w-[calc((100%-1.75rem)/3)] lg:min-w-[calc((100%-2.625rem)/4)] lg:max-w-[calc((100%-2.625rem)/4)] snap-start flex-shrink-0"
                 >
                   <ProductCard
                     product={p}

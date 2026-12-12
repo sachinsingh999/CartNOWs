@@ -264,7 +264,7 @@ const Home = () => {
   }, [activeDeal, homepageData, isCampaignActive]);
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-slate-950 min-h-screen text-[#0F172A] dark:text-slate-100 font-sans pb-0 antialiased text-left transition-colors duration-200">
+    <div className="bg-[#F8FAFC] dark:bg-slate-950 min-h-screen text-[#0F172A] dark:text-slate-100 font-sans pb-16 lg:pb-0 antialiased text-left transition-colors duration-200">
       {/* Custom Keyframes */}
       <style>{`
         @keyframes float-gentle {
@@ -291,7 +291,7 @@ const Home = () => {
         <section className="w-full px-0 py-0 select-none">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-1.5 sm:gap-2 items-stretch">
             {/* LEFT: HERO CAROUSEL BANNER (7 Columns on Desktop) */}
-            <div className="lg:col-span-7 xl:col-span-7 relative flex flex-col h-full min-h-[320px] sm:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
+            <div className="lg:col-span-7 xl:col-span-7 relative flex flex-col h-full min-h-0 md:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
               <HeroSplitBanner
                 homepageData={homepageData}
                 onAddToCart={onAddToCart}
@@ -300,7 +300,7 @@ const Home = () => {
             </div>
 
             {/* RIGHT: DEAL OF THE DAY SPOTLIGHT (5 Columns on Desktop) */}
-            <div className="lg:col-span-5 xl:col-span-5 relative flex flex-col h-full min-h-[320px] sm:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
+            <div className="lg:col-span-5 xl:col-span-5 relative flex flex-col h-full min-h-0 md:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
               <DealOfTheDayBanner
                 deals={homepageData.dealsOfDay}
                 activeDeal={activeDeal}

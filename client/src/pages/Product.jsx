@@ -842,7 +842,7 @@ const Product = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#eaeded] dark:bg-slate-950 font-sans transition-colors duration-300 relative text-left pb-12">
+    <div className="bg-[#eaeded] dark:bg-slate-950 font-sans transition-colors duration-300 relative text-left pb-14 md:pb-3">
       {/* ── Sticky Control Bar ── */}
       <div 
         ref={controlBarRef}
@@ -1095,7 +1095,7 @@ const Product = () => {
       </div>
 
       {/* ── Layout Grid Columns ── */}
-      <div className="w-full px-0 sm:px-2 lg:px-2.5 pt-0 pb-2 grid grid-cols-1 md:grid-cols-[240px_1fr] lg:grid-cols-[250px_1fr] gap-1.5 sm:gap-2 items-start relative">
+      <div className="w-full px-1.5 sm:px-2 lg:px-2.5 pt-0 pb-2 grid grid-cols-1 md:grid-cols-[240px_1fr] lg:grid-cols-[250px_1fr] gap-1.5 sm:gap-2 items-start relative">
         
         {/* Desktop Sidebar filter card */}
         <div 
@@ -1225,7 +1225,7 @@ const Product = () => {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 min-[450px]:grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-1.5 sm:gap-2">
+              <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-1.5 sm:gap-2">
                 {Array.from({ length: 10 }).map((_, i) => (
                   <ProductCardSkeleton key={i} />
                 ))}
@@ -1280,7 +1280,7 @@ const Product = () => {
               </div>
             </motion.div>
           ) : (
-            <div className="space-y-10">
+            <div className="space-y-4">
               {/* Product Card grid or Flipkart-style List View */}
               {viewMode === "list" ? (
                 <div className="flex flex-col bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-none shadow-2xs divide-y divide-slate-100 dark:divide-slate-800 w-full overflow-hidden">
@@ -1295,7 +1295,7 @@ const Product = () => {
               ) : (
                 <motion.div 
                   layout
-                  className="grid grid-cols-1 min-[450px]:grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-1.5 sm:gap-2"
+                  className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-1.5 sm:gap-2"
                 >
                   {productList.map((item) => (
                     <motion.div
@@ -1316,7 +1316,7 @@ const Product = () => {
 
               {/* Premium Brand-Cohesive Pagination Controls */}
               {totalPages > 1 && (
-                <div className="flex flex-col items-center gap-3.5 pt-12 pb-6 select-none">
+                <div className="flex flex-col items-center gap-3 pt-4 pb-2 select-none">
                   <div className="flex items-center justify-center gap-2 sm:gap-2.5 flex-wrap">
                     {/* Previous Button */}
                     <button
@@ -1564,13 +1564,13 @@ const Product = () => {
       </AnimatePresence>
 
       {/* Sticky Bottom Bar for Mobile View */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-lg border-t border-slate-200/40 dark:border-slate-800/40 px-4 py-3 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] flex items-center justify-around gap-2 select-none">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800 px-3 py-2 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] flex items-center justify-around gap-2 select-none">
         {/* Filter Trigger Button */}
         <button
           onClick={() => setShowMobileFilters(true)}
-          className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-200/60 dark:border-slate-800/60 bg-white/60 dark:bg-slate-900/60 text-xs font-extrabold text-slate-700 dark:text-slate-200 cursor-pointer shadow-xs active:scale-95 hover:bg-slate-50"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-[5px] border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer active:scale-95 hover:bg-slate-100"
         >
-          <SlidersHorizontal size={14} />
+          <SlidersHorizontal size={13} />
           <span>Filter</span>
         </button>
 
@@ -1579,7 +1579,7 @@ const Product = () => {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="w-full text-center py-2.5 rounded-xl border border-slate-200/60 dark:border-slate-800/60 bg-white/60 dark:bg-slate-900/60 text-xs font-extrabold text-slate-700 dark:text-slate-300 cursor-pointer outline-none shadow-xs appearance-none active:scale-95"
+            className="w-full text-center py-2 rounded-[5px] border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-300 cursor-pointer outline-none appearance-none active:scale-95"
           >
             <option value="featured">Featured</option>
             <option value="popularity">Popularity</option>
@@ -1597,9 +1597,9 @@ const Product = () => {
             const searchInput = document.querySelector('input[placeholder*="Search products"]');
             if (searchInput) searchInput.focus();
           }}
-          className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-200/60 dark:border-slate-800/60 bg-white/60 dark:bg-slate-900/60 text-xs font-extrabold text-slate-700 dark:text-slate-200 cursor-pointer shadow-xs active:scale-95"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-[5px] border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer active:scale-95"
         >
-          <Search size={14} />
+          <Search size={13} />
           <span>Search</span>
         </button>
       </div>

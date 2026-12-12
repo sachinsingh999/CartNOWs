@@ -790,23 +790,6 @@ const Profile = () => {
     );
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#070A13] flex items-center justify-center">
-        <ProfileSkeleton />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null;
-  }
-
-  const qualSpend = (user.membership && user.membership.qualifyingSpend) || totalSpent;
-  const nextTierName = (user.membership && user.membership.nextLevelName) || (qualSpend < 5000 ? "Gold Member" : qualSpend < 15000 ? "Platinum VIP" : qualSpend < 30000 ? "Diamond VIP" : null);
-  const amountToNext = (user.membership && user.membership.amountToNextLevel) || (qualSpend < 5000 ? 5000 - qualSpend : qualSpend < 15000 ? 15000 - qualSpend : qualSpend < 30000 ? 30000 - qualSpend : 0);
-  const progressPercent = (user.membership && user.membership.progressPercent) || (qualSpend < 5000 ? (qualSpend / 5000) * 100 : qualSpend < 15000 ? ((qualSpend - 5000) / 10000) * 100 : qualSpend < 30000 ? ((qualSpend - 15000) / 15000) * 100 : 100);
-
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
       const status = (order.orderStatus || "processing").toLowerCase();
@@ -826,6 +809,23 @@ const Profile = () => {
       return idMatch || itemMatch;
     });
   }, [orders, orderStatusFilter, orderSearchQuery]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#070A13] flex items-center justify-center">
+        <ProfileSkeleton />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  const qualSpend = (user.membership && user.membership.qualifyingSpend) || totalSpent;
+  const nextTierName = (user.membership && user.membership.nextLevelName) || (qualSpend < 5000 ? "Gold Member" : qualSpend < 15000 ? "Platinum VIP" : qualSpend < 30000 ? "Diamond VIP" : null);
+  const amountToNext = (user.membership && user.membership.amountToNextLevel) || (qualSpend < 5000 ? 5000 - qualSpend : qualSpend < 15000 ? 15000 - qualSpend : qualSpend < 30000 ? 30000 - qualSpend : 0);
+  const progressPercent = (user.membership && user.membership.progressPercent) || (qualSpend < 5000 ? (qualSpend / 5000) * 100 : qualSpend < 15000 ? ((qualSpend - 5000) / 10000) * 100 : qualSpend < 30000 ? ((qualSpend - 15000) / 15000) * 100 : 100);
 
   const navTabs = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },

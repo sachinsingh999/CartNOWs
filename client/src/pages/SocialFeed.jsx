@@ -1188,12 +1188,52 @@ const SocialFeed = () => {
     }
   };
 
+  const renderSafeAvatar = (photo, name = "U", sizeClass = "h-10 w-10 text-xs") => {
+    const initialChar = (name || "U").charAt(0).toUpperCase();
+    const isImgUrl =
+      typeof photo === "string" &&
+      (photo.startsWith("http://") ||
+        photo.startsWith("https://") ||
+        photo.startsWith("data:") ||
+        photo.startsWith("/"));
+
+    const presetGradients = {
+      aurora: "from-pink-500 via-purple-600 to-indigo-700",
+      gold: "from-yellow-400 via-amber-500 to-orange-600",
+      neon: "from-cyan-400 via-blue-500 to-indigo-600",
+      emerald: "from-emerald-400 via-teal-500 to-cyan-700",
+      silver: "from-slate-300 via-slate-500 to-slate-700",
+      obsidian: "from-slate-800 via-purple-900 to-slate-950",
+      deep: "from-indigo-800 via-purple-900 to-pink-900",
+    };
+
+    const gradientClass = presetGradients[photo] || "from-[#FF6A00] via-rose-500 to-purple-600";
+
+    return (
+      <div
+        className={`relative rounded-full overflow-hidden flex items-center justify-center font-bold uppercase text-white bg-gradient-to-tr ${gradientClass} ${sizeClass}`}
+      >
+        <span>{initialChar}</span>
+        {isImgUrl && (
+          <img
+            src={photo}
+            alt={name || "Avatar"}
+            className="absolute inset-0 h-full w-full object-cover"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+        )}
+      </div>
+    );
+  };
+
   return (
-    <div 
+    <div
       onWheel={handleWheel}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="w-full h-[calc(100vh-var(--navbar-height,76px))] bg-slate-950 sm:bg-[#0b0f19] text-white flex items-center justify-center relative overflow-hidden select-none font-sans antialiased"
+      className="w-full h-[calc(100vh-var(--navbar-height,64px))] bg-[#F8FAFC] dark:bg-[#07090F] text-slate-900 dark:text-white flex items-center justify-center relative overflow-hidden select-none font-sans antialiased"
     >
       <style>{`
         @keyframes heartPop {
@@ -1215,574 +1255,685 @@ const SocialFeed = () => {
         }
       `}</style>
 
-      {/* Desktop Floating Navigation Chevrons (Previous / Next Reel) */}
-      <div className="hidden lg:flex flex-col gap-3 absolute right-[calc(50%-270px)] top-1/2 -translate-y-1/2 z-40">
-        <button
-          onClick={handlePrevPost}
-          disabled={currentPostIndex === 0}
-          className="h-11 w-11 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700/80 shadow-2xl flex items-center justify-center transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
-          title="Previous Reel (Up Arrow)"
-        >
-          <ChevronUp size={22} className="stroke-[2.5]" />
-        </button>
-        <button
-          onClick={handleNextPost}
-          disabled={currentPostIndex >= displayedPosts.length - 1}
-          className="h-11 w-11 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700/80 shadow-2xl flex items-center justify-center transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
-          title="Next Reel (Down Arrow)"
-        >
-          <ChevronDown size={22} className="stroke-[2.5]" />
-        </button>
-      </div>
+      {/* Subtle Dynamic Ambient Glow from Active Reel */}
+      {activePost?.mediaUrl && (
+        <div className="pointer-events-none absolute inset-0 hidden sm:block overflow-hidden">
+          <img
+            src={activePost.mediaUrl}
+            alt=""
+            className="w-full h-full object-cover opacity-15 dark:opacity-20 blur-[90px] scale-110 transition-all duration-700"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#F8FAFC]/85 via-[#F8FAFC]/80 to-[#F8FAFC]/95 dark:from-[#07090F]/80 dark:via-[#07090F]/65 dark:to-[#07090F]/95" />
+        </div>
+      )}
 
-      {/* ═══════════ SMARTPHONE MOBILE VIEWPORT SHELL ═══════════ */}
-      <div className="relative w-full max-w-[430px] h-full sm:h-[calc(100vh-96px)] sm:max-h-[860px] bg-black sm:rounded-[36px] sm:border sm:border-slate-800/90 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col justify-between">
+      {/* ═══════════ 2-COLUMN REEL + TAGGED PRODUCT CONTAINER ═══════════ */}
+      <div className="relative z-10 w-full max-w-[1040px] mx-auto h-full sm:px-4 lg:px-6 flex items-center justify-center gap-5 lg:gap-8">
 
-        {/* ── Top Header Bar (Overlaid on Reel Media) ── */}
-        <div className="absolute top-0 inset-x-0 z-30 bg-gradient-to-b from-black/85 via-black/40 to-transparent p-3 sm:p-4 flex flex-col gap-2">
-          
-          {/* Top Bar Controls */}
-          <div className="flex items-center justify-between">
-            {/* Feed Tab Switcher */}
-            <div className="flex items-center gap-1 bg-black/40 backdrop-blur-md p-1 rounded-full border border-white/10 shadow-xs">
-              {["For You", "Following"].map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => {
-                    if (tab === "Following" && !token) {
-                      toast.info("Please log in to see posts from creators you follow.");
-                      return;
-                    }
-                    setActiveTab(tab);
-                    setCurrentPostIndex(0);
-                  }}
-                  className={`text-[11px] font-black uppercase tracking-wider px-3.5 py-1 rounded-full transition cursor-pointer border-none ${
-                    activeTab === tab
-                      ? "bg-white text-black shadow-xs font-black"
-                      : "text-white/70 hover:text-white bg-transparent"
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
+        {/* ── POST / REEL SIDE ── */}
+        <div className="flex items-center justify-center gap-3 h-full sm:h-[calc(100vh-100px)] sm:max-h-[820px] w-full sm:w-auto">
+          {/* ═══════════ REEL CARD SHELL ═══════════ */}
+          <div className="relative w-full sm:w-[410px] xl:w-[430px] h-full bg-white dark:bg-black sm:rounded-[6px] sm:border sm:border-slate-200/90 dark:sm:border-white/15 shadow-[0_20px_55px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.92)] overflow-hidden flex flex-col justify-between">
 
-            {/* Right Action Icons: Stories Toggle & Create Post */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowStoriesRow((p) => !p)}
-                className={`h-8 px-2.5 rounded-full backdrop-blur-md border text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition cursor-pointer ${
-                  showStoriesRow
-                    ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
-                    : "bg-black/40 text-white/80 border-white/10 hover:bg-black/60"
-                }`}
-                title="Toggle Stories"
-              >
-                <Sparkles size={12} className="text-rose-400" />
-                <span>Stories</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (token) setCreateModalOpen(true);
-                  else toast.info("Please log in to share your style!");
-                }}
-                className="h-8 w-8 rounded-full bg-gradient-to-tr from-[#FF6A00] to-rose-500 hover:scale-105 active:scale-95 text-white flex items-center justify-center shadow-lg transition cursor-pointer border-none shrink-0"
-                title="Create New Post"
-              >
-                <Plus size={16} className="stroke-[3]" />
-              </button>
-            </div>
-          </div>
-
-          {/* Collapsible Top Stories Strip */}
-          <AnimatePresence>
-            {showStoriesRow && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.2 }}
-                className="flex items-center gap-2.5 overflow-x-auto scrollbar-hide py-1 pt-0.5 select-none"
-              >
-                {/* Add Story Button */}
-                <div 
-                  onClick={() => {
-                    if (token) setStoryModalOpen(true);
-                    else toast.info("Please log in to add a story.");
-                  }}
-                  className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group"
-                >
-                  <div className="relative h-12 w-12 rounded-full p-0.5 bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-500">
-                    <div className="h-full w-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden border-2 border-black">
-                      {currentUser?.profilePhoto ? (
-                        <img src={currentUser.profilePhoto} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <span className="text-xs font-black">{currentUser?.name?.charAt(0) || "+"}</span>
-                      )}
-                    </div>
-                    <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-blue-500 text-white flex items-center justify-center border-2 border-black">
-                      <Plus size={10} className="stroke-[3]" />
-                    </div>
-                  </div>
-                  <span className="text-[9px] font-bold text-white/80 max-w-[50px] truncate">Your Story</span>
+            {/* ── Top Header Bar (Overlaid cleanly) ── */}
+            <div className="absolute top-0 inset-x-0 z-30 bg-gradient-to-b from-black/85 via-black/45 to-transparent px-3.5 pt-3 pb-5 flex flex-col gap-2.5">
+              
+              {/* Top Bar Controls */}
+              <div className="flex items-center justify-between gap-2">
+                {/* Mobile/Tablet Feed Tab Switcher */}
+                <div className="flex items-center gap-1 bg-black/50 backdrop-blur-md p-1 rounded-full border border-white/15 shadow-xs">
+                  {["For You", "Following"].map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => {
+                        if (tab === "Following" && !token) {
+                          toast.info("Please log in to see posts from creators you follow.");
+                          return;
+                        }
+                        setActiveTab(tab);
+                        setCurrentPostIndex(0);
+                      }}
+                      className={`text-[11px] font-bold px-3 py-1 rounded-full transition cursor-pointer border-none ${
+                        activeTab === tab
+                          ? "bg-white text-slate-950 shadow-xs"
+                          : "text-white/75 hover:text-white bg-transparent"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
                 </div>
 
-                {/* Other User Stories */}
-                {stories.map((group) => {
-                  const seen = isGroupSeen(group);
-                  return (
-                    <div
-                      key={group._id}
+                {/* Right Action Icons: Stories Toggle & Create Post */}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowStoriesRow((p) => !p)}
+                    className={`h-8 px-3 rounded-full backdrop-blur-md border text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                      showStoriesRow
+                        ? "bg-rose-500/25 text-rose-200 border-rose-400/50"
+                        : "bg-black/50 text-white/85 border-white/15 hover:bg-black/70"
+                    }`}
+                    title="Toggle Stories"
+                  >
+                    <Sparkles size={12} className="text-rose-400" />
+                    <span>Stories</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (token) setCreateModalOpen(true);
+                      else toast.info("Please log in to share your style!");
+                    }}
+                    className="h-8 w-8 rounded-full bg-gradient-to-tr from-[#FF6A00] to-rose-500 hover:scale-105 active:scale-95 text-white flex items-center justify-center shadow-lg transition cursor-pointer border-none shrink-0"
+                    title="Create New Post"
+                  >
+                    <Plus size={16} className="stroke-[2.5]" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Collapsible Top Stories Strip */}
+              <AnimatePresence>
+                {showStoriesRow && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex items-center gap-3 overflow-x-auto scrollbar-hide py-1 select-none"
+                  >
+                    {/* Add Story Button */}
+                    <div 
                       onClick={() => {
-                        setActiveStoryGroup(group);
-                        setActiveStoryIndex(0);
+                        if (token) setStoryModalOpen(true);
+                        else toast.info("Please log in to add a story.");
                       }}
                       className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group"
                     >
-                      <div className={`h-12 w-12 rounded-full p-[2px] ${
-                        seen
-                          ? "bg-slate-700"
-                          : "bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600 animate-pulse"
-                      }`}>
-                        <div className="h-full w-full rounded-full bg-black overflow-hidden border-2 border-black">
-                          {group.user?.profilePhoto ? (
-                            <img src={group.user.profilePhoto} alt="" className="h-full w-full object-cover" />
-                          ) : (
-                            <div className="h-full w-full bg-slate-800 text-white flex items-center justify-center text-xs font-bold uppercase">
-                              {group.user?.name?.charAt(0) || "U"}
-                            </div>
-                          )}
+                      <div className="relative h-11 w-11 rounded-full p-[2px] bg-gradient-to-tr from-[#FF6A00] via-rose-500 to-indigo-500">
+                        <div className="h-full w-full rounded-full overflow-hidden border-2 border-black">
+                          {renderSafeAvatar(currentUser?.profilePhoto, currentUser?.name || "+", "h-full w-full text-xs")}
+                        </div>
+                        <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-[#FF6A00] text-white flex items-center justify-center border-2 border-black shadow-xs">
+                          <Plus size={9} className="stroke-[3]" />
                         </div>
                       </div>
-                      <span className="text-[9px] font-bold text-white/90 max-w-[50px] truncate">{group.user?.name || "Story"}</span>
+                      <span className="text-[10px] font-semibold text-white/90 max-w-[54px] truncate drop-shadow">Your Story</span>
                     </div>
-                  );
-                })}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
 
-        {/* ── Main Reel Media Stage ── */}
-        <div 
-          onDoubleClick={() => activePost && handleImageDoubleClick(activePost._id)}
-          className="relative flex-1 w-full h-full bg-slate-950 flex items-center justify-center overflow-hidden"
-        >
-          {loading ? (
-            <div className="flex flex-col items-center justify-center text-slate-400">
-              <Loader2 size={32} className="animate-spin text-[#FF6A00] mb-2.5" />
-              <span className="text-xs font-black uppercase tracking-widest text-slate-300">Loading Reel...</span>
-            </div>
-          ) : displayedPosts.length === 0 ? (
-            <div className="text-center p-8 text-slate-400">
-              <ShoppingBag className="mx-auto text-slate-500 mb-3" size={44} />
-              <h3 className="text-sm font-black uppercase tracking-wider text-slate-200">No posts in feed</h3>
-              <p className="text-xs text-slate-400 mt-1">Be the first creator to share your look!</p>
-            </div>
-          ) : activePost ? (
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activePost._id}
-                initial={{ y: slideDirection === "next" ? 180 : -180, opacity: 0.2 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: slideDirection === "next" ? -180 : 180, opacity: 0.2 }}
-                transition={{ duration: 0.28, ease: "easeOut" }}
-                className="w-full h-full relative flex items-center justify-center"
-              >
-                {/* Full-bleed Reel Background Media */}
-                <img
-                  src={activePost.mediaUrl}
-                  alt={activePost.caption || "Reel"}
-                  className="w-full h-full object-cover object-center select-none"
-                />
-
-                {/* Double Tap Heart Pop Effect */}
-                {likedAnimationPostId === activePost._id && (
-                  <div className="absolute inset-0 flex items-center justify-center z-40 pointer-events-none">
-                    <Heart size={96} className="fill-rose-500 text-rose-500 drop-shadow-[0_4px_30px_rgba(244,63,94,0.9)] animate-heart-pop" />
-                  </div>
-                )}
-
-                {/* Tag Overlay hotspots */}
-                {activePost.taggedProducts?.map((tag) => {
-                  if (!tag.productId) return null;
-                  return (
-                    <div
-                      key={tag._id}
-                      style={{ left: `${tag.x}%`, top: `${tag.y}%` }}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 group/tag select-none z-30"
-                    >
-                      <div className="relative h-6 w-6 flex items-center justify-center cursor-pointer">
-                        <span className="absolute inline-flex h-full w-full rounded-full bg-rose-500/40 animate-ping" />
-                        <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-rose-500 border-2 border-white shadow-md" />
-                      </div>
-                      <div className="absolute bottom-7 left-1/2 -translate-x-1/2 bg-slate-950/95 backdrop-blur-md border border-white/15 p-2.5 rounded-xl shadow-2xl w-44 text-left opacity-0 pointer-events-none group-hover/tag:opacity-100 group-hover/tag:pointer-events-auto transition duration-200 z-40">
-                        <div className="flex gap-2 items-center">
-                          <img
-                            src={tag.productId.images?.[0]}
-                            alt=""
-                            className="h-8 w-8 object-cover rounded-md bg-slate-800 shrink-0"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <h5 className="text-[10px] font-black text-white truncate uppercase tracking-tight">
-                              {tag.productId.name}
-                            </h5>
-                            <span className="text-[10px] font-black text-[#FF6A00] block">
-                              ₹{tag.productId.price?.toLocaleString("en-IN")}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </motion.div>
-            </AnimatePresence>
-          ) : null}
-
-          {/* ── Right-Side Vertical Action Column (Reels Style) ── */}
-          {activePost && (
-            <div className="absolute right-3 bottom-24 z-30 flex flex-col items-center gap-4 select-none">
-              
-              {/* Creator Avatar with Follow Badge */}
-              <div className="relative mb-1">
-                <div className="h-10 w-10 rounded-full border-2 border-white overflow-hidden bg-slate-800 shadow-md">
-                  {activePost.userId?.profilePhoto ? (
-                    <img src={activePost.userId.profilePhoto} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="h-full w-full bg-gradient-to-tr from-amber-500 to-rose-500 text-white flex items-center justify-center text-xs font-bold uppercase">
-                      {activePost.userId?.name?.charAt(0) || "U"}
-                    </div>
-                  )}
-                </div>
-                {currentUser && activePost.userId && activePost.userId._id !== currentUser._id && !activePost.isFollowingCreator && (
-                  <button
-                    onClick={() => handleToggleFollowCreator(activePost.userId._id)}
-                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-rose-500 text-white flex items-center justify-center border-2 border-black cursor-pointer hover:scale-110 active:scale-95 transition"
-                    title="Follow Creator"
-                  >
-                    <Plus size={10} className="stroke-[3]" />
-                  </button>
-                )}
-              </div>
-
-              {/* Like Button */}
-              <div className="flex flex-col items-center gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => handleLike(activePost._id)}
-                  className="h-10 w-10 rounded-full bg-black/40 backdrop-blur-md text-white hover:bg-black/60 flex items-center justify-center cursor-pointer border-none active:scale-90 transition shadow-md"
-                  title="Like Post"
-                >
-                  <Heart
-                    size={22}
-                    className={`transition-all duration-200 ${
-                      activePost.isLiked
-                        ? "fill-rose-500 text-rose-500 scale-110"
-                        : "text-white stroke-[2.2]"
-                    }`}
-                  />
-                </button>
-                <span className="text-[10px] font-black text-white drop-shadow-md">
-                  {activePost.likesCount || 0}
-                </span>
-              </div>
-
-              {/* Comments Button */}
-              <div className="flex flex-col items-center gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => setCommentsDrawerOpen(true)}
-                  className="h-10 w-10 rounded-full bg-black/40 backdrop-blur-md text-white hover:bg-black/60 flex items-center justify-center cursor-pointer border-none active:scale-90 transition shadow-md"
-                  title="View Comments"
-                >
-                  <MessageCircle size={22} className="stroke-[2.2] text-white" />
-                </button>
-                <span className="text-[10px] font-black text-white drop-shadow-md">
-                  {activePost.commentsCount || comments.length || 0}
-                </span>
-              </div>
-
-              {/* Bookmark / Save Button */}
-              <button
-                type="button"
-                onClick={() => toggleSave(activePost._id)}
-                className="h-10 w-10 rounded-full bg-black/40 backdrop-blur-md text-white hover:bg-black/60 flex items-center justify-center cursor-pointer border-none active:scale-90 transition shadow-md"
-                title="Save Post"
-              >
-                <Bookmark
-                  size={20}
-                  className={savedPosts.has(activePost._id) ? "fill-amber-400 text-amber-400" : "text-white stroke-[2.2]"}
-                />
-              </button>
-
-              {/* Tagged Products Icon (If tagged) */}
-              {activePost.taggedProducts && activePost.taggedProducts.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setProductDrawerOpen(true)}
-                  className="h-10 w-10 rounded-full bg-[#FF6A00]/90 backdrop-blur-md text-white flex items-center justify-center cursor-pointer border-none hover:scale-105 active:scale-90 transition shadow-lg animate-bounce"
-                  title="View Tagged Products"
-                >
-                  <ShoppingBag size={19} className="stroke-[2.5]" />
-                </button>
-              )}
-
-              {/* Share Button */}
-              <button
-                type="button"
-                onClick={() => handleShare(activePost)}
-                className="h-10 w-10 rounded-full bg-black/40 backdrop-blur-md text-white hover:bg-black/60 flex items-center justify-center cursor-pointer border-none active:scale-90 transition shadow-md"
-                title="Share Reel"
-              >
-                <Share2 size={19} className="stroke-[2.2] text-white" />
-              </button>
-            </div>
-          )}
-
-          {/* ── Bottom Creator Info & Tagged Product Banner (Overlaid) ── */}
-          {activePost && (
-            <div className="absolute bottom-0 inset-x-0 z-30 bg-gradient-to-t from-black/95 via-black/60 to-transparent p-3 sm:p-4 pt-10 text-left">
-              
-              {/* Creator Username + Follow */}
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="text-sm font-black text-white tracking-wide drop-shadow-md">
-                  @{activePost.userId?.name?.replace(/\s+/g, "").toLowerCase() || "creator"}
-                </span>
-                <CheckCircle2 size={14} className="fill-blue-500 text-white" />
-                {currentUser && activePost.userId && activePost.userId._id !== currentUser._id && (
-                  <button
-                    onClick={() => handleToggleFollowCreator(activePost.userId._id)}
-                    className="text-[11px] font-black uppercase text-rose-400 hover:text-rose-300 ml-1 cursor-pointer border-none bg-transparent"
-                  >
-                    {activePost.isFollowingCreator ? "Following" : "• Follow"}
-                  </button>
-                )}
-              </div>
-
-              {/* Caption */}
-              <div className="mb-2">
-                <p className={`text-xs text-white/90 font-medium leading-relaxed drop-shadow ${captionExpanded ? "" : "line-clamp-2"}`}>
-                  {activePost.caption}
-                </p>
-                {activePost.caption && activePost.caption.length > 70 && (
-                  <button
-                    type="button"
-                    onClick={() => setCaptionExpanded((p) => !p)}
-                    className="text-[10px] font-black text-white/60 hover:text-white uppercase mt-0.5 cursor-pointer border-none bg-transparent"
-                  >
-                    {captionExpanded ? "less" : "more"}
-                  </button>
-                )}
-              </div>
-
-              {/* Tagged Product Shop Pill (Direct Tap to Buy) */}
-              {activePost.taggedProducts?.[0]?.productId && (
-                <div 
-                  onClick={() => {
-                    const prod = activePost.taggedProducts[0].productId;
-                    if (prod?._id) window.location.href = `/product/${prod._id}`;
-                  }}
-                  className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-xs font-bold text-white transition cursor-pointer mb-2 max-w-[85%] truncate"
-                >
-                  <ShoppingBag size={12} className="text-[#FF6A00] shrink-0" />
-                  <span className="truncate">{activePost.taggedProducts[0].productId.name}</span>
-                  <span className="text-emerald-400 font-black shrink-0">
-                    ₹{activePost.taggedProducts[0].productId.price?.toLocaleString("en-IN")}
-                  </span>
-                  <ArrowRight size={11} className="text-white/70 shrink-0" />
-                </div>
-              )}
-
-              {/* Audio Sound Wave Ticker */}
-              <div className="flex items-center justify-between text-[11px] text-white/70 font-semibold">
-                <div className="flex items-center gap-1.5 truncate">
-                  <Music2 size={12} className="text-rose-400 shrink-0 animate-pulse" />
-                  <span className="truncate">Original Sound • {activePost.userId?.name || "CartNow"}</span>
-                </div>
-                {/* Spinning Disc */}
-                <div className="h-6 w-6 rounded-full bg-slate-900 border-2 border-white/40 flex items-center justify-center shrink-0 animate-disc-spin">
-                  <div className="h-2 w-2 rounded-full bg-white" />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ── Slide-up Comments Drawer (Bottom Sheet) ── */}
-          <AnimatePresence>
-            {commentsDrawerOpen && (
-              <>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={() => setCommentsDrawerOpen(false)}
-                  className="absolute inset-0 z-40 bg-black/60 backdrop-blur-xs"
-                />
-                <motion.div
-                  initial={{ y: "100%" }}
-                  animate={{ y: 0 }}
-                  exit={{ y: "100%" }}
-                  transition={{ duration: 0.28, ease: "easeOut" }}
-                  className="absolute inset-x-0 bottom-0 max-h-[72%] h-[72%] bg-slate-900 border-t border-slate-700/80 rounded-t-[28px] z-50 flex flex-col shadow-2xl text-left overflow-hidden"
-                >
-                  {/* Drawer Handle & Header */}
-                  <div className="p-3.5 pb-2 border-b border-slate-800 flex items-center justify-between">
-                    <div className="w-10 h-1 bg-slate-700 rounded-full mx-auto absolute top-2 left-1/2 -translate-x-1/2" />
-                    <div>
-                      <h4 className="text-xs font-black uppercase tracking-wider text-white">
-                        Comments ({comments.length})
-                      </h4>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setCommentsDrawerOpen(false)}
-                      className="h-7 w-7 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer border-none"
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-
-                  {/* Comments List */}
-                  <div className="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin">
-                    {loadingComments ? (
-                      <div className="py-12 flex flex-col items-center justify-center text-slate-400">
-                        <Loader2 size={22} className="animate-spin text-[#FF6A00] mb-2" />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Loading...</span>
-                      </div>
-                    ) : comments.length === 0 ? (
-                      <div className="py-12 text-center text-slate-400">
-                        <MessageCircle size={24} className="mx-auto text-slate-600 mb-2" />
-                        <p className="text-xs font-bold text-slate-300">No comments yet</p>
-                        <p className="text-[10px] text-slate-500 mt-0.5">Be the first to comment on this reel!</p>
-                      </div>
-                    ) : (
-                      comments.map((c) => (
-                        <div key={c._id} className="flex items-start gap-2.5 text-left">
-                          <div className="h-7 w-7 rounded-full bg-slate-800 text-white font-bold text-[10px] flex items-center justify-center shrink-0 border border-slate-700">
-                            {c.userId?.profilePhoto ? (
-                              <img src={c.userId.profilePhoto} alt="" className="h-full w-full object-cover rounded-full" />
-                            ) : (
-                              <span>{c.userId?.name?.charAt(0) || "U"}</span>
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-xs font-bold text-white uppercase">{c.userId?.name}</span>
-                              <span className="text-[9px] text-slate-500">• {new Date(c.createdAt).toLocaleDateString([], { month: "short", day: "numeric" })}</span>
-                            </div>
-                            <p className="text-xs text-slate-200 mt-0.5 leading-snug break-words">{c.text}</p>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  {/* Comment Input Form */}
-                  <form onSubmit={handleAddComment} className="p-3 bg-slate-950 border-t border-slate-800 flex items-center gap-2">
-                    <input
-                      type="text"
-                      placeholder={token ? "Add a comment..." : "Log in to comment"}
-                      value={newComment}
-                      onChange={(e) => setNewComment(e.target.value)}
-                      disabled={!token}
-                      className="flex-1 px-3.5 py-2 text-xs border border-slate-700 bg-slate-900 text-white rounded-full outline-none focus:border-[#FF6A00] transition placeholder-slate-500"
-                    />
-                    <button
-                      type="submit"
-                      disabled={!newComment.trim() || !token}
-                      className="h-8 w-8 rounded-full bg-[#FF6A00] text-white flex items-center justify-center transition cursor-pointer border-none shrink-0 disabled:opacity-40"
-                    >
-                      <Send size={13} />
-                    </button>
-                  </form>
-                </motion.div>
-              </>
-            )}
-          </AnimatePresence>
-
-          {/* ── Tagged Products Quick Drawer ── */}
-          <AnimatePresence>
-            {productDrawerOpen && activePost?.taggedProducts && (
-              <>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={() => setProductDrawerOpen(false)}
-                  className="absolute inset-0 z-40 bg-black/60 backdrop-blur-xs"
-                />
-                <motion.div
-                  initial={{ y: "100%" }}
-                  animate={{ y: 0 }}
-                  exit={{ y: "100%" }}
-                  transition={{ duration: 0.28, ease: "easeOut" }}
-                  className="absolute inset-x-0 bottom-0 bg-slate-900 border-t border-slate-700/80 rounded-t-[28px] z-50 p-4 text-left shadow-2xl"
-                >
-                  <div className="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-3" />
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-                      <ShoppingBag size={14} className="text-[#FF6A00]" />
-                      <span>Tagged Products ({activePost.taggedProducts.length})</span>
-                    </h4>
-                    <button
-                      type="button"
-                      onClick={() => setProductDrawerOpen(false)}
-                      className="h-6 w-6 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer border-none"
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-
-                  <div className="space-y-2.5 max-h-[300px] overflow-y-auto">
-                    {activePost.taggedProducts.map((tag) => {
-                      const prod = tag.productId;
-                      if (!prod) return null;
+                    {/* Other User Stories */}
+                    {stories.map((group) => {
+                      const seen = isGroupSeen(group);
                       return (
                         <div
-                          key={tag._id}
+                          key={group._id}
                           onClick={() => {
-                            if (prod._id) window.location.href = `/product/${prod._id}`;
+                            setActiveStoryGroup(group);
+                            setActiveStoryIndex(0);
                           }}
-                          className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 cursor-pointer transition"
+                          className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group"
                         >
-                          <img
-                            src={prod.images?.[0]}
-                            alt={prod.name}
-                            className="h-12 w-12 rounded-lg object-cover bg-slate-900 shrink-0"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <h5 className="text-xs font-bold text-white truncate">{prod.name}</h5>
-                            <div className="flex items-baseline gap-2 mt-0.5">
-                              <span className="text-xs font-black text-emerald-400">
-                                ₹{prod.price?.toLocaleString("en-IN")}
-                              </span>
-                              {prod.originalPrice && (
-                                <span className="text-[10px] text-slate-500 line-through">
-                                  ₹{prod.originalPrice?.toLocaleString("en-IN")}
-                                </span>
-                              )}
+                          <div className={`h-11 w-11 rounded-full p-[2px] ${
+                            seen
+                              ? "bg-slate-700"
+                              : "bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600"
+                          }`}>
+                            <div className="h-full w-full rounded-full overflow-hidden border-2 border-black">
+                              {renderSafeAvatar(group.user?.profilePhoto, group.user?.name || "U", "h-full w-full text-xs")}
                             </div>
                           </div>
-                          <button
-                            type="button"
-                            className="px-3 py-1.5 rounded-lg bg-[#FF6A00] text-white text-[10px] font-black uppercase tracking-wider shrink-0 cursor-pointer border-none"
-                          >
-                            Buy Now
-                          </button>
+                          <span className="text-[10px] font-semibold text-white/90 max-w-[54px] truncate drop-shadow">{group.user?.name || "Story"}</span>
                         </div>
                       );
                     })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* ── Main Reel Media Stage ── */}
+            <div 
+              onDoubleClick={() => activePost && handleImageDoubleClick(activePost._id)}
+              className="relative flex-1 w-full h-full bg-slate-100 dark:bg-slate-950 flex items-center justify-center overflow-hidden"
+            >
+              {loading ? (
+                <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400">
+                  <Loader2 size={32} className="animate-spin text-[#FF6A00] mb-2.5" />
+                  <span className="text-xs font-bold tracking-wider text-slate-600 dark:text-slate-300">Loading Reel...</span>
+                </div>
+              ) : displayedPosts.length === 0 ? (
+                <div className="text-center p-8 text-slate-500 dark:text-slate-400">
+                  <ShoppingBag className="mx-auto text-slate-400 dark:text-slate-500 mb-3" size={44} />
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">No posts in feed</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Be the first creator to share your look!</p>
+                </div>
+              ) : activePost ? (
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activePost._id}
+                    initial={{ y: slideDirection === "next" ? 180 : -180, opacity: 0.2 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: slideDirection === "next" ? -180 : 180, opacity: 0.2 }}
+                    transition={{ duration: 0.28, ease: "easeOut" }}
+                    className="w-full h-full relative flex items-center justify-center"
+                  >
+                    {/* Full-bleed Reel Background Media */}
+                    <img
+                      src={activePost.mediaUrl}
+                      alt={activePost.caption || "Reel"}
+                      className="w-full h-full object-cover object-center select-none"
+                    />
+
+                    {/* Double Tap Heart Pop Effect */}
+                    {likedAnimationPostId === activePost._id && (
+                      <div className="absolute inset-0 flex items-center justify-center z-40 pointer-events-none">
+                        <Heart size={96} className="fill-rose-500 text-rose-500 drop-shadow-[0_4px_30px_rgba(244,63,94,0.9)] animate-heart-pop" />
+                      </div>
+                    )}
+
+                    {/* Tag Overlay Hotspots */}
+                    {activePost.taggedProducts?.map((tag) => {
+                      if (!tag.productId) return null;
+                      return (
+                        <div
+                          key={tag._id}
+                          style={{ left: `${tag.x}%`, top: `${tag.y}%` }}
+                          className="absolute -translate-x-1/2 -translate-y-1/2 group/tag select-none z-30"
+                        >
+                          <div className="relative h-7 w-7 flex items-center justify-center cursor-pointer">
+                            <span className="absolute inline-flex h-full w-full rounded-full bg-[#FF6A00]/45 animate-ping" />
+                            <span className="relative inline-flex h-4 w-4 rounded-full bg-white text-[#FF6A00] items-center justify-center shadow-lg border border-black/20">
+                              <span className="h-2 w-2 rounded-full bg-[#FF6A00]" />
+                            </span>
+                          </div>
+                          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 bg-slate-950/95 backdrop-blur-md border border-white/15 p-2.5 rounded-[5px] shadow-2xl w-48 text-left opacity-0 pointer-events-none group-hover/tag:opacity-100 group-hover/tag:pointer-events-auto transition duration-200 z-40">
+                            <div className="flex gap-2.5 items-center">
+                              <img
+                                src={tag.productId.images?.[0]}
+                                alt=""
+                                className="h-9 w-9 object-cover rounded-[4px] bg-slate-800 shrink-0"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <h5 className="text-[11px] font-bold text-white truncate">
+                                  {tag.productId.name}
+                                </h5>
+                                <span className="text-xs font-extrabold text-[#FF6A00] block">
+                                  ₹{tag.productId.price?.toLocaleString("en-IN")}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </motion.div>
+                </AnimatePresence>
+              ) : null}
+
+              {/* ── Right-Side Vertical Action Column (Reels Style) ── */}
+              {activePost && (
+                <div className="absolute right-3 bottom-20 z-30 flex flex-col items-center gap-3 select-none">
+                  
+                  {/* Creator Avatar with Follow Badge */}
+                  <div className="relative mb-1">
+                    <div className="h-10 w-10 rounded-full border-2 border-white overflow-hidden shadow-lg">
+                      {renderSafeAvatar(activePost.userId?.profilePhoto, activePost.userId?.name || "U", "h-full w-full text-xs")}
+                    </div>
+                    {currentUser && activePost.userId && activePost.userId._id !== currentUser._id && !activePost.isFollowingCreator && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFollowCreator(activePost.userId._id)}
+                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-4.5 w-4.5 rounded-full bg-[#FF6A00] text-white flex items-center justify-center border-2 border-black cursor-pointer hover:scale-110 active:scale-95 transition"
+                        title="Follow Creator"
+                      >
+                        <Plus size={10} className="stroke-[3]" />
+                      </button>
+                    )}
                   </div>
-                </motion.div>
-              </>
-            )}
-          </AnimatePresence>
+
+                  {/* Like Button */}
+                  <div className="flex flex-col items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => handleLike(activePost._id)}
+                      className="h-10 w-10 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white hover:bg-black/70 flex items-center justify-center cursor-pointer active:scale-90 transition shadow-md"
+                      title="Like Post"
+                    >
+                      <Heart
+                        size={20}
+                        className={`transition-all duration-200 ${
+                          activePost.isLiked
+                            ? "fill-rose-500 text-rose-500 scale-110"
+                            : "text-white stroke-[2.2]"
+                        }`}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fetchPostLikes(activePost._id)}
+                      className="text-[11px] font-bold text-white drop-shadow cursor-pointer bg-transparent border-none p-0 hover:underline"
+                    >
+                      {activePost.likesCount || 0}
+                    </button>
+                  </div>
+
+                  {/* Comments Button */}
+                  <div className="flex flex-col items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setCommentsDrawerOpen(true)}
+                      className="h-10 w-10 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white hover:bg-black/70 flex items-center justify-center cursor-pointer active:scale-90 transition shadow-md"
+                      title="View Comments"
+                    >
+                      <MessageCircle size={20} className="stroke-[2.2] text-white" />
+                    </button>
+                    <span className="text-[11px] font-bold text-white drop-shadow">
+                      {activePost.commentsCount || comments.length || 0}
+                    </span>
+                  </div>
+
+                  {/* Bookmark / Save Button */}
+                  <button
+                    type="button"
+                    onClick={() => toggleSave(activePost._id)}
+                    className="h-10 w-10 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white hover:bg-black/70 flex items-center justify-center cursor-pointer active:scale-90 transition shadow-md"
+                    title="Save Post"
+                  >
+                    <Bookmark
+                      size={19}
+                      className={savedPosts.has(activePost._id) ? "fill-amber-400 text-amber-400" : "text-white stroke-[2.2]"}
+                    />
+                  </button>
+
+                  {/* Tagged Products Icon */}
+                  {activePost.taggedProducts && activePost.taggedProducts.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setProductDrawerOpen(true)}
+                      className="relative h-10 w-10 rounded-full bg-[#FF6A00] hover:bg-[#e55f00] text-white flex items-center justify-center cursor-pointer border border-white/25 hover:scale-105 active:scale-90 transition shadow-lg"
+                      title="View Tagged Products"
+                    >
+                      <ShoppingBag size={18} className="stroke-[2.3]" />
+                      <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-white text-[#FF6A00] text-[10px] font-extrabold flex items-center justify-center shadow">
+                        {activePost.taggedProducts.length}
+                      </span>
+                    </button>
+                  )}
+
+                  {/* Share Button */}
+                  <button
+                    type="button"
+                    onClick={() => handleShare(activePost)}
+                    className="h-10 w-10 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white hover:bg-black/70 flex items-center justify-center cursor-pointer active:scale-90 transition shadow-md"
+                    title="Share Reel"
+                  >
+                    <Share2 size={18} className="stroke-[2.2] text-white" />
+                  </button>
+                </div>
+              )}
+
+              {/* ── Bottom Creator Info & Tagged Product Card (Overlaid) ── */}
+              {activePost && (
+                <div className="absolute bottom-0 inset-x-0 z-30 bg-gradient-to-t from-black/95 via-black/70 to-transparent px-3.5 pb-3 pt-12 text-left">
+                  
+                  {/* Creator Username + Follow */}
+                  <div className="flex items-center gap-2 mb-1.5 pr-14">
+                    <span className="text-sm font-extrabold text-white tracking-tight drop-shadow">
+                      @{activePost.userId?.name?.replace(/\s+/g, "").toLowerCase() || "creator"}
+                    </span>
+                    <CheckCircle2 size={14} className="fill-blue-500 text-white shrink-0" />
+                    {currentUser && activePost.userId && activePost.userId._id !== currentUser._id && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFollowCreator(activePost.userId._id)}
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition cursor-pointer border ${
+                          activePost.isFollowingCreator
+                            ? "bg-white/15 text-white border-white/25"
+                            : "bg-white text-slate-950 border-white hover:bg-slate-200"
+                        }`}
+                      >
+                        {activePost.isFollowingCreator ? "Following" : "Follow"}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Caption */}
+                  <div className="mb-2.5 pr-14">
+                    <p className={`text-xs text-white/95 font-medium leading-relaxed drop-shadow ${captionExpanded ? "" : "line-clamp-2"}`}>
+                      {activePost.caption}
+                    </p>
+                    {activePost.caption && activePost.caption.length > 70 && (
+                      <button
+                        type="button"
+                        onClick={() => setCaptionExpanded((p) => !p)}
+                        className="text-[11px] font-bold text-white/70 hover:text-white mt-0.5 cursor-pointer border-none bg-transparent p-0"
+                      >
+                        {captionExpanded ? "Show less" : "more"}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Elevated Tagged Product Shop Pill */}
+                  {activePost.taggedProducts?.[0]?.productId && (
+                    <div
+                      onClick={() => {
+                        const prod = activePost.taggedProducts[0].productId;
+                        if (prod?._id) window.location.href = `/product/${prod._id}`;
+                      }}
+                      className="inline-flex items-center gap-2 bg-black/55 hover:bg-black/75 backdrop-blur-xl border border-white/20 pl-1.5 pr-3 py-1.5 rounded-[5px] text-xs font-bold text-white transition cursor-pointer mb-2.5 max-w-[82%] shadow-lg"
+                    >
+                      <img
+                        src={activePost.taggedProducts[0].productId.images?.[0]}
+                        alt=""
+                        className="h-7 w-7 rounded-[4px] object-cover bg-slate-800 shrink-0"
+                        onError={(e) => { e.currentTarget.style.display = "none"; }}
+                      />
+                      <span className="truncate">{activePost.taggedProducts[0].productId.name}</span>
+                      <span className="text-emerald-400 font-extrabold shrink-0">
+                        ₹{activePost.taggedProducts[0].productId.price?.toLocaleString("en-IN")}
+                      </span>
+                      <ArrowRight size={12} className="text-[#FF6A00] shrink-0" />
+                    </div>
+                  )}
+
+                  {/* Audio Sound Wave Ticker */}
+                  <div className="flex items-center justify-between text-[11px] text-white/75 font-medium">
+                    <div className="flex items-center gap-1.5 truncate pr-2">
+                      <Music2 size={12} className="text-rose-400 shrink-0 animate-pulse" />
+                      <span className="truncate">Original Sound • {activePost.userId?.name || "CartNow"}</span>
+                    </div>
+                    <div className="h-6 w-6 rounded-full bg-slate-900 border-2 border-white/40 flex items-center justify-center shrink-0 animate-disc-spin">
+                      <div className="h-2 w-2 rounded-full bg-white" />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ── Slide-up Comments Drawer (Bottom Sheet) ── */}
+              <AnimatePresence>
+                {commentsDrawerOpen && (
+                  <>
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      onClick={() => setCommentsDrawerOpen(false)}
+                      className="absolute inset-0 z-40 bg-black/60 backdrop-blur-xs"
+                    />
+                    <motion.div
+                      initial={{ y: "100%" }}
+                      animate={{ y: 0 }}
+                      exit={{ y: "100%" }}
+                      transition={{ duration: 0.28, ease: "easeOut" }}
+                      className="absolute inset-x-0 bottom-0 max-h-[72%] h-[72%] bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700/80 rounded-t-[6px] z-50 flex flex-col shadow-2xl text-left overflow-hidden"
+                    >
+                      <div className="p-3.5 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div className="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto absolute top-2 left-1/2 -translate-x-1/2" />
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                          Comments ({comments.length})
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => setCommentsDrawerOpen(false)}
+                          className="h-7 w-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer border-none"
+                        >
+                          <X size={15} />
+                        </button>
+                      </div>
+
+                      <div className="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin">
+                        {loadingComments ? (
+                          <div className="py-12 flex flex-col items-center justify-center text-slate-400">
+                            <Loader2 size={22} className="animate-spin text-[#FF6A00] mb-2" />
+                            <span className="text-[11px] font-semibold">Loading...</span>
+                          </div>
+                        ) : comments.length === 0 ? (
+                          <div className="py-12 text-center text-slate-400">
+                            <MessageCircle size={24} className="mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+                            <p className="text-xs font-bold text-slate-700 dark:text-slate-300">No comments yet</p>
+                            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Be the first to comment on this reel!</p>
+                          </div>
+                        ) : (
+                          comments.map((c) => (
+                            <div key={c._id} className="flex items-start gap-2.5 text-left">
+                              {renderSafeAvatar(c.userId?.profilePhoto, c.userId?.name || "U", "h-7 w-7 text-[10px] shrink-0 border border-slate-200 dark:border-slate-700")}
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-bold text-slate-900 dark:text-white">{c.userId?.name}</span>
+                                  <span className="text-[10px] text-slate-400 dark:text-slate-500">• {new Date(c.createdAt).toLocaleDateString([], { month: "short", day: "numeric" })}</span>
+                                </div>
+                                <p className="text-xs text-slate-700 dark:text-slate-200 mt-0.5 leading-snug break-words">{c.text}</p>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+
+                      <form onSubmit={handleAddComment} className="p-3 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+                        <input
+                          type="text"
+                          placeholder={token ? "Add a comment..." : "Log in to comment"}
+                          value={newComment}
+                          onChange={(e) => setNewComment(e.target.value)}
+                          disabled={!token}
+                          className="flex-1 px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-full outline-none focus:border-[#FF6A00] transition placeholder-slate-400 dark:placeholder-slate-500"
+                        />
+                        <button
+                          type="submit"
+                          disabled={!newComment.trim() || !token}
+                          className="h-8 w-8 rounded-full bg-[#FF6A00] text-white flex items-center justify-center transition cursor-pointer border-none shrink-0 disabled:opacity-40"
+                        >
+                          <Send size={13} />
+                        </button>
+                      </form>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+
+              {/* ── Tagged Products Quick Drawer ── */}
+              <AnimatePresence>
+                {productDrawerOpen && activePost?.taggedProducts && (
+                  <>
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      onClick={() => setProductDrawerOpen(false)}
+                      className="absolute inset-0 z-40 bg-black/60 backdrop-blur-xs"
+                    />
+                    <motion.div
+                      initial={{ y: "100%" }}
+                      animate={{ y: 0 }}
+                      exit={{ y: "100%" }}
+                      transition={{ duration: 0.28, ease: "easeOut" }}
+                      className="absolute inset-x-0 bottom-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700/80 rounded-t-[6px] z-50 p-4 text-left shadow-2xl"
+                    >
+                      <div className="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-3" />
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <ShoppingBag size={14} className="text-[#FF6A00]" />
+                          <span>Tagged Products ({activePost.taggedProducts.length})</span>
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => setProductDrawerOpen(false)}
+                          className="h-6 w-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer border-none"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+
+                      <div className="space-y-2.5 max-h-[300px] overflow-y-auto">
+                        {activePost.taggedProducts.map((tag) => {
+                          const prod = tag.productId;
+                          if (!prod) return null;
+                          return (
+                            <div
+                              key={tag._id}
+                              onClick={() => {
+                                if (prod._id) window.location.href = `/product/${prod._id}`;
+                              }}
+                              className="flex items-center gap-3 p-2.5 rounded-[5px] bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/60 cursor-pointer transition"
+                            >
+                              <img
+                                src={prod.images?.[0]}
+                                alt={prod.name}
+                                className="h-12 w-12 rounded-[4px] object-cover bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shrink-0"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <h5 className="text-xs font-bold text-slate-900 dark:text-white truncate">{prod.name}</h5>
+                                <div className="flex items-baseline gap-2 mt-0.5">
+                                  <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+                                    ₹{prod.price?.toLocaleString("en-IN")}
+                                  </span>
+                                  {prod.originalPrice && (
+                                    <span className="text-[10px] text-slate-400 dark:text-slate-500 line-through">
+                                      ₹{prod.originalPrice?.toLocaleString("en-IN")}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                className="px-3 py-1.5 rounded-[4px] bg-[#FF6A00] text-white text-[11px] font-bold shrink-0 cursor-pointer border-none"
+                              >
+                                Buy Now
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Desktop Navigation Controls beside Reel */}
+          <div className="hidden lg:flex flex-col items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handlePrevPost}
+              disabled={currentPostIndex === 0}
+              className="h-10 w-10 rounded-full bg-white hover:bg-slate-100 dark:bg-white/[0.08] dark:hover:bg-white/[0.16] text-slate-800 dark:text-white border border-slate-200 dark:border-white/15 shadow-md flex items-center justify-center transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
+              title="Previous Reel (Up Arrow)"
+            >
+              <ChevronUp size={20} className="stroke-[2.5]" />
+            </button>
+            <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">
+              {displayedPosts.length > 0 ? `${currentPostIndex + 1}/${displayedPosts.length}` : "0/0"}
+            </span>
+            <button
+              type="button"
+              onClick={handleNextPost}
+              disabled={currentPostIndex >= displayedPosts.length - 1}
+              className="h-10 w-10 rounded-full bg-white hover:bg-slate-100 dark:bg-white/[0.08] dark:hover:bg-white/[0.16] text-slate-800 dark:text-white border border-slate-200 dark:border-white/15 shadow-md flex items-center justify-center transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
+              title="Next Reel (Down Arrow)"
+            >
+              <ChevronDown size={20} className="stroke-[2.5]" />
+            </button>
+          </div>
         </div>
+
+        {/* ── TAGGED PRODUCT DETAILS SIDE (NOTHING EXTRA) ── */}
+        <aside className="hidden lg:flex lg:w-[340px] xl:w-[380px] max-h-[820px] flex-col shrink-0 text-left">
+          <div className="rounded-[5px] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 space-y-3.5 shadow-[0_12px_36px_rgba(15,23,42,0.08)]">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <ShoppingBag size={16} className="text-[#FF6A00]" />
+                <span>Tagged Product</span>
+              </h3>
+              {activePost?.taggedProducts?.length > 0 && (
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-50 dark:bg-[#FF6A00]/20 text-[#FF6A00] dark:text-orange-300 border border-orange-200 dark:border-[#FF6A00]/30">
+                  {activePost.taggedProducts.length}
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-3 max-h-[580px] overflow-y-auto scrollbar-hide">
+              {activePost?.taggedProducts?.length > 0 ? (
+                activePost.taggedProducts.map((tag) => {
+                  const prod = tag.productId;
+                  if (!prod) return null;
+                  const price = Number(prod.price || 0);
+                  const orig = Number(prod.originalPrice || 0);
+                  const discount = orig > price ? Math.round(((orig - price) / orig) * 100) : 0;
+
+                  return (
+                    <div
+                      key={tag._id}
+                      className="rounded-[4px] bg-slate-50/70 hover:bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 overflow-hidden transition hover:border-slate-300 dark:hover:border-white/25"
+                    >
+                      <div className="p-3.5 flex gap-3.5 items-start">
+                        <img
+                          src={prod.images?.[0]}
+                          alt={prod.name}
+                          className="h-20 w-20 rounded-[4px] object-cover bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shrink-0"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = "/favicon.png";
+                          }}
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          {(prod.brand || prod.category) && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block truncate">
+                              {prod.brand || prod.category}
+                            </span>
+                          )}
+                          <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
+                            {prod.name}
+                          </h4>
+                          <div className="flex items-baseline gap-2 flex-wrap pt-0.5">
+                            <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                              ₹{price.toLocaleString("en-IN")}
+                            </span>
+                            {orig > price && (
+                              <>
+                                <span className="text-xs text-slate-400 line-through tabular-nums">
+                                  ₹{orig.toLocaleString("en-IN")}
+                                </span>
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-transparent text-[10px] font-bold">
+                                  {discount}% OFF
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {prod.description && (
+                        <p className="px-3.5 pb-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
+                          {prod.description}
+                        </p>
+                      )}
+
+                      <div className="px-3.5 pb-3.5">
+                        <Link
+                          to={`/product/${prod._id}`}
+                          className="w-full py-2.5 px-4 rounded-[4px] bg-[#FF6A00] hover:bg-[#e55f00] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-xs"
+                        >
+                          <span>View Product</span>
+                          <ArrowRight size={14} />
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="py-10 text-center space-y-2 text-slate-400">
+                  <ShoppingBag size={28} className="mx-auto text-slate-300 dark:text-slate-600" />
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">No product tagged</p>
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500">This post does not have a linked product.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </aside>
       </div>
 
       {/* STORY CREATOR MODAL */}

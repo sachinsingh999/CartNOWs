@@ -205,11 +205,11 @@ const HistorySuggestions = ({ fallbackProducts = [], onQuickView }) => {
 
   return (
     <section className="w-full px-0 py-0 select-none text-left">
-      <div className="w-full bg-white dark:bg-slate-900 border-0 rounded-none px-0 sm:px-4.5 lg:px-5 py-3.5 sm:py-4.5 lg:py-5 shadow-none">
+      <div className="w-full bg-white dark:bg-slate-900 border-0 rounded-none px-2 sm:px-4.5 lg:px-5 py-3.5 sm:py-4.5 lg:py-5 shadow-none">
         
         {/* Section Top Header Row */}
-        <div className="text-center mb-5 px-3 sm:px-0">
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white inline-flex items-center justify-center gap-2">
+        <div className="text-center mb-3.5 sm:mb-5 px-2 sm:px-0">
+          <h2 className="text-xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white inline-flex items-center justify-center gap-2">
             <span>{hasHistory ? "Pick Up Where You Left Off" : "Inspired By Your Interests"}</span>
             <span className="h-1.5 w-1.5 rounded-none bg-blue-600 dark:bg-blue-400 animate-pulse" />
           </h2>
@@ -250,7 +250,7 @@ const HistorySuggestions = ({ fallbackProducts = [], onQuickView }) => {
               {displayedProducts.map((product) => (
                 <div
                   key={product._id}
-                  className="min-w-[66vw] max-w-[260px] sm:min-w-[calc((100%-0.625rem)/2)] sm:max-w-[calc((100%-0.625rem)/2)] md:min-w-[calc((100%-1.25rem)/3)] md:max-w-[calc((100%-1.25rem)/3)] lg:min-w-[calc((100%-1.875rem)/4)] lg:max-w-[calc((100%-1.875rem)/4)] snap-start flex-shrink-0 relative group"
+                  className="min-w-[calc((100%-0.5rem)/2)] max-w-[calc((100%-0.5rem)/2)] sm:min-w-[calc((100%-0.625rem)/2)] sm:max-w-[calc((100%-0.625rem)/2)] md:min-w-[calc((100%-1.25rem)/3)] md:max-w-[calc((100%-1.25rem)/3)] lg:min-w-[calc((100%-1.875rem)/4)] lg:max-w-[calc((100%-1.875rem)/4)] snap-start flex-shrink-0 relative group"
                 >
                   <ProductCard
                     product={product}

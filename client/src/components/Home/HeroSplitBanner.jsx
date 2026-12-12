@@ -397,10 +397,104 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
   return (
     <div className="w-full h-full px-0 py-0 select-none flex flex-col">
       {/* ════════════════════════════════════════════════════════
-          HERO CAROUSEL BANNER (Row Split Layout)
+          MOBILE HERO VIEW ONLY (< md)
           ════════════════════════════════════════════════════════ */}
       <div
-        className="relative w-full h-full min-h-[380px] sm:min-h-[420px] lg:min-h-[470px] overflow-hidden group"
+        className={`block md:hidden relative w-full h-[275px] min-[400px]:h-[295px] bg-gradient-to-br ${
+          activeSlide.bgGradient || "from-[#FAF7F2] via-[#F7EFE6] to-[#EFE2D3] dark:from-slate-900 dark:via-slate-950 dark:to-slate-900"
+        } overflow-hidden border-b border-slate-200/70 dark:border-slate-800`}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        {/* Subtle Ambient Glow */}
+        <div className="pointer-events-none absolute -right-6 bottom-0 w-56 h-56 rounded-full blur-[65px] opacity-65 dark:opacity-35">
+          <div className={`w-full h-full rounded-full ${activeSlide.glowColor || "bg-orange-300/30"}`} />
+        </div>
+
+        <AnimatePresence mode="sync">
+          <motion.div
+            key={activeSlide.id}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="absolute inset-0 w-full h-full"
+          >
+            {/* Full-Height Right Showcase Cutout */}
+            <div className="absolute right-0 bottom-0 top-2 w-[50%] flex items-end justify-end pr-1 pointer-events-none z-10 [mask-image:linear-gradient(to_bottom,black_88%,transparent_100%)]">
+              <img
+                src={activeSlide.image}
+                alt={activeSlide.alt}
+                className="h-full max-h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_10px_22px_rgba(15,23,42,0.12)]"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+              />
+            </div>
+
+            {/* Soft Left Gradient Scrim for Text Contrast */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-[68%] bg-gradient-to-r from-white/55 via-white/25 to-transparent dark:from-slate-950/75 dark:via-slate-950/35 z-10" />
+
+            {/* Vertically Centered Left Content */}
+            <div className="relative z-20 w-[60%] h-full flex flex-col justify-center items-start pl-4 pr-1 pb-5 pt-2 text-left">
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase border mb-2 ${
+                  activeSlide.tagPillBg || "bg-orange-100/90 text-orange-800 border-orange-200/80"
+                }`}
+              >
+                {activeSlide.tag || "FEATURED COLLECTION"}
+              </span>
+
+              <h1 className="font-editorial text-[26px] min-[400px]:text-[29px] font-bold text-slate-950 dark:text-white leading-[1.06] tracking-tight">
+                {renderEditorialTitle(activeSlide)}
+              </h1>
+
+              <p className="text-[11px] text-slate-700 dark:text-slate-300 font-normal leading-snug line-clamp-2 mt-1.5 max-w-[210px]">
+                {activeSlide.subtitle || "Curated styles & everyday essentials at great prices."}
+              </p>
+
+              <div className="flex items-center gap-3 mt-3.5">
+                <button
+                  type="button"
+                  onClick={() => navigate(activeSlide.ctaLink || "/product")}
+                  className={`inline-flex items-center justify-center gap-1.5 text-white font-semibold text-[11px] px-4 py-2 rounded-full cursor-pointer transition active:scale-95 whitespace-nowrap border-none ${
+                    activeSlide.ctaBg || "bg-[#FF5722] shadow-sm"
+                  }`}
+                >
+                  <span>{activeSlide.ctaText || "Shop Now"}</span>
+                  <ArrowRight size={12} className="stroke-[2.5]" />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Bottom-Left Sleek Slide Progress Dots */}
+        {slides.length > 1 && (
+          <div className="absolute bottom-2.5 left-4 z-30 flex items-center gap-1.5">
+            {slides.slice(0, 6).map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`Slide ${idx + 1}`}
+                onClick={() => setCurrentSlide(idx)}
+                className={`h-1.5 rounded-full transition-all border-none p-0 cursor-pointer ${
+                  idx === currentSlide
+                    ? "w-5 bg-[#FF5722]"
+                    : "w-1.5 bg-slate-900/20 dark:bg-white/30"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ════════════════════════════════════════════════════════
+          HERO CAROUSEL BANNER (Row Split Layout — Desktop Preserved)
+          ════════════════════════════════════════════════════════ */}
+      <div
+        className="hidden md:block relative w-full h-full min-h-[380px] sm:min-h-[420px] lg:min-h-[470px] overflow-hidden group"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={handleTouchStart}

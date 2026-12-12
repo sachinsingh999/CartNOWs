@@ -281,14 +281,14 @@ const TrendingProductCard = ({
   return (
     <div
       onClick={() => navigate(`/product/${product.id}`)}
-      className="group relative flex flex-col justify-between bg-white dark:bg-slate-900 rounded-[3px] border border-slate-200/90 dark:border-slate-800 p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 cursor-pointer select-none"
+      className="group relative flex flex-col justify-between bg-white dark:bg-slate-900 rounded-[4px] sm:rounded-[3px] border border-slate-200/90 dark:border-slate-800 p-2 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 cursor-pointer select-none"
     >
       <div>
         {/* ── TOP ADAPTIVE CONTAINER (FULL-BOX PHOTO OR 3D PEDESTAL STAGE) ── */}
         <div
-          className={`relative w-full h-[205px] sm:h-[215px] rounded-[2px] overflow-hidden border border-stone-200/60 dark:border-slate-800 transition-all duration-300 ${
+          className={`relative w-full h-[155px] min-[400px]:h-[168px] sm:h-[215px] rounded-[3px] sm:rounded-[2px] overflow-hidden border border-stone-200/60 dark:border-slate-800 transition-all duration-300 ${
             isCutoutView
-              ? "bg-gradient-to-b from-[#FAF8F5] via-[#F6F1EA] to-[#EEE7DD] dark:from-slate-800/60 dark:via-slate-800/40 dark:to-slate-850/90 flex items-center justify-center p-2.5"
+              ? "bg-gradient-to-b from-[#FAF8F5] via-[#F6F1EA] to-[#EEE7DD] dark:from-slate-800/60 dark:via-slate-800/40 dark:to-slate-850/90 flex items-center justify-center p-2 sm:p-2.5"
               : "bg-slate-100 dark:bg-slate-800 flex items-center justify-center p-0"
           }`}
         >
@@ -296,27 +296,27 @@ const TrendingProductCard = ({
           {isCutoutView && (
             <>
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.7)_0%,transparent_70%)] pointer-events-none" />
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-28 h-3.5 bg-stone-900/10 dark:bg-black/40 rounded-full blur-[6px] pointer-events-none" />
+              <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 w-24 sm:w-28 h-3 sm:h-3.5 bg-stone-900/10 dark:bg-black/40 rounded-full blur-[6px] pointer-events-none" />
             </>
           )}
 
           {/* Top Left Badge */}
-          <div className="absolute top-2 left-2 z-20">
+          <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-20 max-w-[105px] sm:max-w-none">
             {product.badgeType === "orange" ? (
-              <span className="inline-flex items-center gap-1 bg-[#FF5722] text-white font-bold text-[10px] px-2 py-0.5 rounded-[2px] shadow-2xs">
+              <span className="inline-flex items-center gap-1 bg-[#FF5722] text-white font-bold text-[8.5px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-[2px] shadow-2xs truncate max-w-full">
                 {product.badge}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 bg-[#FFF0EB] dark:bg-orange-950/70 text-[#FF5722] dark:text-orange-400 border border-[#FFD8CC] dark:border-orange-800/50 font-bold text-[10px] px-2 py-0.5 rounded-[2px] shadow-2xs">
+              <span className="inline-flex items-center gap-1 bg-[#FFF0EB] dark:bg-orange-950/70 text-[#FF5722] dark:text-orange-400 border border-[#FFD8CC] dark:border-orange-800/50 font-bold text-[8.5px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-[2px] shadow-2xs truncate max-w-full">
                 {product.badge === "AI Recommended" && (
-                  <Sparkles size={11} className="stroke-[2.5] text-[#FF5722]" />
+                  <Sparkles size={10} className="stroke-[2.5] text-[#FF5722] shrink-0" />
                 )}
-                {product.badge}
+                <span className="truncate">{product.badge}</span>
               </span>
             )}
           </div>
 
-          {/* Top Right Wishlist Button (Sharp square box) */}
+          {/* Top Right Wishlist Button */}
           <button
             type="button"
             onClick={(e) => {
@@ -324,10 +324,10 @@ const TrendingProductCard = ({
               onToggleWishlist(product.id, product.title);
             }}
             aria-label="Save to Wishlist"
-            className="absolute top-2 right-2 z-20 w-7 h-7 rounded-[2px] bg-white/95 dark:bg-slate-800/95 backdrop-blur-md shadow-2xs border border-slate-200/80 dark:border-slate-700 flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer"
+            className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 w-6.5 h-6.5 sm:w-7 sm:h-7 rounded-full sm:rounded-[2px] bg-white/95 dark:bg-slate-800/95 backdrop-blur-md shadow-2xs border border-slate-200/80 dark:border-slate-700 flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer"
           >
             <Heart
-              size={14}
+              size={13}
               className={`transition-colors duration-200 ${
                 isWishlisted
                   ? "fill-red-500 text-red-500"
@@ -336,22 +336,22 @@ const TrendingProductCard = ({
             />
           </button>
 
-          {/* AI Tooltip / Speech Bubble (if present on card) */}
+          {/* AI Tooltip / Speech Bubble (Desktop/Tablet only so mobile photo stays uncluttered) */}
           {product.aiTag && (
-            <div className="absolute top-2 right-10 z-20 flex items-center gap-1 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-800 dark:text-slate-200 text-[9.5px] font-semibold px-2 py-0.5 rounded-[2px] shadow-2xs border border-slate-200/80 dark:border-slate-700">
+            <div className="hidden sm:flex absolute top-2 right-10 z-20 items-center gap-1 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-800 dark:text-slate-200 text-[9.5px] font-semibold px-2 py-0.5 rounded-[2px] shadow-2xs border border-slate-200/80 dark:border-slate-700">
               <Sparkles size={10} className="text-purple-600 dark:text-purple-400 shrink-0" />
               <span>{product.aiTag}</span>
             </div>
           )}
 
-          {/* Left / Right Chevron Stage Controls */}
+          {/* Left / Right Chevron Stage Controls (Desktop/Tablet only; mobile uses thumbnail strip) */}
           {images.length > 1 && (
             <>
               <button
                 type="button"
                 onClick={prevImage}
                 aria-label="Previous angle"
-                className="absolute left-1.5 top-1/2 -translate-y-1/2 z-20 w-6 h-6 rounded-[2px] bg-white/90 dark:bg-slate-800/90 backdrop-blur-xs shadow-2xs border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition hover:scale-105 opacity-70 group-hover:opacity-100 cursor-pointer"
+                className="hidden sm:flex absolute left-1.5 top-1/2 -translate-y-1/2 z-20 w-6 h-6 rounded-[2px] bg-white/90 dark:bg-slate-800/90 backdrop-blur-xs shadow-2xs border border-slate-200/80 dark:border-slate-700 items-center justify-center text-slate-700 dark:text-slate-200 transition hover:scale-105 opacity-70 group-hover:opacity-100 cursor-pointer"
               >
                 <ChevronLeft size={13} className="stroke-[2.5]" />
               </button>
@@ -359,7 +359,7 @@ const TrendingProductCard = ({
                 type="button"
                 onClick={nextImage}
                 aria-label="Next angle"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-6 h-6 rounded-[2px] bg-white/90 dark:bg-slate-800/90 backdrop-blur-xs shadow-2xs border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition hover:scale-105 opacity-70 group-hover:opacity-100 cursor-pointer"
+                className="hidden sm:flex absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-6 h-6 rounded-[2px] bg-white/90 dark:bg-slate-800/90 backdrop-blur-xs shadow-2xs border border-slate-200/80 dark:border-slate-700 items-center justify-center text-slate-700 dark:text-slate-200 transition hover:scale-105 opacity-70 group-hover:opacity-100 cursor-pointer"
               >
                 <ChevronRight size={13} className="stroke-[2.5]" />
               </button>
@@ -377,7 +377,7 @@ const TrendingProductCard = ({
                 src={currentImage}
                 alt={product.title}
                 onError={() => markImageFailed(currentImage)}
-                className="max-h-[175px] max-w-[90%] w-auto object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.14)] dark:drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)] group-hover:scale-105 transition-transform duration-500 ease-out"
+                className="max-h-[125px] min-[400px]:max-h-[138px] sm:max-h-[175px] max-w-[90%] w-auto object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.14)] dark:drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)] group-hover:scale-105 transition-transform duration-500 ease-out"
                 loading="lazy"
                 decoding="async"
               />
@@ -409,11 +409,11 @@ const TrendingProductCard = ({
             </div>
           )}
 
-          {/* 360 Rotation Curved Badge under Product (Card 1) */}
+          {/* 360 Rotation Curved Badge (Bottom-left on mobile so it doesn't collide with 3D Stage pill) */}
           {product.has360 && (
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-white/85 dark:bg-slate-900/85 backdrop-blur-sm px-2.5 py-0.5 rounded-[2px] border border-slate-200/70 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-bold">
+            <div className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-1/2 sm:-translate-x-1/2 z-20 flex items-center gap-1 sm:gap-1.5 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm px-1.5 sm:px-2.5 py-0.5 rounded-[2px] border border-slate-200/70 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[8.5px] sm:text-[10px] font-bold">
               <span>‹</span>
-              <span className="tracking-widest">360°</span>
+              <span className="tracking-wider sm:tracking-widest">360°</span>
               <span>›</span>
             </div>
           )}
@@ -426,16 +426,16 @@ const TrendingProductCard = ({
               setViewMode((prev) => (prev === "full" ? "cutout" : "full"));
             }}
             title={isCutoutView ? "Switch to Full Box photo view" : "Switch to 3D Pedestal Stage view"}
-            className="absolute bottom-2 right-2 z-20 flex items-center gap-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-[9px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded-[2px] shadow-2xs border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-[#FF5722] hover:border-[#FF5722]/50 transition cursor-pointer"
+            className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 z-20 flex items-center gap-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-[8px] sm:text-[9px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded-[2px] shadow-2xs border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-[#FF5722] hover:border-[#FF5722]/50 transition cursor-pointer"
           >
             {isCutoutView ? (
               <>
-                <Maximize2 size={9.5} className="text-[#FF5722]" />
+                <Maximize2 size={9} className="text-[#FF5722]" />
                 <span>Full Box</span>
               </>
             ) : (
               <>
-                <Sparkles size={9.5} className="text-purple-600" />
+                <Sparkles size={9} className="text-purple-600" />
                 <span>3D Stage</span>
               </>
             )}
@@ -443,7 +443,7 @@ const TrendingProductCard = ({
         </div>
 
         {/* ── 4 THUMBNAIL GALLERY PREVIEWS ── */}
-        <div className="grid grid-cols-4 gap-1.5 pt-2 pb-1.5">
+        <div className="grid grid-cols-4 gap-1 sm:gap-1.5 pt-1.5 sm:pt-2 pb-1 sm:pb-1.5">
           {images.slice(0, 4).map((thumb, idx) => (
             <div
               key={idx}
@@ -451,7 +451,7 @@ const TrendingProductCard = ({
                 e.stopPropagation();
                 setActiveImageIndex(idx);
               }}
-              className={`h-10 rounded-[2px] overflow-hidden flex items-center justify-center p-0 transition-all duration-200 cursor-pointer ${
+              className={`h-8 sm:h-10 rounded-[2px] overflow-hidden flex items-center justify-center p-0 transition-all duration-200 cursor-pointer ${
                 idx === activeImageIndex
                   ? "border-2 border-[#FF5722] bg-white dark:bg-slate-800 shadow-2xs"
                   : "border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-slate-850 hover:border-slate-400"
@@ -471,18 +471,24 @@ const TrendingProductCard = ({
 
         {/* ── PRODUCT DETAILS: Brand + Title + Subtitle ── */}
         <div className="text-left pt-0.5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            {product.brand}
-          </p>
-          <h3 className="text-sm sm:text-[14.5px] font-bold text-slate-950 dark:text-white leading-tight line-clamp-1 mt-0.5">
+          <div className="flex items-center justify-between gap-1">
+            <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">
+              {product.brand}
+            </p>
+            <span className="inline-flex sm:hidden items-center gap-0.5 text-[9.5px] font-bold text-slate-700 dark:text-slate-300 shrink-0">
+              <Star size={9.5} className="fill-amber-400 text-amber-400" />
+              <span>{product.rating}</span>
+            </span>
+          </div>
+          <h3 className="text-xs sm:text-[14.5px] font-bold text-slate-950 dark:text-white leading-snug sm:leading-tight line-clamp-2 sm:line-clamp-1 min-h-[32px] sm:min-h-0 mt-0.5">
             {product.title}
           </h3>
-          <p className="text-[11px] sm:text-[11.5px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5 font-normal">
+          <p className="hidden sm:block text-[11.5px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5 font-normal">
             {product.subtitle}
           </p>
 
-          {/* 5-Star Rating Row */}
-          <div className="flex items-center gap-1 pt-1.5">
+          {/* 5-Star Rating Row (Desktop/Tablet; compact inline star shown above on mobile) */}
+          <div className="hidden sm:flex items-center gap-1 pt-1.5">
             <div className="flex items-center text-amber-500">
               {[...Array(5)].map((_, i) => (
                 <Star key={i} size={11} className="fill-amber-400 text-amber-400" />
@@ -497,21 +503,21 @@ const TrendingProductCard = ({
           </div>
 
           {/* Pricing Row: Price + Strikethrough + Discount Badge */}
-          <div className="flex items-center gap-2 pt-1.5 flex-wrap">
-            <span className="text-base sm:text-lg font-black text-[#FF5722]">
+          <div className="flex items-baseline sm:items-center gap-1.5 sm:gap-2 pt-1 sm:pt-1.5 flex-wrap">
+            <span className="text-[14px] sm:text-lg font-black text-[#FF5722] tabular-nums">
               ₹{product.price.toLocaleString("en-IN")}
             </span>
-            <span className="text-xs text-slate-400 dark:text-slate-500 line-through font-medium">
+            <span className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500 line-through font-medium tabular-nums">
               ₹{product.originalPrice.toLocaleString("en-IN")}
             </span>
-            <span className="text-[10px] font-bold text-[#FF5722] bg-[#FFF0EB] dark:bg-orange-950/60 dark:text-orange-400 px-1.5 py-0.5 rounded-[2px]">
+            <span className="text-[9px] sm:text-[10px] font-bold text-[#FF5722] bg-[#FFF0EB] dark:bg-orange-950/60 dark:text-orange-400 px-1 sm:px-1.5 py-0.5 rounded-[2px]">
               {product.discount}
             </span>
           </div>
 
           {/* Color Swatches */}
           {product.colors && product.colors.length > 0 && (
-            <div className="flex items-center gap-1.5 pt-1.5 pb-0.5">
+            <div className="flex items-center gap-1.5 pt-1 sm:pt-1.5 pb-0.5">
               {product.colors.map((color, idx) => (
                 <button
                   key={idx}
@@ -521,7 +527,7 @@ const TrendingProductCard = ({
                     e.stopPropagation();
                     setSelectedColorIndex(idx);
                   }}
-                  className={`w-3.5 h-3.5 rounded-full transition-transform cursor-pointer ${
+                  className={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full transition-transform cursor-pointer ${
                     idx === selectedColorIndex
                       ? "ring-2 ring-[#FF5722] ring-offset-1 dark:ring-offset-slate-900 scale-110"
                       : "hover:scale-110"
@@ -538,17 +544,18 @@ const TrendingProductCard = ({
       </div>
 
       {/* ── ACTION BUTTONS: Add to Cart + 3D View ── */}
-      <div className="grid grid-cols-[1fr_auto] gap-1.5 pt-2.5">
+      <div className="grid grid-cols-[1fr_auto] gap-1 sm:gap-1.5 pt-2 sm:pt-2.5">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onAddToCart(product);
           }}
-          className="bg-[#FF5722] hover:bg-[#E64A19] active:scale-95 text-white font-semibold text-xs py-2 px-3 rounded-[3px] flex items-center justify-center gap-1.5 shadow-2xs transition-all duration-200 cursor-pointer"
+          className="bg-[#FF5722] hover:bg-[#E64A19] active:scale-95 text-white font-semibold text-[10.5px] sm:text-xs py-1.5 sm:py-2 px-2 sm:px-3 rounded-[3px] flex items-center justify-center gap-1 sm:gap-1.5 shadow-2xs transition-all duration-200 cursor-pointer"
         >
-          <ShoppingCart size={13} className="stroke-[2.5]" />
-          <span>Add to Cart</span>
+          <ShoppingCart size={12} className="stroke-[2.5] shrink-0" />
+          <span className="sm:hidden">Add</span>
+          <span className="hidden sm:inline">Add to Cart</span>
         </button>
 
         <button
@@ -557,10 +564,11 @@ const TrendingProductCard = ({
             e.stopPropagation();
             onOpen3DModal(product);
           }}
-          className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs py-2 px-3 rounded-[3px] flex items-center justify-center gap-1.5 border border-slate-200/90 dark:border-slate-700 transition-all duration-200 cursor-pointer"
+          className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-[10.5px] sm:text-xs py-1.5 sm:py-2 px-2 sm:px-3 rounded-[3px] flex items-center justify-center gap-1 sm:gap-1.5 border border-slate-200/90 dark:border-slate-700 transition-all duration-200 cursor-pointer"
         >
-          <Eye size={13} className="stroke-[2.5]" />
-          <span>3D View</span>
+          <Eye size={12} className="stroke-[2.5] shrink-0" />
+          <span className="sm:hidden">3D</span>
+          <span className="hidden sm:inline">3D View</span>
         </button>
       </div>
     </div>
@@ -857,8 +865,8 @@ export const TrendingProductsSection = ({
         <div
           className={`w-full grid gap-2 ${
             compact
-              ? "grid-cols-1 sm:grid-cols-2 flex-1 items-stretch"
-              : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 sm:gap-2 gap-1.5"
+              ? "grid-cols-2 flex-1 items-stretch"
+              : "grid-cols-2 lg:grid-cols-4 sm:gap-2 gap-1.5"
           }`}
         >
           {filteredProducts

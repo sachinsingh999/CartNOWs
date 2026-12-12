@@ -158,7 +158,7 @@ const FloatingAiWidget = () => {
   };
 
   return (
-    <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-[120] font-sans flex flex-col items-center pointer-events-none pb-0">
+    <div className="fixed bottom-[72px] right-3 lg:bottom-0 lg:right-auto lg:left-1/2 lg:-translate-x-1/2 z-[120] font-sans flex flex-col items-end lg:items-center pointer-events-none pb-0">
       {/* Floating Modal / Drawer - Centered directly above the bottom-middle trigger */}
       <AnimatePresence>
         {isOpen && (
@@ -308,7 +308,7 @@ const FloatingAiWidget = () => {
         whileTap={{ scale: 0.95 }}
         aria-label={isOpen ? "Close CartNow AI" : "Open CartNow AI"}
         title={isOpen ? "Close CartNow AI" : "Open CartNow AI"}
-        className="pointer-events-auto group relative flex items-center justify-center w-12 h-7 sm:w-14 sm:h-8 rounded-t-xl rounded-b-none bg-slate-900/90 dark:bg-slate-800/95 hover:bg-slate-950 dark:hover:bg-slate-700 text-slate-300 hover:text-white shadow-[0_-2px_12px_rgba(0,0,0,0.15)] border-t border-x border-slate-700/60 dark:border-slate-600/60 backdrop-blur-md transition-all duration-200 cursor-pointer select-none"
+        className="pointer-events-auto group relative flex items-center justify-center w-10 h-10 rounded-full lg:w-14 lg:h-8 lg:rounded-t-xl lg:rounded-b-none bg-slate-900/90 dark:bg-slate-800/95 hover:bg-slate-950 dark:hover:bg-slate-700 text-slate-300 hover:text-white shadow-[0_4px_16px_rgba(0,0,0,0.22)] lg:shadow-[0_-2px_12px_rgba(0,0,0,0.15)] border lg:border-b-0 border-slate-700/60 dark:border-slate-600/60 backdrop-blur-md transition-all duration-200 cursor-pointer select-none"
       >
         {/* Animated Chevron / Arrow Icon */}
         <div className="relative flex items-center justify-center text-slate-300 group-hover:text-white transition-colors">

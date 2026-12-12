@@ -44,6 +44,12 @@ import {
   Glasses,
   Luggage,
   MoreHorizontal,
+  Layers,
+  BookOpen,
+  ShoppingBag,
+  Headphones,
+  Dumbbell,
+  Compass,
 } from "lucide-react";
 import axios from "axios";
 import { backendUrl } from "../config";
@@ -843,6 +849,78 @@ const Navbar = () => {
       });
   }, []);
 
+  const renderCategoryIcon = (iconVal, label = "", size = 15) => {
+    const normalized = String(iconVal || "").trim().toLowerCase();
+    const labelLower = String(label || "").trim().toLowerCase();
+
+    const iconMap = {
+      layers: Layers,
+      sparkles: Sparkles,
+      bookopen: BookOpen,
+      book: BookOpen,
+      smartphone: Smartphone,
+      phone: Smartphone,
+      laptop: Laptop,
+      shirt: Shirt,
+      fashion: Shirt,
+      footprints: Footprints,
+      shoes: Footprints,
+      footwear: Footprints,
+      watch: Watch,
+      glasses: Glasses,
+      luggage: Luggage,
+      crown: Crown,
+      home: Home,
+      shoppingcart: ShoppingCart,
+      shoppingbag: ShoppingBag,
+      bag: ShoppingBag,
+      headphones: Headphones,
+      audio: Headphones,
+      dumbbell: Dumbbell,
+      sports: Dumbbell,
+      tag: Tag,
+      package: Package,
+      compass: Compass,
+      heart: Heart,
+      trendingup: TrendingUp,
+    };
+
+    const MappedIcon = iconMap[normalized];
+    if (MappedIcon) {
+      return <MappedIcon size={size} className="text-[#FF6A00] dark:text-orange-400 shrink-0 stroke-[2.2]" />;
+    }
+
+    // If backend sent another ASCII icon identifier (not a real emoji), fall back gracefully by category label
+    if (!normalized || /^[a-z0-9_-]+$/i.test(normalized)) {
+      if (labelLower.includes("book")) return <BookOpen size={size} className="text-[#FF6A00] shrink-0 stroke-[2.2]" />;
+      if (labelLower.includes("electr") || labelLower.includes("mobile") || labelLower.includes("tech")) {
+        return <Smartphone size={size} className="text-[#FF6A00] shrink-0 stroke-[2.2]" />;
+      }
+      if (labelLower.includes("beauty") || labelLower.includes("cosmet") || labelLower.includes("skin")) {
+        return <Sparkles size={size} className="text-[#FF6A00] shrink-0 stroke-[2.2]" />;
+      }
+      if (labelLower.includes("fashion") || labelLower.includes("cloth") || labelLower.includes("men") || labelLower.includes("women")) {
+        return <Shirt size={size} className="text-[#FF6A00] shrink-0 stroke-[2.2]" />;
+      }
+      if (labelLower.includes("home") || labelLower.includes("kitchen") || labelLower.includes("living")) {
+        return <Home size={size} className="text-[#FF6A00] shrink-0 stroke-[2.2]" />;
+      }
+      if (labelLower.includes("sport") || labelLower.includes("fit")) {
+        return <Dumbbell size={size} className="text-[#FF6A00] shrink-0 stroke-[2.2]" />;
+      }
+      if (labelLower.includes("accessor") || labelLower.includes("watch")) {
+        return <Layers size={size} className="text-[#FF6A00] shrink-0 stroke-[2.2]" />;
+      }
+      if (labelLower.includes("shoe") || labelLower.includes("foot")) {
+        return <Footprints size={size} className="text-[#FF6A00] shrink-0 stroke-[2.2]" />;
+      }
+      return <Tag size={size} className="text-[#FF6A00] shrink-0 stroke-[2.2]" />;
+    }
+
+    // Otherwise render genuine emoji glyph
+    return <span className="leading-none shrink-0">{iconVal}</span>;
+  };
+
   const displayCategories = useMemo(() => {
     return navCategories.length > 0 ? navCategories : DEFAULT_CATEGORIES;
   }, [navCategories]);
@@ -1541,7 +1619,7 @@ const Navbar = () => {
                                   }}
                                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-50 dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-amber-50/20 dark:hover:bg-amber-950/20 hover:text-amber-600 dark:hover:text-amber-400 transition cursor-pointer shadow-2xs"
                                 >
-                                  <span>{item.emoji}</span>
+                                  {renderCategoryIcon(item.emoji, item.label, 14)}
                                   <span>{item.label}</span>
                                 </motion.button>
                               ))}
@@ -2403,7 +2481,7 @@ const Navbar = () => {
             <div className="relative z-40 bg-white dark:bg-slate-950 shadow-2xs">
               <div className="w-full px-2 sm:px-4 lg:px-6 py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 text-xs select-none">
                 {/* Category Links with Horizontal Scroll */}
-                <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide py-0.5 min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide py-0.5 min-w-0 flex-1 [mask-image:linear-gradient(to_right,black_90%,transparent_100%)] md:[mask-image:none] pr-3 md:pr-0">
                   {/* All Categories Button */}
                   <button
                     type="button"
@@ -2648,15 +2726,16 @@ const Navbar = () => {
       <AnimatePresence>
         {mobileSearchOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[60] bg-white dark:bg-slate-950 flex flex-col lg:hidden"
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-[160] bg-white dark:bg-slate-950 flex flex-col lg:hidden overflow-hidden"
           >
-            <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3">
-              <div className="flex flex-1 items-center gap-2 rounded-xl border border-amber-400 bg-amber-50/40 dark:bg-slate-900 ring-2 ring-amber-500/15 px-3 py-2">
-                <Search size={16} className="text-amber-500 shrink-0" />
+            {/* Sticky Search Bar Header */}
+            <div className="flex items-center gap-2.5 border-b border-slate-200/80 dark:border-slate-800 px-3.5 py-3 bg-white dark:bg-slate-950 w-full">
+              <div className="flex flex-1 min-w-0 items-center gap-2 rounded-[6px] border border-[#FF6A00]/70 bg-orange-50/35 dark:bg-slate-900 ring-2 ring-[#FF6A00]/10 px-3 py-2">
+                <Search size={16} className="text-[#FF6A00] shrink-0" />
                 <input
                   ref={mobileSearchInputRef}
                   type="text"
@@ -2666,43 +2745,45 @@ const Navbar = () => {
                     if (e.key === "Enter") submitSearch();
                   }}
                   placeholder="Search products, brands…"
-                  className="flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 outline-none font-medium"
+                  className="flex-1 min-w-0 w-full bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 outline-none font-medium"
                 />
                 {searchValue && (
                   <button
+                    type="button"
                     onClick={() => setSearchValue("")}
-                    className="text-slate-400 cursor-pointer hover:text-slate-600 transition"
+                    className="h-5 w-5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-500 flex items-center justify-center cursor-pointer hover:text-slate-800 dark:hover:text-white transition shrink-0 border-none p-0"
+                    aria-label="Clear search"
                   >
-                    <X size={14} />
+                    <X size={12} />
                   </button>
                 )}
               </div>
               <button
+                type="button"
                 onClick={() => {
                   setMobileSearchOpen(false);
                   setSearchValue("");
                 }}
-                className="text-sm font-bold text-amber-500 cursor-pointer whitespace-nowrap"
+                className="text-xs sm:text-sm font-bold text-[#FF6A00] hover:text-[#e55f00] cursor-pointer whitespace-nowrap shrink-0 px-1 py-1.5 bg-transparent border-none"
               >
                 Cancel
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden">
               {suggestions.length > 0 ? (
-                <div className="py-2">
-                  <p className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
-                    <TrendingUp size={10} /> Suggestions
+                <div className="py-2 divide-y divide-slate-100 dark:divide-slate-900">
+                  <p className="px-4 pt-2 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 flex items-center gap-1.5 border-none">
+                    <TrendingUp size={11} className="text-[#FF6A00]" /> Suggestions
                   </p>
                   {suggestions.map((p) => (
                     <button
                       key={p._id}
-                      onClick={() => {
-                        submitSearch(p.name);
-                      }}
-                      className="flex w-full items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-900 transition cursor-pointer"
+                      type="button"
+                      onClick={() => submitSearch(p.name)}
+                      className="flex w-full items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-900 transition cursor-pointer bg-transparent border-none text-left"
                     >
-                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+                      <div className="h-11 w-11 shrink-0 overflow-hidden rounded-[5px] border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-1">
                         <img
                           src={
                             p.images?.[0]?.startsWith("http")
@@ -2711,59 +2792,118 @@ const Navbar = () => {
                           }
                           alt={p.name}
                           className="h-full w-full object-contain"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = "/favicon.png";
+                          }}
                         />
                       </div>
                       <div className="flex-1 min-w-0 text-left">
                         <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
                           {p.name}
                         </p>
-                        <p className="text-[11px] text-slate-400 uppercase tracking-wide">
+                        <p className="text-[11px] text-slate-400 uppercase tracking-wide truncate">
                           {p.category}
                         </p>
                       </div>
-                      <span className="shrink-0 text-sm font-bold text-slate-700 dark:text-slate-300">
-                        ₹{p.price}
+                      <span className="shrink-0 text-sm font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+                        ₹{Number(p.price || 0).toLocaleString("en-IN")}
                       </span>
                     </button>
                   ))}
                 </div>
               ) : searchValue ? (
-                <div className="flex flex-col items-center justify-center py-16 text-center px-8">
-                  <Search size={40} className="text-slate-200 dark:text-slate-800 mb-4" />
-                  <p className="text-sm font-semibold text-slate-500">
-                    No results for "<span className="text-amber-500">{searchValue}</span>"
+                <div className="flex flex-col items-center justify-center py-16 text-center px-6">
+                  <div className="h-12 w-12 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center mb-3">
+                    <Search size={22} className="text-slate-400" />
+                  </div>
+                  <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                    No results for "<span className="text-[#FF6A00]">{searchValue}</span>"
                   </p>
+                  <p className="text-xs text-slate-400 mt-1">Try a different keyword or browse categories below.</p>
                 </div>
               ) : (
-                <div className="px-4 py-4">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-1.5">
-                    <TrendingUp size={10} /> Popular Categories
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {displayCategories.slice(0, 4).map(({ label, to, emoji }) => (
-                      <Link
-                        key={to}
-                        to={to}
-                        onClick={() => setMobileSearchOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 p-3 hover:border-amber-300 dark:hover:border-amber-800 hover:bg-amber-50 dark:hover:bg-amber-950/10 transition cursor-pointer"
-                      >
-                        <span className="text-xl">{emoji}</span>
-                        <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                          {label}
-                        </span>
-                      </Link>
-                    ))}
+                <div className="px-4 py-4 space-y-5">
+                  {/* Popular Categories Grid */}
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5 flex items-center gap-1.5">
+                      <TrendingUp size={12} className="text-[#FF6A00]" /> Popular Categories
+                    </p>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {displayCategories.slice(0, 6).map(({ label, to, emoji }) => (
+                        <Link
+                          key={to}
+                          to={to}
+                          onClick={() => setMobileSearchOpen(false)}
+                          className="flex items-center gap-2.5 min-w-0 rounded-[5px] border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 p-2.5 hover:border-[#FF6A00]/60 hover:bg-orange-50/50 dark:hover:bg-orange-950/20 transition cursor-pointer"
+                        >
+                          <div className="h-8 w-8 rounded-[4px] bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 flex items-center justify-center shrink-0 shadow-2xs">
+                            {renderCategoryIcon(emoji, label, 15)}
+                          </div>
+                          <span className="text-xs sm:text-[13px] font-semibold text-slate-800 dark:text-slate-200 truncate">
+                            {label}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
+
+                  {/* Trending Searches Chips */}
+                  {trendingSearches.length > 0 && (
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5 flex items-center gap-1.5">
+                        <Sparkles size={12} className="text-amber-500" /> Trending Searches
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {trendingSearches.slice(0, 6).map((term) => (
+                          <button
+                            key={term}
+                            type="button"
+                            onClick={() => submitSearch(term)}
+                            className="px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-[#FF6A00] hover:text-[#FF6A00] transition cursor-pointer"
+                          >
+                            {term}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Recent Searches */}
+                  {recentSearches.length > 0 && (
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 flex items-center gap-1.5">
+                        <RotateCcw size={12} /> Recent Searches
+                      </p>
+                      <div className="space-y-1">
+                        {recentSearches.slice(0, 5).map((term) => (
+                          <button
+                            key={term}
+                            type="button"
+                            onClick={() => submitSearch(term)}
+                            className="flex w-full items-center justify-between px-3 py-2 rounded-[4px] hover:bg-slate-50 dark:hover:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer bg-transparent border-none text-left"
+                          >
+                            <span className="flex items-center gap-2 truncate">
+                              <Search size={12} className="text-slate-400 shrink-0" />
+                              <span className="truncate">{term}</span>
+                            </span>
+                            <ChevronRight size={13} className="text-slate-400 shrink-0" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
               {searchValue && (
                 <div className="border-t border-slate-100 dark:border-slate-800 p-4">
                   <button
+                    type="button"
                     onClick={() => submitSearch()}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 py-3 text-sm font-bold text-slate-950 hover:bg-amber-600 active:scale-95 transition cursor-pointer"
+                    className="flex w-full items-center justify-center gap-2 rounded-[5px] bg-[#FF6A00] py-3 text-sm font-bold text-white hover:bg-[#e55f00] active:scale-98 transition cursor-pointer border-none"
                   >
                     <Search size={14} />
-                    Search all results for "{searchValue}"
+                    <span>Search all results for "{searchValue}"</span>
                   </button>
                 </div>
               )}

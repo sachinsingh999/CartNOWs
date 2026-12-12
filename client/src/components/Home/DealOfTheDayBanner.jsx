@@ -212,7 +212,7 @@ const DealOfTheDayBanner = ({
       {/* ── Outer Card: Sharp Corners on Container, Premium Inner Layout ── */}
       <div
         onClick={handleNavigate}
-        className="group relative w-full h-full rounded-none overflow-hidden cursor-pointer border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all duration-300 p-3.5 sm:p-4 lg:p-5 flex flex-col justify-between"
+        className="group relative w-full h-full rounded-none overflow-hidden cursor-pointer border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all duration-300 p-3 md:p-4 lg:p-5 flex flex-col justify-between"
       >
         {/* Main Content Grid: Balanced 2-Column Showcase */}
         <div className="relative z-10 flex-1 grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 lg:gap-5 items-stretch">
@@ -221,7 +221,7 @@ const DealOfTheDayBanner = ({
               LEFT COLUMN: Product Card (Ribbon, Heart, Image, Thumbnails)
               ════════════════════════════════════════════════════════ */}
           <div className="md:col-span-5 flex flex-col w-full h-full">
-            <div className="relative w-full h-full rounded-sm p-2 sm:p-2.5 bg-white dark:bg-slate-800/90 shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-slate-200 dark:border-slate-700/80 flex flex-col">
+            <div className="relative w-full h-full rounded-none md:rounded-sm p-0 md:p-2.5 bg-transparent md:bg-white md:dark:bg-slate-800/90 shadow-none md:shadow-[0_4px_20px_rgba(0,0,0,0.06)] border-0 md:border md:border-slate-200 md:dark:border-slate-700/80 flex flex-col">
               
               {/* Folded Red Deal of the Day Ribbon (Top-Left) */}
               <div className="absolute top-2.5 -left-1.5 z-20 flex items-center">
@@ -248,7 +248,7 @@ const DealOfTheDayBanner = ({
               </button>
 
               {/* Main Image Frame - Flex-1 to naturally fill upper card without gap */}
-              <div className="relative w-full flex-1 min-h-[220px] sm:min-h-[250px] rounded-none overflow-hidden bg-slate-50 dark:bg-slate-900 flex items-center justify-center border border-slate-100 dark:border-slate-800">
+              <div className="relative w-full flex-1 min-h-[175px] md:min-h-[250px] rounded-none overflow-hidden bg-slate-50 dark:bg-slate-900 flex items-center justify-center border border-slate-100 dark:border-slate-800">
                 <img
                   src={currentDisplayImg}
                   alt={currentDeal.name}
