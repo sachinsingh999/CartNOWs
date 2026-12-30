@@ -7,7 +7,8 @@ import {
   MessageSquare, AlertOctagon, ShieldAlert, ShieldCheck, LifeBuoy, QrCode, Key,
   RefreshCw, TrendingUp, BarChart2, Check, X, AlertTriangle, Eye, EyeOff,
   User, CheckCircle2, Navigation2, Crosshair, ArrowRight, CornerDownRight,
-  ChevronDown, ChevronUp, Bell, Zap, PhoneCall, PhoneOff, Video, VideoOff, Mic, MicOff, Lock, Paperclip, Send, Package, Minus
+  ChevronDown, ChevronUp, Bell, Zap, PhoneCall, PhoneOff, Video, VideoOff, Mic, MicOff, Lock, Paperclip, Send, Package, Minus,
+  ShoppingBag, CreditCard, Coins, Moon, MoonStar, Sun, Route
 } from "lucide-react";
 import io from "socket.io-client";
 import axios from "axios";
@@ -85,6 +86,8 @@ const MyDeliveriesTab = ({
   totalTablePages
 }) => {
   const [isNavigating, setIsNavigating] = useState(false);
+  const [mapModalOpen, setMapModalOpen] = useState(false);
+  const [showOrderItems, setShowOrderItems] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [selectedOrderIdx, setSelectedOrderIdx] = useState(0);
   const [earningsTab, setEarningsTab] = useState("Today");
@@ -1178,7 +1181,14 @@ const MyDeliveriesTab = ({
     || null;
 
   const currentHour = new Date().getHours();
-  const greeting = currentHour < 12 ? "Good morning" : currentHour < 18 ? "Good afternoon" : "Good evening";
+  const greeting =
+    currentHour < 5
+      ? "Good night"
+      : currentHour < 12
+      ? "Good morning"
+      : currentHour < 18
+      ? "Good afternoon"
+      : "Good evening";
   const driverFirstName = driver?.name ? driver.name.split(" ")[0] : "Partner";
   const formattedDate = new Date().toLocaleDateString("en-US", {
     weekday: "short",
@@ -1233,351 +1243,985 @@ const MyDeliveriesTab = ({
   });
   const maxWeeklyVal = Math.max(...weeklyPerformanceData.map(w => w.val), 1);
 
+  const cardCls =
+    "bg-white dark:bg-[#111726] rounded-[8px] p-4 lg:p-5 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07]";
+
+  const GreetingIcon = currentHour < 5 || currentHour >= 18 ? MoonStar : Sun;
+
   return (
-    <div className="space-y-2 text-slate-800 dark:text-slate-200">
-      
-      {/* 1. TOP GREETING & WEATHER ROW (matching reference image) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-0.5">
+    <div className="space-y-3 lg:space-y-2.5 text-slate-800 dark:text-slate-200 pb-2 lg:pb-0">
+      {/* 1. MOBILE ROYAL-BLUE GREETING HERO (exact seamless match with navbar gradient) */}
+      <div className="lg:hidden relative bg-gradient-to-r from-[#0c45c5] via-[#1554e1] to-[#1e64f2] text-white px-4 pt-1 pb-9 overflow-hidden">
+        {/* Soft diagonal wave accent matching mockup */}
+        <svg
+          viewBox="0 0 400 90"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none opacity-25"
+        >
+          <path
+            d="M0,55 Q120,20 250,50 T400,30 L400,90 L0,90 Z"
+            fill="#60a5fa"
+          />
+        </svg>
+
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="min-w-0">
+            <h1 className="text-[22px] font-extrabold tracking-tight leading-tight truncate">
+              {greeting}, <span className="capitalize">{driverFirstName}</span>
+            </h1>
+            <p className="text-[13.5px] text-white/90 mt-0.5 font-medium">
+              {pendingCount > 0
+                ? `${pendingCount} ${
+                    pendingCount === 1 ? "delivery" : "deliveries"
+                  } remaining today`
+                : "All deliveries completed today"}
+            </p>
+          </div>
+        </div>
+
+        {/* Clean curved bottom edge */}
+        <svg
+          viewBox="0 0 400 22"
+          preserveAspectRatio="none"
+          className="absolute bottom-0 inset-x-0 w-full h-4 pointer-events-none"
+        >
+          <path
+            d="M0,22 Q200,0 400,22 L400,22 L0,22 Z"
+            className="fill-[#edf3fc] dark:fill-[#080C16]"
+          />
+        </svg>
+      </div>
+
+      {/* DESKTOP GREETING */}
+      <div className="hidden lg:flex items-center justify-between gap-3 pb-1">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span>{greeting}, {driverFirstName}</span>
-            <span className="inline-block animate-wave">👋</span>
+          <h1 className="text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+            {greeting}, <span className="capitalize">{driverFirstName}</span>
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-            You're doing great! {pendingCount} deliveries remaining today.
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            {pendingCount > 0
+              ? `${pendingCount} ${
+                  pendingCount === 1 ? "delivery" : "deliveries"
+                } remaining today`
+              : "All deliveries completed for today"}
           </p>
         </div>
-        <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 font-medium">
-          <span>{formattedDate}</span>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-slate-700 dark:text-slate-300">
-            <MapPin size={12} className="text-blue-500" />
-            <span className="font-semibold text-slate-900 dark:text-white">{driver?.deliveryZone || "Registered Sector"}</span>
-          </div>
+        <div className="flex items-center gap-2.5 text-[13px] font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#111726] rounded-[8px] px-4 py-2.5 shadow-[0_2px_10px_rgba(15,23,42,0.05)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07]">
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar size={14} className="text-slate-400" />
+            {formattedDate}
+          </span>
+          <span className="h-4 w-px bg-slate-200 dark:bg-white/15" />
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin size={14} className="text-[#1059f0] dark:text-blue-400" />
+            <span>{driver?.deliveryZone || "Registered Sector"}</span>
+          </span>
         </div>
       </div>
 
-      {/* 2. TOP METRIC CARDS ROW (4 Metric Cards + 1 Progress Card) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-0.5">
-        {/* Card 1: Assigned Orders */}
-        <div className="dashboard-card p-2.5 relative overflow-hidden flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-sm bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
-              <Package size={16} />
-            </div>
+      {/* Mobile Content Gutter Wrapper */}
+      <div className="px-3 lg:px-0 space-y-3 lg:space-y-5 -mt-5 lg:mt-0 relative z-10">
+        {/* MOBILE FLOATING DATE + SECTOR BAR */}
+        <div className="lg:hidden bg-white dark:bg-[#111726] rounded-[6px] px-4 py-3 shadow-[0_2px_10px_rgba(15,23,42,0.05)] dark:shadow-none border border-slate-100 dark:border-white/[0.07] flex items-center justify-start gap-3 text-[13px] font-semibold text-slate-700 dark:text-slate-200">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Calendar size={14} className="text-slate-500 dark:text-slate-400 shrink-0" />
+            <span>{formattedDate}</span>
+          </span>
+          <span className="h-4 w-px bg-slate-200 dark:bg-white/15 shrink-0" />
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <MapPin size={14} className="text-[#0d5cf5] dark:text-blue-400 shrink-0" />
+            <span className="truncate">
+              {driver?.deliveryZone || "Registered Sector"}
+            </span>
+          </span>
+        </div>
+
+        {/* 2. DESKTOP COHESIVE KPI CARDS */}
+        <div className="hidden lg:grid lg:grid-cols-5 gap-4">
+          <div className="bg-white dark:bg-[#111726] rounded-[8px] p-4 shadow-[0_2px_12px_rgba(15,23,42,0.05)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07] flex items-start justify-between">
             <div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
+              <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                Total Orders
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums leading-tight mt-1.5">
                 {totalAssignedCount}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                Assigned Orders
-              </div>
             </div>
+            <Package size={18} strokeWidth={1.75} className="text-slate-400 dark:text-slate-500 mt-0.5" />
           </div>
-          <Package size={36} className="absolute -right-2 -bottom-2 text-blue-500/10 pointer-events-none" />
-        </div>
 
-        {/* Card 2: Delivered */}
-        <div className="dashboard-card p-2.5 relative overflow-hidden flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-sm bg-emerald-500 text-white flex items-center justify-center shadow-sm shrink-0">
-              <Check size={16} />
-            </div>
+          <div className="bg-white dark:bg-[#111726] rounded-[8px] p-4 shadow-[0_2px_12px_rgba(15,23,42,0.05)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07] flex items-start justify-between">
             <div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
-                {deliveredCount}
-              </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+              <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 Delivered
               </div>
+              <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums leading-tight mt-1.5">
+                {deliveredCount}
+              </div>
             </div>
+            <CheckCircle2 size={18} strokeWidth={1.75} className="text-slate-400 dark:text-slate-500 mt-0.5" />
           </div>
-          <CheckCircle2 size={36} className="absolute -right-2 -bottom-2 text-emerald-500/10 pointer-events-none" />
-        </div>
 
-        {/* Card 3: Pending */}
-        <div className="dashboard-card p-2.5 relative overflow-hidden flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-sm bg-amber-500 text-white flex items-center justify-center shadow-sm shrink-0">
-              <Clock size={16} />
-            </div>
+          <div className="bg-white dark:bg-[#111726] rounded-[8px] p-4 shadow-[0_2px_12px_rgba(15,23,42,0.05)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07] flex items-start justify-between">
             <div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
+              <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                Remaining
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums leading-tight mt-1.5">
                 {pendingCount}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                Pending
-              </div>
             </div>
+            <Clock size={18} strokeWidth={1.75} className="text-slate-400 dark:text-slate-500 mt-0.5" />
           </div>
-          <Clock size={36} className="absolute -right-2 -bottom-2 text-amber-500/10 pointer-events-none" />
-        </div>
 
-        {/* Card 4: Today's Earnings */}
-        <div className="dashboard-card p-2.5 relative overflow-hidden flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-sm bg-purple-600 text-white flex items-center justify-center shadow-sm shrink-0">
-              <Wallet size={16} />
-            </div>
+          <div className="bg-white dark:bg-[#111726] rounded-[8px] p-4 shadow-[0_2px_12px_rgba(15,23,42,0.05)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07] flex items-start justify-between">
             <div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
-                ₹{earningsVal.toLocaleString()}
+              <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                Earned
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                Today's Earnings
+              <div className="text-2xl font-extrabold text-[#1059f0] dark:text-blue-400 tabular-nums leading-tight mt-1.5">
+                ₹{earningsVal.toLocaleString("en-IN")}
               </div>
             </div>
+            <Wallet size={18} strokeWidth={1.75} className="text-slate-400 dark:text-slate-500 mt-0.5" />
           </div>
-          <BarChart2 size={36} className="absolute -right-2 -bottom-2 text-purple-500/10 pointer-events-none" />
-        </div>
 
-        {/* Card 5: Today's Progress */}
-        <div className="dashboard-card p-2.5 flex flex-col justify-between col-span-2 sm:col-span-1">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-900 dark:text-white">Today's Progress</span>
-            <span className="text-xs font-bold text-slate-600 dark:text-slate-400 font-mono">
-              {deliveredCount} / {totalAssignedCount}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 mt-1.5">
-            <div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-xs h-2 overflow-hidden">
-              <div 
-                className="bg-emerald-500 h-full rounded-xs transition-all duration-500" 
+          <div className="bg-white dark:bg-[#111726] rounded-[8px] p-4 shadow-[0_2px_12px_rgba(15,23,42,0.05)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07] flex flex-col justify-center gap-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Progress
+              </span>
+              <span className="text-xs font-bold text-slate-900 dark:text-white tabular-nums">
+                {deliveredCount}/{totalAssignedCount} ({progressPercent}%)
+              </span>
+            </div>
+            <div className="w-full bg-[#e8eef7] dark:bg-white/[0.08] h-2 overflow-hidden rounded-full">
+              <div
+                className="bg-[#0a9e4e] h-full transition-all duration-500 rounded-full"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 font-mono shrink-0">
-              {progressPercent}%
-            </span>
+          </div>
+        </div>
+
+        {/* PENDING ASSIGNMENTS BANNER */}
+        {pendingAcceptance && pendingAcceptance.length > 0 && (
+          <div className="bg-rose-50 dark:bg-rose-950/30 rounded-[8px] lg:rounded-[5px] border border-rose-200 dark:border-rose-900/50 p-3.5 lg:p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
+              <h4 className="font-bold text-xs text-rose-700 dark:text-rose-400">
+                New Assignment ({pendingAcceptance.length})
+              </h4>
+            </div>
+            <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-2">
+              {pendingAcceptance.map((order) => (
+                <div
+                  key={order._id}
+                  className="p-2.5 bg-white dark:bg-[#111726] rounded-[6px] lg:rounded-sm border border-rose-100 dark:border-rose-900/40 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold font-mono text-slate-900 dark:text-white">
+                      #{order._id.slice(-6).toUpperCase()} &bull; ₹{order.amount}
+                    </div>
+                    <div className="text-[11px] text-slate-500 truncate">
+                      {order.address?.firstName} &bull; {order.address?.city}
+                    </div>
+                  </div>
+                  <div className="flex gap-1.5 shrink-0">
+                    <button
+                      onClick={() => handleRejectAssignment(order._id)}
+                      className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold rounded-[5px] hover:text-rose-600 transition cursor-pointer"
+                    >
+                      Reject
+                    </button>
+                    <button
+                      onClick={() => handleAcceptAssignment(order._id)}
+                      className="px-2.5 py-1.5 bg-[#0a9e4e] text-white text-[11px] font-bold rounded-[5px] hover:bg-[#088842] transition cursor-pointer"
+                    >
+                      Accept
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 3. MIDDLE SECTION */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-stretch">
+          {/* Left 7 Cols (Current Delivery) */}
+          <div className="lg:col-span-7 flex flex-col">
+            {/* Current Delivery Block */}
+            <div className="flex flex-col flex-1">
+              {/* Mobile Section Header Outside Card */}
+              <div className="lg:hidden flex items-center justify-between mb-2 px-0.5">
+                <span className="inline-flex items-center gap-2 text-[16px] font-extrabold text-slate-900 dark:text-white">
+                  <ShoppingBag size={18} className="text-slate-700 dark:text-slate-300" />
+                  <span>Current Delivery</span>
+                </span>
+                {displayOrders.length > 0 && (
+                  <div className="inline-flex items-center gap-1 bg-white dark:bg-[#111726] rounded-[6px] px-1.5 py-1 shadow-xs border border-slate-200/70 dark:border-white/[0.08]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const prevIdx =
+                          (selectedOrderIdx - 1 + displayOrders.length) %
+                          displayOrders.length;
+                        setSelectedOrderIdx(prevIdx);
+                        setSelectedOrder(displayOrders[prevIdx]);
+                      }}
+                      className="p-0.5 text-slate-600 dark:text-slate-300 hover:text-blue-600 cursor-pointer"
+                    >
+                      <ChevronLeft size={14} />
+                    </button>
+                    <span className="text-[11.5px] font-bold font-mono text-slate-800 dark:text-slate-200 px-1">
+                      {selectedOrderIdx + 1} / {displayOrders.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextIdx =
+                          (selectedOrderIdx + 1) % displayOrders.length;
+                        setSelectedOrderIdx(nextIdx);
+                        setSelectedOrder(displayOrders[nextIdx]);
+                      }}
+                      className="p-0.5 text-slate-600 dark:text-slate-300 hover:text-blue-600 cursor-pointer"
+                    >
+                      <ChevronRight size={14} />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className={`${cardCls} flex-1 flex flex-col justify-between`}>
+                {currentActiveOrder ? (
+                  <>
+                    <div>
+                      {/* Desktop Card Title */}
+                      <div className="hidden lg:flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/[0.07] mb-4">
+                        <span className="inline-flex items-center gap-2 text-[15px] font-extrabold text-slate-900 dark:text-white">
+                          <ShoppingBag size={17} className="text-[#1059f0] dark:text-blue-400" />
+                          <span>Current Delivery</span>
+                        </span>
+                        {displayOrders.length > 0 && (
+                          <div className="inline-flex items-center gap-1 bg-[#f1f5fc] dark:bg-white/[0.06] rounded-[6px] px-1.5 py-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const prevIdx =
+                                  (selectedOrderIdx - 1 + displayOrders.length) %
+                                  displayOrders.length;
+                                setSelectedOrderIdx(prevIdx);
+                                setSelectedOrder(displayOrders[prevIdx]);
+                              }}
+                              className="p-0.5 text-slate-600 dark:text-slate-300 hover:text-[#1059f0] cursor-pointer"
+                            >
+                              <ChevronLeft size={14} />
+                            </button>
+                            <span className="text-xs font-bold tabular-nums text-slate-800 dark:text-slate-200 px-1.5">
+                              {selectedOrderIdx + 1} / {displayOrders.length}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextIdx =
+                                  (selectedOrderIdx + 1) % displayOrders.length;
+                                setSelectedOrderIdx(nextIdx);
+                                setSelectedOrder(displayOrders[nextIdx]);
+                              }}
+                              className="p-0.5 text-slate-600 dark:text-slate-300 hover:text-[#1059f0] cursor-pointer"
+                            >
+                              <ChevronRight size={14} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Order ID & Status Pills */}
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="px-2.5 py-1 rounded-[5px] bg-[#eff4fb] dark:bg-white/[0.06] text-[13px] lg:text-[12px] font-bold text-slate-800 dark:text-slate-200 tabular-nums">
+                          #
+                          {currentActiveOrder._id
+                            ? currentActiveOrder._id.slice(-7).toUpperCase()
+                            : ""}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[5px] bg-[#e3f8ec] dark:bg-emerald-500/15 text-[#0b8a46] dark:text-emerald-400 text-[12.5px] lg:text-[12px] font-bold">
+                          <span className="h-2 w-2 rounded-full bg-[#16a34a]" />
+                          {currentActiveOrder.orderStatus || "Assigned"}
+                        </span>
+                      </div>
+
+                      {/* Customer Name */}
+                      <h3 className="text-[18px] lg:text-[17px] font-extrabold text-slate-900 dark:text-white truncate capitalize mb-1.5">
+                        {currentActiveOrder.address?.firstName || "Customer"}{" "}
+                        {currentActiveOrder.address?.lastName || ""}
+                      </h3>
+
+                      {/* Address */}
+                      <div className="flex items-start gap-2 text-[13.5px] lg:text-[13px] text-slate-600 dark:text-slate-300 mb-3.5">
+                        <MapPin
+                          size={15}
+                          strokeWidth={1.75}
+                          className="text-slate-400 shrink-0 mt-0.5"
+                        />
+                        <span className="leading-snug line-clamp-2">
+                          {formatAddress
+                            ? formatAddress(currentActiveOrder.address)
+                            : currentActiveOrder.address?.street
+                            ? `${currentActiveOrder.address.street}, ${
+                                currentActiveOrder.address.city || ""
+                              }`
+                            : "Delivery destination assigned"}
+                        </span>
+                      </div>
+
+                      {/* Soft Blue 3-Column Meta Strip (clean, no noisy icons) */}
+                      <div className="grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-white/[0.08] py-2.5 px-1 rounded-[6px] bg-[#f1f5fc] dark:bg-white/[0.04] mb-3 text-center">
+                        <div className="px-1.5">
+                          <div className="text-[10.5px] lg:text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Route
+                          </div>
+                          <div className="text-[13px] lg:text-xs font-bold text-slate-900 dark:text-white whitespace-nowrap mt-0.5">
+                            {currentActiveOrder.distance || "In Zone"}
+                          </div>
+                        </div>
+
+                        <div className="px-1.5">
+                          <div className="text-[10.5px] lg:text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Method
+                          </div>
+                          <div className="text-[13px] lg:text-xs font-bold text-slate-900 dark:text-white uppercase whitespace-nowrap mt-0.5">
+                            {currentActiveOrder.paymentMethod
+                              ? currentActiveOrder.paymentMethod.toUpperCase()
+                              : "COD"}
+                          </div>
+                        </div>
+
+                        <div className="px-1.5">
+                          <div className="text-[10.5px] lg:text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Amount
+                          </div>
+                          <div className="text-[13px] lg:text-xs font-bold text-slate-900 dark:text-white tabular-nums whitespace-nowrap mt-0.5">
+                            ₹
+                            {Number(
+                              currentActiveOrder.amount || 0
+                            ).toLocaleString("en-IN")}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Order Product Details */}
+                      {(() => {
+                        const orderItems =
+                          currentActiveOrder.items ||
+                          currentActiveOrder.orderItems ||
+                          [];
+                        if (orderItems.length === 0) return null;
+                        return (
+                          <div className="mb-3.5 rounded-[6px] border border-slate-200/80 dark:border-white/[0.08] bg-[#f8fafd] dark:bg-white/[0.03] overflow-hidden">
+                            <button
+                              type="button"
+                              onClick={() => setShowOrderItems((prev) => !prev)}
+                              className="w-full px-3 py-2 flex items-center justify-between text-left cursor-pointer hover:bg-slate-100/70 dark:hover:bg-white/[0.04] transition"
+                            >
+                              <span className="inline-flex items-center gap-1.5 text-[12.5px] lg:text-xs font-bold text-slate-800 dark:text-slate-100">
+                                <Package
+                                  size={14}
+                                  className="text-[#0d5cf5] dark:text-blue-400"
+                                />
+                                <span>
+                                  Order Items ({orderItems.length})
+                                </span>
+                              </span>
+                              {showOrderItems ? (
+                                <ChevronUp size={15} className="text-slate-400" />
+                              ) : (
+                                <ChevronDown size={15} className="text-slate-400" />
+                              )}
+                            </button>
+
+                            {showOrderItems && (
+                              <div className="divide-y divide-slate-200/70 dark:divide-white/[0.06] border-t border-slate-200/70 dark:border-white/[0.06] max-h-48 overflow-y-auto no-scrollbar">
+                                {orderItems.map((item, idx) => {
+                                  const imgSrc =
+                                    typeof item.image === "string"
+                                      ? item.image
+                                      : Array.isArray(item.image)
+                                      ? item.image[0]
+                                      : Array.isArray(item.images)
+                                      ? item.images[0]
+                                      : null;
+                                  const qty = item.qty || item.quantity || 1;
+                                  const unitPrice =
+                                    item.unitPrice ??
+                                    item.price ??
+                                    item.finalPrice ??
+                                    null;
+                                  const attrs =
+                                    item.selectedAttributes &&
+                                    typeof item.selectedAttributes === "object"
+                                      ? Object.entries(item.selectedAttributes)
+                                          .map(([k, v]) => `${k}: ${v}`)
+                                          .join(" • ")
+                                      : "";
+                                  const variantText = [
+                                    item.size ? `Size: ${item.size}` : "",
+                                    attrs,
+                                    `Qty: ${qty}`,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" • ");
+
+                                  return (
+                                    <div
+                                      key={item._id || item.productId || idx}
+                                      className="flex items-center gap-3 px-3 py-2.5"
+                                    >
+                                      {imgSrc ? (
+                                        <img
+                                          src={imgSrc}
+                                          alt={item.name || "Product"}
+                                          className="h-11 w-11 rounded-[5px] object-cover border border-slate-200/80 dark:border-white/10 shrink-0 bg-white dark:bg-slate-900"
+                                        />
+                                      ) : (
+                                        <div className="h-11 w-11 rounded-[5px] bg-slate-200/70 dark:bg-white/[0.06] flex items-center justify-center text-slate-400 shrink-0">
+                                          <Package size={16} />
+                                        </div>
+                                      )}
+                                      <div className="min-w-0 flex-1 leading-tight">
+                                        <p className="text-[13.5px] lg:text-xs font-bold text-slate-900 dark:text-white truncate">
+                                          {item.name ||
+                                            item.productName ||
+                                            "Product Item"}
+                                        </p>
+                                        <p className="text-[11.5px] lg:text-[10.5px] text-slate-500 dark:text-slate-400 mt-1 truncate">
+                                          {variantText}
+                                        </p>
+                                      </div>
+                                      {unitPrice !== null && (
+                                        <div className="text-[13px] lg:text-xs font-extrabold text-slate-900 dark:text-white tabular-nums shrink-0">
+                                          ₹
+                                          {(
+                                            Number(unitPrice) * Number(qty)
+                                          ).toLocaleString("en-IN")}
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="space-y-2.5">
+                      <div className="grid grid-cols-3 gap-2">
+                        <button
+                          onClick={() => {
+                            setIsNavigating(true);
+                            setMapModalOpen(true);
+                          }}
+                          className="py-3 lg:py-2.5 px-2 bg-[#1059f0] hover:bg-[#0e4cd0] text-white rounded-[6px] text-[13px] lg:text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm shadow-blue-600/25 active:scale-95"
+                        >
+                          <Navigation size={14} className="fill-current" />
+                          <span>Navigate</span>
+                        </button>
+                        <button
+                          onClick={() => handleInitiateCall("audio")}
+                          className="py-3 lg:py-2.5 px-2 bg-[#eff4fb] hover:bg-[#e3ecf9] dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-slate-800 dark:text-slate-100 rounded-[6px] text-[13px] lg:text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+                        >
+                          <Phone size={14} />
+                          <span>Call</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            setChatModalOpen((prev) => !prev);
+                            setIsChatMinimized(false);
+                          }}
+                          className={`py-3 lg:py-2.5 px-2 rounded-[6px] text-[13px] lg:text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 ${
+                            chatModalOpen && !isChatMinimized
+                              ? "bg-[#1059f0] text-white"
+                              : "bg-[#eff4fb] hover:bg-[#e3ecf9] dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-slate-800 dark:text-slate-100"
+                          }`}
+                        >
+                          <MessageSquare size={13} />
+                          <span>Chat</span>
+                        </button>
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          if (!currentActiveOrder) return;
+                          const st = (
+                            currentActiveOrder.orderStatus || ""
+                          ).toLowerCase();
+                          if (
+                            st === "assigned" ||
+                            st === "order placed" ||
+                            st === "accepted"
+                          ) {
+                            handleStatusChange(
+                              currentActiveOrder._id,
+                              "Picked Up"
+                            );
+                            toast.success("Shipment marked as Picked Up!");
+                          } else if (st === "picked up") {
+                            handleStatusChange(
+                              currentActiveOrder._id,
+                              "Out for Delivery"
+                            );
+                            toast.success("Shipment is out for delivery!");
+                          } else {
+                            setOtpModalOpen(true);
+                          }
+                        }}
+                        className="w-full py-3.5 lg:py-3 bg-[#0a9e4e] hover:bg-[#088842] text-white font-extrabold rounded-[6px] text-[13.5px] lg:text-[12.5px] uppercase tracking-wide flex items-center justify-center gap-2 transition cursor-pointer shadow-md shadow-emerald-600/20 active:scale-[0.99]"
+                      >
+                        <Package size={16} />
+                        <span>
+                          {(
+                            currentActiveOrder.orderStatus || ""
+                          ).toLowerCase() === "picked up"
+                            ? "Mark Out for Delivery"
+                            : (
+                                currentActiveOrder.orderStatus || ""
+                              ).toLowerCase() === "out for delivery"
+                            ? "Verify OTP & Deliver"
+                            : "Mark as Picked Up"}
+                        </span>
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full min-h-[240px] text-center py-6 space-y-2.5">
+                    <div className="h-12 w-12 rounded-full bg-[#eff4fb] dark:bg-white/[0.06] text-[#1559ed] flex items-center justify-center">
+                      <Package size={24} />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                        No Active Shipments
+                      </h4>
+                      <p className="text-xs text-slate-400 max-w-[220px] mt-1">
+                        Stay online to receive assignments or check the Pool tab.
+                      </p>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${
+                        driver?.isOnline || stats?.isOnline
+                          ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
+                          : "bg-slate-100 dark:bg-white/[0.06] text-slate-500"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          driver?.isOnline || stats?.isOnline
+                            ? "bg-emerald-500 animate-pulse"
+                            : "bg-slate-400"
+                        }`}
+                      />
+                      <span>
+                        {driver?.isOnline || stats?.isOnline
+                          ? "Online"
+                          : "Offline"}
+                      </span>
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Right 5 Cols (Earnings + Performance) */}
+          <div className="lg:col-span-5 space-y-3 lg:space-y-4 flex flex-col">
+            {/* Earnings Card */}
+            <div className={cardCls}>
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-2 text-[16px] lg:text-sm font-extrabold text-slate-900 dark:text-white">
+                  <BarChart2
+                    size={18}
+                    className="text-[#1559ed] dark:text-blue-400"
+                  />
+                  <span>Earnings</span>
+                </span>
+                <button
+                  onClick={() => setStatusFilter("All")}
+                  className="text-[13px] lg:text-xs font-bold text-[#1559ed] dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+                >
+                  <span>Details</span>
+                  <ArrowRight size={14} />
+                </button>
+              </div>
+
+              {/* Pill Tabs */}
+              <div className="inline-flex items-center gap-1 bg-[#eff4fb] dark:bg-white/[0.06] p-1 rounded-[6px] mb-3 w-fit">
+                {["Today", "This Week", "This Month"].map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setEarningsTab(tab)}
+                    className={`px-3.5 py-1.5 rounded-[5px] text-[12.5px] lg:text-[11.5px] font-bold transition cursor-pointer whitespace-nowrap ${
+                      earningsTab === tab
+                        ? "bg-[#1059f0] text-white shadow-xs"
+                        : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-baseline justify-between mb-3 pb-2.5 border-b border-slate-100 dark:border-white/[0.06]">
+                <div>
+                  <span className="text-2xl font-extrabold text-slate-900 dark:text-white font-mono">
+                    ₹{displayedEarnings.toLocaleString("en-IN")}
+                  </span>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {earningsTab === "Today"
+                      ? "Today's Earnings"
+                      : `${earningsTab} Total`}
+                  </p>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/12 text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                  {deliveredCount} done
+                </span>
+              </div>
+
+              <div className="space-y-2 lg:space-y-1.5 text-[13.5px] lg:text-xs">
+                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+                  <span>Base Payout</span>
+                  <span className="font-bold font-mono text-slate-900 dark:text-white">
+                    ₹{displayedEarnings.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+                  <span>COD Collected</span>
+                  <span className="font-bold font-mono text-slate-900 dark:text-white">
+                    ₹{(stats?.cashCollected || 0).toLocaleString("en-IN")}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Performance Card */}
+            <div className={cardCls}>
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[15px] lg:text-sm font-extrabold text-slate-900 dark:text-white">
+                  Performance
+                </span>
+                <select
+                  value={performanceTimeframe}
+                  onChange={(e) => setPerformanceTimeframe(e.target.value)}
+                  className="text-xs font-semibold bg-[#eff4fb] dark:bg-white/[0.06] rounded-[5px] px-2.5 py-1 text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+                >
+                  <option value="This Week">This Week</option>
+                  <option value="Last Week">Last Week</option>
+                  <option value="This Month">This Month</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-4 lg:grid-cols-2 gap-2.5 mb-3">
+                <div>
+                  <span className="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
+                    {totalAssignedCount > 0
+                      ? `${((deliveredCount / totalAssignedCount) * 100).toFixed(
+                          0
+                        )}%`
+                      : deliveredCount > 0
+                      ? "100%"
+                      : "—"}
+                  </span>
+                  <p className="text-[10px] text-slate-400">Success</p>
+                </div>
+                <div>
+                  <span className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-0.5 font-mono">
+                    <span>
+                      {driver?.rating ? Number(driver.rating).toFixed(1) : "5.0"}
+                    </span>
+                    <Star size={11} className="fill-amber-400 text-amber-400" />
+                  </span>
+                  <p className="text-[10px] text-slate-400">Rating</p>
+                </div>
+                <div>
+                  <span className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white font-mono">
+                    {pendingCount}
+                  </span>
+                  <p className="text-[10px] text-slate-400">Pending</p>
+                </div>
+                <div>
+                  <span
+                    className={`text-sm sm:text-base font-extrabold font-mono ${
+                      driver?.isOnline || stats?.isOnline
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {driver?.isOnline || stats?.isOnline ? "On" : "Off"}
+                  </span>
+                  <p className="text-[10px] text-slate-400">Duty</p>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 dark:border-white/[0.06]">
+                <div className="flex items-end justify-between gap-1.5 h-14 px-0.5 pt-1">
+                  {weeklyPerformanceData.map((bar) => (
+                    <div
+                      key={bar.day}
+                      className="flex-1 flex flex-col items-center gap-1 h-full justify-end"
+                    >
+                      <div
+                        className={`w-full rounded-t-[4px] transition-all duration-300 ${
+                          bar.isToday
+                            ? "bg-[#1059f0]"
+                            : "bg-blue-100 dark:bg-blue-900/50 hover:bg-blue-300"
+                        }`}
+                        style={{
+                          height: `${
+                            bar.val > 0
+                              ? Math.max((bar.val / maxWeeklyVal) * 100, 16)
+                              : 10
+                          }%`,
+                        }}
+                        title={`${bar.day}: ${bar.val} completed`}
+                      />
+                      <span
+                        className={`text-[9px] font-medium ${
+                          bar.isToday
+                            ? "text-[#1059f0] dark:text-blue-400 font-bold"
+                            : "text-slate-400"
+                        }`}
+                      >
+                        {bar.day}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. TODAY'S DELIVERIES */}
+        <div className={cardCls}>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-[15px] lg:text-sm font-extrabold text-slate-900 dark:text-white">
+              Today&apos;s Deliveries
+            </h3>
+            <button
+              onClick={() => setStatusFilter("All")}
+              className="text-xs font-bold text-[#1559ed] dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+            >
+              <span>View All</span>
+              <ArrowRight size={12} />
+            </button>
+          </div>
+
+          {/* Mobile List */}
+          <div className="md:hidden divide-y divide-slate-100 dark:divide-white/[0.06]">
+            {displayOrders.length === 0 ? (
+              <div className="py-8 text-center text-slate-400">
+                <Package size={22} className="mx-auto mb-1.5 opacity-40" />
+                <p className="font-semibold text-xs text-slate-600 dark:text-slate-300">
+                  No deliveries today
+                </p>
+              </div>
+            ) : (
+              displayOrders.map((order, idx) => {
+                const st = (order.orderStatus || "").toLowerCase();
+                return (
+                  <button
+                    key={order._id || idx}
+                    type="button"
+                    onClick={() => {
+                      setSelectedOrder(order);
+                      setSelectedOrderIdx(idx);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="w-full py-3 flex items-center justify-between gap-3 text-left transition cursor-pointer"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[15px] font-bold text-slate-900 dark:text-white truncate capitalize">
+                          {order.address?.firstName || "Customer"}{" "}
+                          {order.address?.lastName || ""}
+                        </span>
+                        <span className="text-[12px] font-mono text-slate-400 shrink-0">
+                          #{order._id ? order._id.slice(-5).toUpperCase() : ""}
+                        </span>
+                      </div>
+                      <div className="text-[13px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {order.address?.city ||
+                          order.address?.street ||
+                          "Assigned Sector"}{" "}
+                        &bull;{" "}
+                        {order.paymentMethod?.toLowerCase() === "cod"
+                          ? "COD"
+                          : "Paid"}{" "}
+                        ₹{Number(order.amount || 0).toLocaleString("en-IN")}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold ${
+                          st === "delivered" || st === "picked up"
+                            ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                            : st === "out for delivery" || st === "on the way"
+                            ? "bg-blue-500/12 text-[#1559ed] dark:text-blue-400"
+                            : "bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300"
+                        }`}
+                      >
+                        {order.orderStatus || "Assigned"}
+                      </span>
+                      <ChevronRight size={14} className="text-slate-300" />
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-[13px]">
+              <thead>
+                <tr className="border-b border-slate-200/80 dark:border-white/[0.08] text-slate-400 text-[11px] uppercase tracking-wider">
+                  <th className="py-2.5 px-2 font-bold">#</th>
+                  <th className="py-2.5 px-2 font-bold">Customer</th>
+                  <th className="py-2.5 px-2 font-bold">Area</th>
+                  <th className="py-2.5 px-2 font-bold">Distance</th>
+                  <th className="py-2.5 px-2 font-bold">Payment</th>
+                  <th className="py-2.5 px-2 font-bold">Status</th>
+                  <th className="py-2.5 px-2 font-bold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+                {displayOrders.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-10 text-center text-slate-400">
+                      <Package
+                        size={24}
+                        className="mx-auto mb-1.5 opacity-40 text-slate-400"
+                      />
+                      <p className="font-semibold text-sm text-slate-700 dark:text-slate-300">
+                        No deliveries found
+                      </p>
+                    </td>
+                  </tr>
+                ) : (
+                  displayOrders.map((order, idx) => {
+                    const st = (order.orderStatus || "").toLowerCase();
+                    const isSelected =
+                      currentActiveOrder &&
+                      currentActiveOrder._id === order._id;
+
+                    return (
+                      <tr
+                        key={order._id || idx}
+                        onClick={() => {
+                          setSelectedOrder(order);
+                          setSelectedOrderIdx(idx);
+                        }}
+                        className={`hover:bg-[#f4f8ff] dark:hover:bg-white/[0.03] transition cursor-pointer ${
+                          isSelected ? "bg-[#eef4ff] dark:bg-blue-500/10" : ""
+                        }`}
+                      >
+                        <td className="py-3 px-2 font-bold text-slate-900 dark:text-white tabular-nums">
+                          #{order._id ? order._id.slice(-7).toUpperCase() : ""}
+                        </td>
+                        <td className="py-3 px-2 font-semibold text-slate-800 dark:text-slate-100 capitalize">
+                          {order.address?.firstName || "Customer"}{" "}
+                          {order.address?.lastName || ""}
+                        </td>
+                        <td className="py-3 px-2 text-slate-600 dark:text-slate-400">
+                          {order.address?.city ||
+                            order.address?.street ||
+                            "Assigned Sector"}
+                        </td>
+                        <td className="py-3 px-2 text-slate-600 dark:text-slate-400 font-medium">
+                          {order.distance || "In Zone"}
+                        </td>
+                        <td className="py-3 px-2 font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
+                          {order.paymentMethod?.toLowerCase() === "cod"
+                            ? `COD ₹${Number(order.amount || 0).toLocaleString(
+                                "en-IN"
+                              )}`
+                            : `Paid ₹${Number(order.amount || 0).toLocaleString(
+                                "en-IN"
+                              )}`}
+                        </td>
+                        <td className="py-3 px-2">
+                          <span
+                            className={`px-2.5 py-1 rounded-[5px] text-[11px] font-bold inline-block ${
+                              st === "delivered" || st === "picked up"
+                                ? "bg-[#e3f8ec] text-[#0b8a46] dark:bg-emerald-500/15 dark:text-emerald-400"
+                                : st === "out for delivery" ||
+                                  st === "on the way"
+                                ? "bg-[#e8f1ff] text-[#1059f0] dark:bg-blue-500/15 dark:text-blue-400"
+                                : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                            }`}
+                          >
+                            {order.orderStatus || "Assigned"}
+                          </span>
+                        </td>
+                        <td className="py-3 px-2 text-right">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedOrder(order);
+                              setSelectedOrderIdx(idx);
+                            }}
+                            className="text-[#1059f0] dark:text-blue-400 hover:underline font-bold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <span>View</span>
+                            <ArrowRight size={13} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
 
-      {/* PENDING ASSIGNMENTS BANNER (if any) */}
-      {pendingAcceptance && pendingAcceptance.length > 0 && (
-        <div className="dashboard-card p-2.5 border-rose-200 dark:border-rose-900/60 bg-rose-50/30 dark:bg-rose-950/20 mb-0.5">
-          <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-xs bg-rose-500 animate-pulse" />
-              <h4 className="font-bold text-xs text-rose-700 dark:text-rose-400">
-                New Order Assignment ({pendingAcceptance.length})
-              </h4>
+      {/* NAVIGATION MAP MODAL (opened when clicking Navigate) */}
+      {mapModalOpen && (
+        <div className="fixed inset-0 z-[70] flex flex-col bg-white dark:bg-[#080C16] animate-in fade-in duration-150">
+          <div className="h-14 px-4 bg-gradient-to-r from-[#0c45c5] via-[#1554e1] to-[#1e64f2] text-white flex items-center justify-between gap-3 shrink-0 shadow-md">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Navigation size={18} className="shrink-0 fill-current" />
+              <div className="min-w-0 leading-tight">
+                <div className="text-sm font-extrabold truncate">
+                  {currentActiveOrder?.address?.firstName
+                    ? `Navigating to ${currentActiveOrder.address.firstName}`
+                    : "Live Navigation"}
+                </div>
+                <div className="text-[11px] text-white/85 truncate">
+                  {currentActiveOrder
+                    ? formatAddress
+                      ? formatAddress(currentActiveOrder.address)
+                      : currentActiveOrder.address?.city || "Assigned Sector"
+                    : "GPS tracking active"}
+                </div>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMapModalOpen(false);
+                setIsNavigating(false);
+              }}
+              aria-label="Close navigation map"
+              className="h-8 w-8 rounded-[6px] bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center shrink-0 cursor-pointer transition"
+            >
+              <X size={17} />
+            </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {pendingAcceptance.map((order) => (
-              <div key={order._id} className="bg-white dark:bg-slate-900 p-2 rounded-sm border border-rose-100 dark:border-rose-900/40 flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold font-mono text-slate-900 dark:text-white">
-                    #{order._id.slice(-6).toUpperCase()} • ₹{order.amount}
-                  </div>
-                  <div className="text-[11px] text-slate-500 truncate max-w-[200px]">
-                    {order.address?.firstName} • {order.address?.city}
-                  </div>
-                </div>
-                <div className="flex gap-1.5">
-                  <button onClick={() => handleRejectAssignment(order._id)} className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-semibold rounded-xs hover:bg-rose-50 hover:text-rose-600 transition">
-                    Reject
-                  </button>
-                  <button onClick={() => handleAcceptAssignment(order._id)} className="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-semibold rounded-xs hover:bg-emerald-700 transition">
-                    Accept
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 3. MIDDLE SECTION (Left 8-cols: Current Delivery + Map | Right 4-cols: Earnings + Performance + Motivation) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 items-stretch mb-0.5">
-        {/* Left 8 Cols (Current Delivery + Live Tracking Route Map) */}
-        <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-2 items-stretch">
-          
-          {/* Current Delivery Card */}
-          <div className="dashboard-card p-3 flex flex-col justify-between">
-            {currentActiveOrder ? (
-              <>
-                <div>
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 mb-2">
-                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Current Delivery</span>
-                    {displayOrders.length > 0 && (
-                      <div className="flex items-center gap-1 text-xs text-slate-400 font-medium">
-                        <span>#{selectedOrderIdx + 1} of {displayOrders.length}</span>
-                        <button 
-                          onClick={() => {
-                            const nextIdx = (selectedOrderIdx + 1) % displayOrders.length;
-                            setSelectedOrderIdx(nextIdx);
-                            setSelectedOrder(displayOrders[nextIdx]);
-                          }} 
-                          className="p-1 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                          title="Next Delivery"
-                        >
-                          <ArrowRight size={13} />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Order ID & Status Badge */}
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-mono">
-                      #{currentActiveOrder._id ? currentActiveOrder._id.slice(-7).toUpperCase() : ""}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-xs text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                      {currentActiveOrder.orderStatus || "Assigned"}
-                    </span>
-                  </div>
-
-                  {/* Customer Name & Phone icon */}
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
-                      {currentActiveOrder.address?.firstName || "Customer"} {currentActiveOrder.address?.lastName || ""}
-                    </h3>
-                    {currentActiveOrder.address?.phone && (
-                      <button 
-                        onClick={() => {
-                          window.open(`tel:${currentActiveOrder.address.phone}`);
-                        }}
-                        className="h-7 w-7 rounded-xs bg-blue-50 hover:bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 flex items-center justify-center transition cursor-pointer"
-                        title="Call Customer"
-                      >
-                        <Phone size={12} />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Address with Pin */}
-                  <div className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300 mb-2.5">
-                    <MapPin size={13} className="text-blue-500 shrink-0 mt-0.5" />
-                    <span className="leading-snug line-clamp-2">
-                      {formatAddress 
-                        ? formatAddress(currentActiveOrder.address) 
-                        : (currentActiveOrder.address?.street 
-                            ? `${currentActiveOrder.address.street}, ${currentActiveOrder.address.city || ""}` 
-                            : "Delivery destination assigned")}
-                    </span>
-                  </div>
-
-                  {/* Telemetry Metrics */}
-                  <div className="grid grid-cols-3 gap-1.5 py-1.5 px-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-sm mb-2.5 text-center">
-                    <div>
-                      <div className="flex items-center justify-center gap-1 text-slate-700 dark:text-slate-300 text-xs mb-0.5">
-                        <Navigation size={11} className="text-slate-400" />
-                        <span className="font-bold">{currentActiveOrder.distance || "In Zone"}</span>
-                      </div>
-                      <span className="text-[9px] text-slate-400">Zone / Route</span>
-                    </div>
-                    <div className="border-x border-slate-200 dark:border-slate-800">
-                      <div className="flex items-center justify-center gap-1 text-slate-700 dark:text-slate-300 text-xs mb-0.5">
-                        <Clock size={11} className="text-slate-400" />
-                        <span className="font-bold">{currentActiveOrder.orderStatus || "Active"}</span>
-                      </div>
-                      <span className="text-[9px] text-slate-400">Status</span>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-center gap-1 text-slate-700 dark:text-slate-300 text-xs mb-0.5">
-                        <Wallet size={11} className="text-slate-400" />
-                        <span className="font-bold">
-                          {currentActiveOrder.paymentMethod ? currentActiveOrder.paymentMethod.toUpperCase() : "COD"} ₹{currentActiveOrder.amount || 0}
-                        </span>
-                      </div>
-                      <span className="text-[9px] text-slate-400">Payment</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Action Buttons: Navigate, Call, Chat + Primary CTA */}
-                <div className="space-y-2">
-                  <div className="grid grid-cols-3 gap-1.5">
-                    <button
-                      onClick={() => {
-                        setIsNavigating(true);
-                        toast.success("Navigation mode active!");
-                      }}
-                      className="py-1.5 px-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-sm text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer shadow-xs active:scale-95"
-                    >
-                      <Navigation size={12} className="fill-current" />
-                      <span>Navigate</span>
-                    </button>
-                    <button
-                      onClick={() => handleInitiateCall("audio")}
-                      className="py-1.5 px-2.5 bg-blue-50 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-blue-600 dark:text-blue-400 rounded-sm text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer active:scale-95"
-                    >
-                      <Phone size={12} />
-                      <span>Call</span>
-                    </button>
-                    <button
-                      onClick={() => {
-                        setChatModalOpen((prev) => !prev);
-                        setIsChatMinimized(false);
-                      }}
-                      className={`py-1.5 px-2.5 rounded-sm text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer active:scale-95 ${
-                        chatModalOpen && !isChatMinimized
-                          ? "bg-blue-600 text-white shadow-xs"
-                          : "bg-blue-50 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-blue-600 dark:text-blue-400"
-                      }`}
-                    >
-                      <MessageSquare size={12} />
-                      <span>Chat</span>
-                    </button>
-                  </div>
-
-                  {/* Mark as Picked Up / Out for Delivery / Delivered Button */}
-                  <button
-                    onClick={() => {
-                      if (!currentActiveOrder) return;
-                      const st = (currentActiveOrder.orderStatus || "").toLowerCase();
-                      if (st === "assigned" || st === "order placed" || st === "accepted") {
-                        handleStatusChange(currentActiveOrder._id, "Picked Up");
-                        toast.success("Shipment marked as Picked Up!");
-                      } else if (st === "picked up") {
-                        handleStatusChange(currentActiveOrder._id, "Out for Delivery");
-                        toast.success("Shipment is out for delivery!");
-                      } else {
-                        setOtpModalOpen(true);
-                      }
-                    }}
-                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-sm text-xs flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm active:scale-98"
-                  >
-                    <Package size={14} />
-                    <span>
-                      {(currentActiveOrder.orderStatus || "").toLowerCase() === "picked up"
-                        ? "Mark as Out for Delivery"
-                        : (currentActiveOrder.orderStatus || "").toLowerCase() === "out for delivery"
-                        ? "Mark as Delivered (Verify OTP)"
-                        : "Mark as Picked Up"}
-                    </span>
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center p-4 space-y-3">
-                <div className="h-11 w-11 rounded-sm bg-blue-50 dark:bg-slate-800 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                  <Package size={22} />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">No Active Shipments</h4>
-                  <p className="text-[11px] text-slate-400 max-w-[210px] mt-1">
-                    Stay Online to receive direct dispatch assignments, or browse available orders.
-                  </p>
-                </div>
-                <div className="pt-1">
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[10px] font-mono font-medium ${
-                    driver?.isOnline || stats?.isOnline
-                      ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"
-                      : "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200 dark:border-amber-800"
-                  }`}>
-                    <span className={`h-1.5 w-1.5 rounded-full ${driver?.isOnline || stats?.isOnline ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
-                    <span>{driver?.isOnline || stats?.isOnline ? "Duty: ONLINE" : "Duty: OFFLINE"}</span>
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Middle 4 Cols (Live Delivery Route Map - Always Visible) */}
-          <div className="dashboard-card overflow-hidden relative flex flex-col min-h-[350px] justify-between p-0">
-            <DeliveryMap 
+          <div className="flex-1 min-h-0 relative">
+            <DeliveryMap
               nextOrder={currentActiveOrder}
               stats={stats}
               driver={driver}
@@ -1587,252 +2231,10 @@ const MyDeliveriesTab = ({
             />
           </div>
         </div>
+      )}
 
-        {/* Right 4 Cols (Earnings + Performance + Motivation) */}
-        <div className="lg:col-span-4 space-y-2 flex flex-col justify-between">
-          {/* 1. Earnings Card */}
-          <div className="dashboard-card p-3">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Earnings</span>
-              <button onClick={() => setStatusFilter("All")} className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer">
-                <span>View Details</span>
-                <ChevronRight size={13} />
-              </button>
-            </div>
-
-            {/* Tabs pill */}
-            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-xs mb-2 text-xs">
-              {["Today", "This Week", "This Month"].map(tab => (
-                <button
-                  key={tab}
-                  onClick={() => setEarningsTab(tab)}
-                  className={`flex-1 py-1 rounded-xs text-xs font-medium transition cursor-pointer ${
-                    earningsTab === tab 
-                      ? "bg-blue-600 text-white shadow-xs" 
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
-
-            {/* Big value + percentage */}
-            <div className="flex items-baseline justify-between mb-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-              <div>
-                <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                  ₹{displayedEarnings.toLocaleString()}
-                </span>
-                <p className="text-[10px] text-slate-400 font-medium">
-                  {earningsTab === "Today" ? "Today's Earnings" : `${earningsTab} Total`}
-                </p>
-              </div>
-              <span className="px-1.5 py-0.5 rounded-xs text-[10px] font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 font-mono flex items-center gap-0.5">
-                <span>{deliveredCount}</span>
-                <span className="font-normal text-slate-400 ml-0.5">completed</span>
-              </span>
-            </div>
-
-            {/* Breakdown items */}
-            <div className="space-y-1.5 text-xs">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                <span>Base Payout</span>
-                <span className="font-bold text-slate-900 dark:text-white">₹{displayedEarnings.toLocaleString()}</span>
-              </div>
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                <span>COD Cash Collected</span>
-                <span className="font-bold text-slate-900 dark:text-white">₹{(stats?.cashCollected || 0).toLocaleString()}</span>
-              </div>
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                <span>Completed Orders</span>
-                <span className="font-bold text-slate-900 dark:text-white">{deliveredCount} packages</span>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. Performance Card */}
-          <div className="dashboard-card p-3">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Performance</span>
-              <select 
-                value={performanceTimeframe}
-                onChange={(e) => setPerformanceTimeframe(e.target.value)}
-                className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xs px-2 py-0.5 text-slate-600 dark:text-slate-300 outline-none cursor-pointer"
-              >
-                <option value="This Week">This Week</option>
-                <option value="Last Week">Last Week</option>
-                <option value="This Month">This Month</option>
-              </select>
-            </div>
-
-            {/* 2x2 stats */}
-            <div className="grid grid-cols-2 gap-2 mb-2">
-              <div>
-                <span className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                  {totalAssignedCount > 0 ? `${((deliveredCount / totalAssignedCount) * 100).toFixed(0)}%` : (deliveredCount > 0 ? "100%" : "—")}
-                </span>
-                <p className="text-[10px] text-slate-400">Delivery Success</p>
-              </div>
-              <div>
-                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-1 font-mono">
-                  <span>{driver?.rating ? Number(driver.rating).toFixed(1) : "5.0"}</span>
-                  <Star size={11} className="fill-amber-400 text-amber-400" />
-                </span>
-                <p className="text-[10px] text-slate-400">Customer Rating</p>
-              </div>
-              <div>
-                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-mono">
-                  {pendingCount}
-                </span>
-                <p className="text-[10px] text-slate-400">Pending Tasks</p>
-              </div>
-              <div>
-                <span className={`text-sm sm:text-base font-bold font-mono ${driver?.isOnline || stats?.isOnline ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500"}`}>
-                  {driver?.isOnline || stats?.isOnline ? "Online" : "Offline"}
-                </span>
-                <p className="text-[10px] text-slate-400">Duty Status</p>
-              </div>
-            </div>
-
-            {/* Bar chart */}
-            <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-end justify-between gap-1.5 h-14 px-1 pt-1">
-                {weeklyPerformanceData.map((bar) => (
-                  <div key={bar.day} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                    <div 
-                      className={`w-full rounded-t-xs transition-all duration-300 ${
-                        bar.isToday ? "bg-blue-600" : "bg-blue-200 dark:bg-blue-900/60 hover:bg-blue-400"
-                      }`}
-                      style={{ height: `${bar.val > 0 ? Math.max((bar.val / maxWeeklyVal) * 100, 16) : 8}%` }}
-                      title={`${bar.day}: ${bar.val} completed`}
-                    />
-                    <span className={`text-[9px] font-medium ${bar.isToday ? "text-blue-600 dark:text-blue-400 font-bold" : "text-slate-400"}`}>
-                      {bar.day}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Motivation Card */}
-          <div className="dashboard-card p-2.5 bg-gradient-to-r from-amber-500/10 to-orange-500/5 dark:from-amber-950/20 dark:to-orange-950/10 border-amber-200/60 dark:border-amber-900/40 flex items-center justify-between cursor-pointer hover:opacity-90 transition">
-            <div className="flex items-center gap-2.5">
-              <div className="h-7 w-7 rounded-xs bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs text-xs">
-                🏆
-              </div>
-              <div>
-                <h5 className="text-xs font-bold text-slate-900 dark:text-white leading-none">Keep going!</h5>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">You're making a difference</p>
-              </div>
-            </div>
-            <ArrowRight size={13} className="text-slate-400" />
-          </div>
-        </div>
-      </div>
-
-      {/* 4. TODAY'S DELIVERIES TABLE (matching reference image) */}
-      <div className="dashboard-card p-3">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Today's Deliveries</h3>
-          <button 
-            onClick={() => setStatusFilter("All")}
-            className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
-          >
-            <span>View All</span>
-            <ArrowRight size={12} />
-          </button>
-        </div>
-
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 font-medium">
-                <th className="pb-1.5 font-medium">#</th>
-                <th className="pb-1.5 font-medium">Customer</th>
-                <th className="pb-1.5 font-medium">Area</th>
-                <th className="pb-1.5 font-medium">Distance</th>
-                <th className="pb-1.5 font-medium">Payment</th>
-                <th className="pb-1.5 font-medium">Status</th>
-                <th className="pb-1.5 font-medium text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              {displayOrders.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400">
-                    <Package size={22} className="mx-auto mb-1.5 opacity-40 text-slate-400" />
-                    <p className="font-semibold text-xs text-slate-700 dark:text-slate-300">No deliveries found</p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">Assigned and completed packages for today will be listed here.</p>
-                  </td>
-                </tr>
-              ) : (
-                displayOrders.map((order, idx) => {
-                  const st = (order.orderStatus || "").toLowerCase();
-                  const isSelected = currentActiveOrder && currentActiveOrder._id === order._id;
-
-                  return (
-                    <tr 
-                      key={order._id || idx} 
-                      onClick={() => {
-                        setSelectedOrder(order);
-                        setSelectedOrderIdx(idx);
-                      }}
-                      className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition cursor-pointer ${isSelected ? "bg-blue-50/40 dark:bg-blue-950/20" : ""}`}
-                    >
-                      <td className="py-2 font-bold text-slate-900 dark:text-white font-mono">
-                        #{order._id ? order._id.slice(-7).toUpperCase() : ""}
-                      </td>
-                      <td className="py-2 font-medium text-slate-800 dark:text-slate-200">
-                        {order.address?.firstName || "Customer"} {order.address?.lastName || ""}
-                      </td>
-                      <td className="py-2 text-slate-600 dark:text-slate-400">
-                        {order.address?.city || order.address?.street || "Assigned Sector"}
-                      </td>
-                      <td className="py-2 text-slate-600 dark:text-slate-400 font-medium">
-                        {order.distance || "In Zone"}
-                      </td>
-                      <td className="py-2 font-medium text-slate-800 dark:text-slate-200">
-                        {order.paymentMethod?.toLowerCase() === "cod" ? `COD ₹${order.amount || 0}` : `Paid ₹${order.amount || 0}`}
-                      </td>
-                      <td className="py-2">
-                        <span className={`px-2 py-0.5 rounded-xs text-[10px] font-medium inline-block ${
-                          st === "delivered" 
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800"
-                            : st === "picked up"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800"
-                            : st === "out for delivery" || st === "on the way"
-                            ? "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-800"
-                            : "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800"
-                        }`}>
-                          {order.orderStatus || "Assigned"}
-                        </span>
-                      </td>
-                      <td className="py-2 text-right">
-                        <button 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedOrder(order);
-                            setSelectedOrderIdx(idx);
-                          }}
-                          className="text-blue-600 dark:text-blue-400 hover:text-blue-800 font-medium inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <span>View</span>
-                          <ArrowRight size={12} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* SECTION 8: QUICK ACTION CENTER (Sharp industrial floating trigger in bottom-right corner) */}
-      <div className="fixed bottom-6 right-6 z-40">
+      {/* QUICK ACTION CENTER (desktop floating trigger; hidden on mobile to keep map spotless) */}
+      <div className="hidden lg:block fixed bottom-6 right-6 z-40">
         <button
           onClick={() => setActiveActionsOpen(!activeActionsOpen)}
           className="h-11 w-11 rounded-sm bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white flex items-center justify-center shadow-xl border border-slate-700 dark:border-blue-400 transition-all duration-150 cursor-pointer relative"
@@ -2113,73 +2515,74 @@ const MyDeliveriesTab = ({
         </div>
       )}
 
-      {/* 5. Non-Modal Floating Docked Customer Chat Widget (Corner Docked, Never a Blocking Popup) */}
+      {/* 5. Full-Screen Customer Chat Modal (matches Navigation Map modal) */}
       {chatModalOpen && currentActiveOrder && !isChatMinimized && (
-        <div className="fixed bottom-4 right-4 z-50 w-80 sm:w-88 md:w-92 max-w-[calc(100vw-2rem)] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-150">
-          {/* Header */}
-          <div className="bg-slate-900 px-3 py-2 text-slate-100 dark:text-white flex justify-between items-center shrink-0 border-b border-slate-800">
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <div className="h-7 w-7 rounded-xs bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xs uppercase font-mono">
+        <div
+          className="fixed inset-0 z-[70] flex flex-col bg-[#edf3fc] dark:bg-[#080C16] animate-in fade-in duration-150"
+          style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+        >
+          {/* Header (exact match with Navigation Map header) */}
+          <div className="h-14 px-4 bg-gradient-to-r from-[#0c45c5] via-[#1554e1] to-[#1e64f2] text-white flex items-center justify-between gap-3 shrink-0 shadow-md">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative shrink-0">
+                <div className="h-9 w-9 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center font-extrabold text-sm uppercase">
                   {currentActiveOrder.address?.firstName?.charAt(0) || "C"}
                 </div>
-                <span className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-xs border border-slate-900 ${partnerOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-400"}`} />
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#1554e1] ${
+                    partnerOnline ? "bg-emerald-400" : "bg-slate-300"
+                  }`}
+                />
               </div>
-              <div>
-                <h4 className="text-xs font-bold text-white flex items-center gap-1.5 leading-none">
-                  <span>{currentActiveOrder.address?.firstName} {currentActiveOrder.address?.lastName || ""}</span>
-                  <span className={`text-[9px] font-mono ${partnerOnline ? "text-emerald-400" : "text-slate-400"}`}>
-                    {partnerOnline ? "• ONLINE" : "• OFFLINE"}
-                  </span>
+              <div className="min-w-0 leading-tight">
+                <h4 className="text-sm font-extrabold text-white truncate capitalize">
+                  {currentActiveOrder.address?.firstName}{" "}
+                  {currentActiveOrder.address?.lastName || ""}
                 </h4>
-                <p className="text-[9px] text-slate-400 font-mono mt-0.5">
-                  Order #{currentActiveOrder._id ? currentActiveOrder._id.slice(-7).toUpperCase() : ""} • Direct Chat
+                <p className="text-[11.5px] text-white/85 truncate tabular-nums">
+                  {partnerOnline ? "Online" : "Offline"} &bull; Order #
+                  {currentActiveOrder._id
+                    ? currentActiveOrder._id.slice(-7).toUpperCase()
+                    : ""}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => handleInitiateCall("audio")}
-                className="p-1.5 hover:bg-slate-800 text-slate-300 rounded-xs text-xs transition cursor-pointer"
+                className="h-8 w-8 rounded-[6px] bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center cursor-pointer transition"
                 title="Voice Call"
               >
-                <Phone size={13} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsChatMinimized(true)}
-                className="p-1.5 hover:bg-slate-800 text-slate-300 rounded-xs text-xs transition cursor-pointer"
-                title="Minimize Chat"
-              >
-                <Minus size={13} />
+                <Phone size={15} />
               </button>
               <button
                 type="button"
                 onClick={() => setChatModalOpen(false)}
-                className="p-1.5 hover:bg-slate-800 text-slate-300 rounded-xs text-xs transition cursor-pointer"
+                aria-label="Close chat"
+                className="h-8 w-8 rounded-[6px] bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center cursor-pointer transition"
                 title="Close Chat"
               >
-                <X size={13} />
+                <X size={17} />
               </button>
             </div>
           </div>
 
           {/* Quick Courier Response Chips */}
-          <div className="px-2 py-1.5 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <div className="px-3 py-2 bg-white dark:bg-[#0D1322] border-b border-slate-200/80 dark:border-white/[0.08] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
             {[
-              "🛵 I've arrived",
-              "📍 At the gate",
-              "⏳ 2 mins away",
-              "📦 Left at door",
-              "📞 Please call back"
+              "I've arrived",
+              "At the gate",
+              "2 mins away",
+              "Left at door",
+              "Please call back"
             ].map((chip, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => setNewChatMessage(chip)}
-                className="px-2 py-0.5 whitespace-nowrap bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-700 dark:text-slate-300 rounded-xs font-medium transition cursor-pointer shrink-0"
+                className="px-3 py-1.5 whitespace-nowrap bg-[#eff4fb] dark:bg-white/[0.06] hover:bg-[#e1ecfb] dark:hover:bg-white/[0.12] text-[12.5px] text-slate-700 dark:text-slate-200 rounded-[6px] font-semibold transition cursor-pointer shrink-0"
               >
                 {chip}
               </button>
@@ -2187,56 +2590,106 @@ const MyDeliveriesTab = ({
           </div>
 
           {/* Message History Scroll Area */}
-          <div 
+          <div
             ref={messagesContainerRef}
-            className="h-64 sm:h-72 overflow-y-auto p-3 space-y-2 bg-slate-50/60 dark:bg-slate-950/40 custom-scrollbar text-xs"
+            className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-3 custom-scrollbar text-sm"
           >
             {chatMessages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full py-6 text-center text-slate-400">
-                <MessageSquare size={22} className="text-slate-300 dark:text-slate-600 mb-1" />
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Customer Delivery Chat</p>
-                <p className="text-[10px] text-slate-400 max-w-[200px] mt-0.5">Send a quick message or share your live coordinates with the customer.</p>
+              <div className="flex flex-col items-center justify-center h-full py-10 text-center text-slate-400">
+                <MessageSquare
+                  size={28}
+                  className="text-slate-300 dark:text-slate-600 mb-2"
+                />
+                <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                  Start the conversation
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[240px] mt-1">
+                  Send a quick update or share your live location with the customer.
+                </p>
               </div>
             ) : (
               chatMessages.map((msg, i) => {
                 const myId = getUserIdFromToken(token);
                 const isMe = myId && String(msg.senderId) === String(myId);
-                const timeStr = msg.createdAt 
-                  ? new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
-                  : (msg.time || "");
+                const timeStr = msg.createdAt
+                  ? new Date(msg.createdAt).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : msg.time || "";
                 const msgText = msg.message || msg.text || "";
                 const isLocationMsg = msgText.startsWith("[Location]");
 
                 if (isLocationMsg) {
                   const url = msgText.replace("[Location] ", "");
                   return (
-                    <div key={msg._id || i} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
-                      <div className={`p-2 rounded-xs max-w-[85%] text-xs font-medium border ${isMe ? "bg-slate-900 text-white border-slate-800" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200"}`}>
-                        <div className="flex items-center gap-1.5 mb-1.5">
-                          <MapPin size={12} className="text-blue-500" />
-                          <span className="text-[10px] font-bold">Shared Location</span>
+                    <div
+                      key={msg._id || i}
+                      className={`flex flex-col ${
+                        isMe ? "items-end" : "items-start"
+                      }`}
+                    >
+                      <div
+                        className={`p-3 rounded-[8px] max-w-[82%] text-sm font-medium border ${
+                          isMe
+                            ? "bg-[#1059f0] text-white border-[#0e4cd0]"
+                            : "bg-white dark:bg-[#111726] border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-100"
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 mb-2">
+                          <MapPin
+                            size={14}
+                            className={isMe ? "text-sky-200" : "text-blue-600"}
+                          />
+                          <span className="text-xs font-bold">
+                            Shared Location
+                          </span>
                         </div>
-                        <a href={url} target="_blank" rel="noopener noreferrer" className="block text-center py-1 px-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xs text-[10px] font-bold">
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`block text-center py-1.5 px-3 rounded-[6px] text-xs font-bold ${
+                            isMe
+                              ? "bg-white text-[#1059f0]"
+                              : "bg-[#1059f0] text-white"
+                          }`}
+                        >
                           Open in Maps
                         </a>
                       </div>
-                      <span className="text-[9px] text-slate-400 mt-0.5 font-mono">{timeStr}</span>
+                      <span className="text-[10.5px] text-slate-400 mt-1 tabular-nums">
+                        {timeStr}
+                      </span>
                     </div>
                   );
                 }
 
                 return (
-                  <div key={msg._id || i} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
-                    <div className={`p-2 rounded-xs max-w-[85%] text-xs leading-relaxed ${isMe ? "bg-blue-600 text-white shadow-xs" : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200"}`}>
+                  <div
+                    key={msg._id || i}
+                    className={`flex flex-col ${
+                      isMe ? "items-end" : "items-start"
+                    }`}
+                  >
+                    <div
+                      className={`px-3.5 py-2.5 rounded-[8px] max-w-[82%] text-[14px] leading-relaxed shadow-xs ${
+                        isMe
+                          ? "bg-[#1059f0] text-white"
+                          : "bg-white dark:bg-[#111726] border border-slate-200/70 dark:border-white/[0.08] text-slate-800 dark:text-slate-100"
+                      }`}
+                    >
                       {msgText}
                     </div>
-                    <span className="text-[9px] text-slate-400 mt-0.5 font-mono">{timeStr}</span>
+                    <span className="text-[10.5px] text-slate-400 mt-1 tabular-nums">
+                      {timeStr}
+                    </span>
                   </div>
                 );
               })
             )}
             {partnerTyping && (
-              <div className="flex items-center gap-1 text-[10px] text-blue-500 italic">
+              <div className="flex items-center gap-1 text-xs text-[#1059f0] dark:text-blue-400 font-medium">
                 <span className="animate-pulse">Customer is typing...</span>
               </div>
             )}
@@ -2244,30 +2697,33 @@ const MyDeliveriesTab = ({
           </div>
 
           {/* Input Bar */}
-          <div className="p-2 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 shrink-0">
-            <form onSubmit={handleSendMessage} className="flex items-center gap-1.5">
+          <div className="p-3 bg-white dark:bg-[#0D1322] border-t border-slate-200/80 dark:border-white/[0.08] shrink-0">
+            <form
+              onSubmit={handleSendMessage}
+              className="flex items-center gap-2 max-w-3xl mx-auto"
+            >
               <button
                 type="button"
                 onClick={handleShareLocation}
                 title="Share GPS Location"
-                className="h-7 w-7 rounded-xs bg-slate-50 hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:text-blue-600 cursor-pointer shrink-0 transition"
+                className="h-10 w-10 rounded-[6px] bg-[#eff4fb] hover:bg-[#e1ecfb] dark:bg-white/[0.06] dark:hover:bg-white/[0.1] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#1059f0] cursor-pointer shrink-0 transition"
               >
-                <MapPin size={12} />
+                <MapPin size={17} />
               </button>
               <input
                 type="text"
                 placeholder="Type your message..."
                 value={newChatMessage}
                 onChange={handleInputChange}
-                className="flex-1 px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 rounded-xs outline-none text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:border-blue-500 transition"
+                className="flex-1 h-10 px-3.5 text-sm border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#080C16] rounded-[6px] outline-none text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1059f0] dark:focus:border-blue-400 transition"
               />
               <button
                 type="submit"
                 disabled={!newChatMessage.trim()}
-                className="h-7 px-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xs text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer shrink-0 transition shadow-xs active:scale-95"
+                className="h-10 px-4 bg-[#1059f0] hover:bg-[#0e4cd0] disabled:opacity-40 text-white rounded-[6px] text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition shadow-sm active:scale-95"
               >
-                <Send size={11} />
-                <span>Send</span>
+                <Send size={15} />
+                <span className="hidden sm:inline">Send</span>
               </button>
             </form>
           </div>
@@ -2279,7 +2735,7 @@ const MyDeliveriesTab = ({
         <button
           type="button"
           onClick={() => setIsChatMinimized(false)}
-          className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-sm shadow-xl font-medium text-xs cursor-pointer active:scale-95 transition"
+          className="fixed bottom-20 right-4 lg:bottom-4 lg:right-4 z-50 flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-sm shadow-xl font-medium text-xs cursor-pointer active:scale-95 transition"
         >
           <MessageSquare size={13} />
           <span>Chat ({currentActiveOrder.address?.firstName || "Customer"})</span>

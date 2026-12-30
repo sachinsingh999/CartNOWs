@@ -1,12 +1,10 @@
 import React, { useState } from "react";
-import { 
-  Inbox, DollarSign, Clock, MapPin, Package, ArrowRight, Activity, Loader2, CheckCircle2, Zap, Sparkles
-} from "lucide-react";
+import { Inbox, MapPin, Package, ArrowRight, Loader2 } from "lucide-react";
 
 const AvailablePoolTab = ({
   filteredAvailableOrders,
   claimOrderHandler,
-  driver
+  driver,
 }) => {
   const [claimingId, setClaimingId] = useState(null);
   const [filterType, setFilterType] = useState("all");
@@ -20,188 +18,182 @@ const AvailablePoolTab = ({
     }
   };
 
-  const totalPoolAmount = filteredAvailableOrders.reduce((sum, order) => sum + (order.amount || 0), 0);
+  const totalPoolAmount = filteredAvailableOrders.reduce(
+    (sum, order) => sum + (order.amount || 0),
+    0
+  );
 
-  const formatCommission = (amount) => {
-    if (!amount && amount !== 0) return "₹0.00";
-    return `₹${parseFloat(amount.toFixed(2)).toLocaleString("en-IN")}`;
+  const formatAmount = (amount) => {
+    if (!amount && amount !== 0) return "₹0";
+    return `₹${Number(amount).toLocaleString("en-IN", {
+      maximumFractionDigits: 2,
+    })}`;
   };
 
   const displayedOrders = filteredAvailableOrders.filter((order) => {
     if (filterType === "high_payout") return (order.amount || 0) >= 150;
-    if (filterType === "cod") return (order.paymentMethod || "").toLowerCase() === "cod";
-    if (filterType === "prepaid") return (order.paymentMethod || "").toLowerCase() !== "cod";
+    if (filterType === "cod")
+      return (order.paymentMethod || "").toLowerCase() === "cod";
+    if (filterType === "prepaid")
+      return (order.paymentMethod || "").toLowerCase() !== "cod";
     return true;
   });
 
+  const filters = [
+    { id: "all", label: "All" },
+    { id: "high_payout", label: "₹150+" },
+    { id: "prepaid", label: "Prepaid" },
+    { id: "cod", label: "COD" },
+  ];
+
   return (
-    <div className="space-y-3.5 text-slate-800 dark:text-slate-200">
-      
-      {/* Top Header Card */}
-      <div className="glass-panel-elevated rounded-md p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border border-slate-200 dark:border-slate-800 border-t-2 border-t-amber-500">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-sm bg-amber-500/10 text-amber-500 flex items-center justify-center border border-amber-500/20">
-              <Zap size={15} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight">
-                  Available Shipment Pool
-                </h2>
-                <span className="px-2 py-0.5 rounded-sm text-[8px] font-mono font-bold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                  {driver?.deliveryZone || "Sector Pool"}
-                </span>
+    <div className="px-3 py-3 lg:p-0 space-y-3 text-slate-800 dark:text-slate-200">
+      {/* Header & Summary */}
+      <div className="p-4 bg-white dark:bg-[#111726] rounded-[8px] shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Available Pool
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+              <MapPin size={12} className="text-blue-600 dark:text-cyan-400" />
+              <span>{driver?.deliveryZone || "Registered Sector"}</span>
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 divide-x divide-slate-200 dark:divide-white/[0.08] sm:w-auto w-full pt-2 sm:pt-0 border-t border-slate-100 dark:border-white/[0.06] sm:border-t-0">
+            <div className="pr-4 sm:text-right">
+              <div className="text-base font-extrabold text-slate-900 dark:text-white font-mono leading-tight">
+                {filteredAvailableOrders.length}
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                Review unassigned packages and instant-claim orders in your registered zone.
-              </p>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Available
+              </div>
             </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="glass-card px-3 py-1.5 rounded-sm text-left border border-slate-200 dark:border-slate-800">
-            <span className="text-[8px] font-mono font-bold text-slate-400 uppercase tracking-widest block">Available</span>
-            <span className="text-xs font-mono font-bold text-slate-900 dark:text-white">
-              {filteredAvailableOrders.length} Shipments
-            </span>
-          </div>
-
-          <div className="glass-card px-3 py-1.5 rounded-sm text-left border border-emerald-500/25 bg-emerald-500/5">
-            <span className="text-[8px] font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block">Total Payout</span>
-            <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-              {formatCommission(totalPoolAmount)}
-            </span>
+            <div className="pl-4 sm:text-right">
+              <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 font-mono leading-tight">
+                {formatAmount(totalPoolAmount)}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Pool Value
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 dark:border-slate-800 pb-2.5">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          {[
-            { id: "all", label: "All Packages" },
-            { id: "high_payout", label: "High Bounty (₹150+)" },
-            { id: "prepaid", label: "Prepaid Online" },
-            { id: "cod", label: "Cash on Delivery" }
-          ].map((f) => (
-            <button
-              key={f.id}
-              onClick={() => setFilterType(f.id)}
-              className={`px-3 py-1 rounded-sm text-[10px] font-mono font-bold tracking-wide transition cursor-pointer whitespace-nowrap active:scale-98 ${
-                filterType === f.id
-                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border border-transparent shadow-xs"
-                  : "glass-card text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+      <div className="flex items-center justify-between gap-3 px-0.5">
+        <div className="inline-flex items-center gap-1 bg-white dark:bg-[#111726] p-1 rounded-[6px] shadow-xs border border-slate-100 dark:border-white/[0.07] overflow-x-auto no-scrollbar">
+          {filters.map((f) => {
+            const active = filterType === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFilterType(f.id)}
+                className={`px-3.5 py-1.5 rounded-[6px] text-[11.5px] font-bold whitespace-nowrap transition cursor-pointer ${
+                  active
+                    ? "bg-[#1059f0] text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
         </div>
 
-        <span className="text-[10px] font-mono text-slate-400 font-bold uppercase tracking-wider">
-          {displayedOrders.length} packages ready
+        <span className="text-[11px] text-slate-500 font-semibold tabular-nums shrink-0">
+          {displayedOrders.length} ready
         </span>
       </div>
 
-      {/* Orders Grid */}
+      {/* Orders List / Grid */}
       {displayedOrders.length === 0 ? (
-        <div className="rounded-md glass-panel-elevated py-12 px-4 text-center flex flex-col items-center justify-center gap-2 border border-slate-200 dark:border-slate-800">
-          <div className="h-10 w-10 rounded-sm bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-400">
-            <Inbox size={20} />
-          </div>
-          <p className="font-bold text-xs text-slate-800 dark:text-slate-200 uppercase tracking-wide font-mono">Shipment Pool Idle</p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">
-            All orders in your zone are currently assigned. Stay on duty; new assignments broadcast instantly.
+        <div className="py-14 px-4 text-center flex flex-col items-center gap-2 rounded-[8px] bg-white dark:bg-[#111726] shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07]">
+          <Inbox size={26} className="text-slate-300 dark:text-slate-600" />
+          <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+            No unassigned orders
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
+            New deliveries in your zone will appear here as soon as they drop.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-2.5">
           {displayedOrders.map((order) => {
             const isClaimingThis = claimingId === order._id;
             const itemsList = order.items || order.orderItems || [];
-            const isHighBounty = (order.amount || 0) >= 150;
+            const isCod = (order.paymentMethod || "").toLowerCase() === "cod";
 
             return (
               <div
                 key={order._id}
-                className="glass-panel-elevated rounded-md p-3.5 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col justify-between gap-3 relative overflow-hidden border border-slate-200 dark:border-slate-800 border-t-2 border-t-blue-500"
+                className="p-4 bg-white dark:bg-[#111726] rounded-[8px] shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07] flex flex-col justify-between gap-3"
               >
-                {/* High bounty accent ribbon */}
-                {isHighBounty && (
-                  <div className="absolute top-0 right-0 bg-amber-500/15 border-b border-l border-amber-500/30 px-2 py-0.5 text-[8px] font-mono font-bold uppercase text-amber-500 tracking-wider flex items-center gap-1 rounded-bl-sm">
-                    <Sparkles size={9} />
-                    High Bounty
-                  </div>
-                )}
-
-                <div className="space-y-2.5">
-                  {/* Top: ID & Payment Method */}
-                  <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800/80">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
-                        #{order._id.slice(-6).toUpperCase()}
-                      </span>
-                    </div>
-                    <span className="text-[8px] font-mono font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                      {order.paymentMethod}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">
+                      #{order._id.slice(-6).toUpperCase()}
+                    </span>
+                    <span className="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-300">
+                      {isCod ? "COD" : "Prepaid"}
                     </span>
                   </div>
 
-                  {/* Destination */}
-                  <div className="flex items-start gap-2 text-xs">
-                    <div className="h-6 w-6 rounded-sm bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0 mt-0.5">
-                      <MapPin size={11} />
-                    </div>
-                    <div>
-                      <span className="text-[8px] font-mono font-bold text-slate-400 uppercase tracking-wider block">Destination</span>
-                      <p className="text-slate-800 dark:text-slate-200 font-bold leading-snug text-[11px]">
-                        {order.address?.street ? `${order.address.street}, ` : ""}
-                        {order.address?.city || "Sector Area"}
-                      </p>
-                    </div>
+                  <div className="flex items-start gap-2">
+                    <MapPin
+                      size={14}
+                      className="text-blue-600 dark:text-cyan-400 shrink-0 mt-0.5"
+                    />
+                    <p className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                      {order.address?.street ? `${order.address.street}, ` : ""}
+                      {order.address?.city || "Sector Area"}
+                    </p>
                   </div>
 
-                  {/* Cargo */}
-                  <div className="flex items-start gap-2 text-xs">
-                    <div className="h-6 w-6 rounded-sm bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0 mt-0.5">
-                      <Package size={11} />
-                    </div>
-                    <div>
-                      <span className="text-[8px] font-mono font-bold text-slate-400 uppercase tracking-wider block">Cargo Contents</span>
-                      <p className="text-slate-600 dark:text-slate-400 leading-snug font-medium text-[11px] line-clamp-1">
-                        {itemsList.length > 0
-                          ? itemsList.map((i) => `${i.name || i.productName || "Item"} (x${i.quantity || i.qty || 1})`).join(", ")
-                          : "Standard Express Parcel"}
-                      </p>
-                    </div>
+                  <div className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <Package size={13} className="shrink-0 mt-0.5" />
+                    <p className="line-clamp-1">
+                      {itemsList.length > 0
+                        ? itemsList
+                            .map(
+                              (i) =>
+                                `${i.name || i.productName || "Item"} ×${
+                                  i.quantity || i.qty || 1
+                                }`
+                            )
+                            .join(", ")
+                        : "Standard parcel"}
+                    </p>
                   </div>
                 </div>
 
-                {/* Bottom Action Footer */}
-                <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
                   <div>
-                    <span className="text-[8px] font-mono font-bold text-slate-400 uppercase tracking-widest block">Payout</span>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white font-mono">
-                      {formatCommission(order.amount)}
+                    <span className="text-[10px] text-slate-400 block">
+                      Payout
+                    </span>
+                    <span className="text-base font-extrabold font-mono text-slate-900 dark:text-white">
+                      {formatAmount(order.amount)}
                     </span>
                   </div>
 
                   <button
                     disabled={claimingId !== null}
                     onClick={() => handleClaim(order._id)}
-                    className="bg-blue-600 hover:bg-blue-500 text-white rounded-sm px-3.5 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider transition active:scale-98 cursor-pointer disabled:opacity-60 flex items-center gap-1.5 shadow-xs border border-blue-400/30"
+                    className="bg-blue-600 hover:bg-blue-700 text-white rounded-[4px] px-4 py-2 text-xs font-bold transition active:scale-95 cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
                   >
                     {isClaimingThis ? (
                       <>
-                        <Loader2 size={11} className="animate-spin" />
-                        <span>Claiming...</span>
+                        <Loader2 size={13} className="animate-spin" />
+                        <span>Claiming</span>
                       </>
                     ) : (
                       <>
-                        <span>Claim Job</span>
-                        <ArrowRight size={11} />
+                        <span>Claim</span>
+                        <ArrowRight size={13} />
                       </>
                     )}
                   </button>

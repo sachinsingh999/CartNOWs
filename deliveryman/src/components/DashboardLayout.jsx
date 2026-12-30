@@ -189,7 +189,7 @@ const DashboardLayout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#080C16] text-slate-800 dark:text-slate-100 flex transition-colors duration-300">
+    <div className="min-h-screen bg-[#edf3fc] dark:bg-[#080C16] text-slate-800 dark:text-slate-100 flex transition-colors duration-300">
       
       {/* Left Sidebar Navigation */}
       <Sidebar
@@ -237,8 +237,8 @@ const DashboardLayout = () => {
         />
 
         {/* Dynamic Routed Page Content */}
-        <main className="flex-1 p-2 sm:p-3 lg:p-3">
-          <div className="mx-auto max-w-[1700px]">
+        <main className="flex-1 p-0 pb-22 lg:p-6 lg:pb-8">
+          <div className="mx-auto max-w-[1440px]">
             <Outlet context={dashboardProps} />
           </div>
         </main>

@@ -1,194 +1,201 @@
 import React from "react";
-import { 
-  PlusCircle, FileText, Send, ShieldCheck, MessageSquare, ArrowRight, LifeBuoy, Sparkles, AlertCircle
-} from "lucide-react";
+import { Send, ShieldCheck, MessageSquare } from "lucide-react";
 
 const ComplaintsTab = ({
   filteredComplaints,
   complaintForm,
   setComplaintForm,
-  handleComplaintSubmit
+  handleComplaintSubmit,
 }) => {
   const quickIssuePresets = [
-    { category: "Customer Dispute", subject: "Customer unavailable / unreachable" },
-    { category: "Payment Issue", subject: "Cash on delivery amount mismatch" },
-    { category: "App Glitch", subject: "GPS route coordinates pin mismatch" },
-    { category: "Other", subject: "Vehicle issue / Traffic delay" }
+    { category: "Customer Dispute", subject: "Customer unavailable" },
+    { category: "Payment Issue", subject: "COD amount mismatch" },
+    { category: "App Glitch", subject: "Wrong map pin" },
+    { category: "Other", subject: "Vehicle or traffic delay" },
   ];
 
+  const surfaceCls =
+    "p-4 bg-white dark:bg-[#111726] rounded-[8px] shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07]";
+
   return (
-    <div className="space-y-3.5 text-slate-800 dark:text-slate-200">
-      
-      {/* Top Header Card */}
-      <div className="glass-panel-elevated rounded-md p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border border-slate-200 dark:border-slate-800 border-t-2 border-t-rose-500">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-sm bg-rose-500/10 text-rose-500 flex items-center justify-center border border-rose-500/20">
-              <LifeBuoy size={15} />
+    <div className="px-3 py-3 lg:p-0 space-y-3 text-slate-800 dark:text-slate-200">
+      {/* Header */}
+      <div className={surfaceCls}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Support
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Report delivery issues directly to dispatch
+            </p>
+          </div>
+          <div className="text-right">
+            <div className="text-base font-extrabold text-slate-900 dark:text-white font-mono leading-tight">
+              {filteredComplaints.length}
             </div>
-            <div>
-              <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight">
-                Courier Incident & Support Center
-              </h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                Log customer disputes, COD cash discrepancies, or route issues directly to shift dispatch.
-              </p>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              Tickets
             </div>
           </div>
-        </div>
-
-        <div className="glass-card px-3 py-1.5 rounded-sm text-left border border-slate-200 dark:border-slate-800 shrink-0">
-          <span className="text-[8px] font-mono font-bold text-slate-400 uppercase tracking-widest block">Logged Tickets</span>
-          <span className="text-xs font-mono font-bold text-slate-900 dark:text-white">
-            {filteredComplaints.length} Records
-          </span>
         </div>
       </div>
 
-      {/* Main Grid: Form on Left, List on Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-        
-        {/* Left 5 Cols: Form */}
-        <div className="lg:col-span-5 glass-panel-elevated rounded-md p-4 shadow-sm space-y-3 border border-slate-200 dark:border-slate-800 border-t-2 border-t-blue-500">
-          <div className="pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
-            <h3 className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-1.5 uppercase font-mono">
-              <AlertCircle size={13} className="text-blue-500" />
-              <span>Create Dispatch Ticket</span>
+      {/* Main Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+        {/* Form */}
+        <div className={`lg:col-span-5 ${surfaceCls} space-y-3.5`}>
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              New Ticket
             </h3>
-            <p className="text-[9px] text-slate-400 font-medium mt-0.5">Average dispatch response time ~10 mins</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Typical reply in ~10 minutes
+            </p>
           </div>
 
-          {/* Quick Issue Templates */}
-          <div className="space-y-1">
-            <label className="text-[8px] font-mono font-bold uppercase text-slate-400 tracking-widest block">
-              Quick Incident Presets
-            </label>
-            <div className="grid grid-cols-1 gap-1">
-              {quickIssuePresets.map((preset, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setComplaintForm({
+          {/* Quick Presets */}
+          <div className="flex flex-wrap gap-1.5">
+            {quickIssuePresets.map((preset, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() =>
+                  setComplaintForm({
                     category: preset.category,
                     subject: preset.subject,
-                    description: complaintForm.description
-                  })}
-                  className="text-left text-[11px] font-medium p-2 rounded-sm glass-card text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition cursor-pointer flex items-center justify-between group active:scale-98 border border-slate-200 dark:border-slate-800"
-                >
-                  <span className="truncate">{preset.subject}</span>
-                  <ArrowRight size={10} className="shrink-0 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition ml-2 text-blue-500" />
-                </button>
-              ))}
-            </div>
+                    description: complaintForm.description,
+                  })
+                }
+                className="px-2.5 py-1 rounded-[4px] border border-slate-200 dark:border-white/10 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:border-blue-500 dark:hover:border-cyan-400 hover:text-blue-600 dark:hover:text-cyan-400 transition cursor-pointer"
+              >
+                {preset.subject}
+              </button>
+            ))}
           </div>
 
-          <form onSubmit={handleComplaintSubmit} className="space-y-2.5 pt-0.5">
+          <form onSubmit={handleComplaintSubmit} className="space-y-3">
             <div className="space-y-1">
-              <label className="text-[8px] font-mono font-bold uppercase text-slate-400 tracking-widest block">
+              <label className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Category
               </label>
               <select
                 value={complaintForm.category}
-                onChange={(e) => setComplaintForm((c) => ({ ...c, category: e.target.value }))}
-                className="w-full border border-slate-200 dark:border-slate-800 rounded-sm px-2.5 py-1.5 text-xs font-medium outline-none bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white cursor-pointer focus:ring-1 focus:ring-blue-500"
+                onChange={(e) =>
+                  setComplaintForm((c) => ({ ...c, category: e.target.value }))
+                }
+                className="w-full border border-slate-200 dark:border-white/15 rounded-[4px] px-3 py-2.5 text-sm outline-none bg-white dark:bg-[#050a14] text-slate-900 dark:text-white cursor-pointer focus:border-blue-600 dark:focus:border-cyan-400"
               >
                 <option value="Payment Issue">Payment / COD Dispute</option>
-                <option value="Customer Dispute">Customer Communication Issue</option>
+                <option value="Customer Dispute">Customer Issue</option>
                 <option value="App Glitch">GPS / App Glitch</option>
-                <option value="Other">Vehicle Delay / Other Incident</option>
+                <option value="Other">Vehicle / Other Delay</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[8px] font-mono font-bold uppercase text-slate-400 tracking-widest block">
+              <label className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Subject
               </label>
               <input
                 type="text"
-                placeholder="Brief summary..."
+                placeholder="Brief summary"
                 value={complaintForm.subject}
-                onChange={(e) => setComplaintForm((c) => ({ ...c, subject: e.target.value }))}
-                className="w-full border border-slate-200 dark:border-slate-800 rounded-sm px-2.5 py-1.5 text-xs font-medium outline-none bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-1 focus:ring-blue-500 placeholder-slate-400"
+                onChange={(e) =>
+                  setComplaintForm((c) => ({ ...c, subject: e.target.value }))
+                }
+                className="w-full border border-slate-200 dark:border-white/15 rounded-[4px] px-3 py-2.5 text-sm outline-none bg-white dark:bg-[#050a14] text-slate-900 dark:text-white focus:border-blue-600 dark:focus:border-cyan-400 placeholder:text-slate-400"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[8px] font-mono font-bold uppercase text-slate-400 tracking-widest block">
-                Description
+              <label className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                Details
               </label>
               <textarea
                 rows={3}
-                placeholder="Detail what occurred..."
+                placeholder="What happened?"
                 value={complaintForm.description}
-                onChange={(e) => setComplaintForm((c) => ({ ...c, description: e.target.value }))}
-                className="w-full border border-slate-200 dark:border-slate-800 rounded-sm px-2.5 py-1.5 text-xs font-medium outline-none bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white resize-none focus:ring-1 focus:ring-blue-500 placeholder-slate-400"
+                onChange={(e) =>
+                  setComplaintForm((c) => ({
+                    ...c,
+                    description: e.target.value,
+                  }))
+                }
+                className="w-full border border-slate-200 dark:border-white/15 rounded-[4px] px-3 py-2.5 text-sm outline-none bg-white dark:bg-[#050a14] text-slate-900 dark:text-white resize-none focus:border-blue-600 dark:focus:border-cyan-400 placeholder:text-slate-400"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-500 text-white rounded-sm py-2 text-xs font-mono font-bold uppercase tracking-wider transition active:scale-98 cursor-pointer flex items-center justify-center gap-1.5 shadow-xs border border-blue-400/30"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-[4px] py-3 text-xs font-bold uppercase tracking-wider transition active:scale-[0.99] cursor-pointer flex items-center justify-center gap-1.5"
             >
-              <Send size={11} />
-              <span>Submit Ticket to Dispatch</span>
+              <Send size={13} />
+              <span>Submit Ticket</span>
             </button>
           </form>
         </div>
 
-        {/* Right 7 Cols: Ticket History */}
-        <div className="lg:col-span-7 glass-panel-elevated rounded-md p-4 shadow-sm space-y-3 border border-slate-200 dark:border-slate-800">
-          <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
-            <h3 className="font-bold text-xs text-slate-900 dark:text-white uppercase font-mono">Active & Past Tickets</h3>
-            <span className="text-[9px] font-mono text-slate-400 font-bold uppercase tracking-wider">
-              {filteredComplaints.length} Records
-            </span>
-          </div>
+        {/* History */}
+        <div className={`lg:col-span-7 ${surfaceCls} border-b-0 lg:border-b space-y-2`}>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white pb-1">
+            Ticket History
+          </h3>
 
           {filteredComplaints.length === 0 ? (
-            <div className="py-12 text-center flex flex-col items-center justify-center gap-2">
-              <div className="h-9 w-9 rounded-sm bg-emerald-500/10 text-emerald-500 flex items-center justify-center border border-emerald-500/20">
-                <ShieldCheck size={18} />
-              </div>
-              <p className="text-xs font-bold text-slate-800 dark:text-slate-200 font-mono uppercase">Clean Incident Record</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">You have no open disputes or filed tickets.</p>
+            <div className="py-12 text-center flex flex-col items-center gap-2">
+              <ShieldCheck
+                size={26}
+                className="text-emerald-500/70"
+              />
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                No open issues
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Your delivery record is clean.
+              </p>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-[500px] overflow-y-auto no-scrollbar">
+            <div className="divide-y divide-slate-100 dark:divide-white/[0.06] max-h-[520px] overflow-y-auto no-scrollbar">
               {filteredComplaints.map((c) => (
-                <div
-                  key={c._id}
-                  className="glass-card rounded-sm p-3 space-y-2 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition"
-                >
-                  <div className="flex justify-between items-start gap-2">
-                    <div>
-                      <h4 className="font-bold text-slate-900 dark:text-white text-xs">{c.subject}</h4>
-                      <p className="text-[9px] font-mono text-slate-400 font-medium mt-0.5">
-                        Category: <span className="text-slate-700 dark:text-slate-300 font-bold">{c.category}</span>
+                <div key={c._id} className="py-3.5 first:pt-1 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-slate-900 dark:text-white text-sm">
+                        {c.subject}
+                      </h4>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        {c.category}
                       </p>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-sm font-mono font-bold text-[8px] uppercase tracking-wider shrink-0 border ${
+                      className={`text-[11px] font-bold shrink-0 ${
                         c.status === "Resolved"
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                          : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-blue-600 dark:text-cyan-400"
                       }`}
                     >
                       {c.status}
                     </span>
                   </div>
 
-                  <p className="text-slate-700 dark:text-slate-300 text-[11px] leading-relaxed font-medium bg-slate-50 dark:bg-slate-900/60 p-2.5 rounded-sm border border-slate-100 dark:border-slate-800/60">
-                    "{c.description}"
+                  <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+                    {c.description}
                   </p>
 
                   {c.adminReply && (
-                    <div className="bg-blue-500/5 dark:bg-blue-950/30 border border-blue-500/20 p-2.5 rounded-sm text-xs flex items-start gap-2">
-                      <MessageSquare size={12} className="shrink-0 text-blue-500 mt-0.5" />
+                    <div className="pl-3 border-l-2 border-blue-600 dark:border-cyan-400 text-xs flex items-start gap-2 pt-0.5">
+                      <MessageSquare
+                        size={13}
+                        className="shrink-0 text-blue-600 dark:text-cyan-400 mt-0.5"
+                      />
                       <div>
-                        <span className="font-mono font-bold text-[8px] uppercase tracking-widest text-blue-600 dark:text-blue-400 block">
-                          Dispatch Response
+                        <span className="font-bold text-[10px] uppercase tracking-wider text-blue-600 dark:text-cyan-400 block">
+                          Dispatch Reply
                         </span>
-                        <p className="text-slate-800 dark:text-slate-200 mt-0.5 font-medium leading-relaxed text-[11px]">{c.adminReply}</p>
+                        <p className="text-slate-700 dark:text-slate-200 mt-0.5 leading-relaxed">
+                          {c.adminReply}
+                        </p>
                       </div>
                     </div>
                   )}
@@ -197,7 +204,6 @@ const ComplaintsTab = ({
             </div>
           )}
         </div>
-
       </div>
     </div>
   );

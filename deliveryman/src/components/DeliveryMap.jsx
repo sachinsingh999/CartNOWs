@@ -219,7 +219,7 @@ export const DeliveryMap = ({ nextOrder, stats, driver, isNavigating, setIsNavig
   }, [nextOrder, formatAddress]);
 
   return (
-    <div className="w-full h-full min-h-[360px] relative overflow-hidden rounded-xs bg-[#E8EEF5] dark:bg-[#090d16] flex flex-col justify-between">
+    <div className="w-full h-full min-h-0 md:min-h-[360px] relative overflow-hidden bg-[#E8EEF5] dark:bg-[#090d16] flex flex-col justify-between">
       {/* Leaflet map container */}
       <div 
         id="live-delivery-leaflet-map" 
@@ -249,29 +249,29 @@ export const DeliveryMap = ({ nextOrder, stats, driver, isNavigating, setIsNavig
         <div className="pointer-events-auto ml-auto flex items-center gap-2">
           <button
             onClick={centerOnDriver}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 text-blue-600 dark:text-blue-400 rounded-xs text-xs font-semibold shadow-sm backdrop-blur-md transition cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-900/95 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700 text-[#0d5cf5] dark:text-blue-400 rounded-[6px] text-xs font-bold shadow-md transition cursor-pointer active:scale-95"
           >
-            <Crosshair size={13} className="text-blue-600" />
+            <Crosshair size={14} className="text-[#0d5cf5] dark:text-blue-400" />
             <span>Live Location</span>
           </button>
         </div>
       </div>
 
       {/* Right Side Zoom & Map Controls */}
-      <div className="absolute right-3 top-16 z-[1010] flex flex-col gap-1.5">
+      <div className="absolute right-3 top-14 z-[1010] flex flex-col bg-white dark:bg-slate-900/95 rounded-[6px] border border-slate-200/60 dark:border-slate-700 shadow-md overflow-hidden divide-y divide-slate-200/70 dark:divide-slate-800">
         <button
           onClick={() => mapInstance && mapInstance.zoomIn()}
-          className="h-8 w-8 rounded-xs bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-center text-slate-700 dark:text-slate-200 font-bold text-sm cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95"
+          className="h-9 w-9 flex items-center justify-center text-slate-700 dark:text-slate-200 font-bold text-base cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95"
           title="Zoom In"
         >
           +
         </button>
         <button
           onClick={() => mapInstance && mapInstance.zoomOut()}
-          className="h-8 w-8 rounded-xs bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-center text-slate-700 dark:text-slate-200 font-bold text-sm cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95"
+          className="h-9 w-9 flex items-center justify-center text-slate-700 dark:text-slate-200 font-bold text-base cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95"
           title="Zoom Out"
         >
-          -
+          −
         </button>
       </div>
 
@@ -294,8 +294,8 @@ export const DeliveryMap = ({ nextOrder, stats, driver, isNavigating, setIsNavig
         </>
       )}
 
-      {/* Bottom floating overlay bar */}
-      <div className="absolute bottom-3 left-3 right-3 z-[1010]">
+      {/* Bottom floating overlay bar (desktop only so mobile map stays clean) */}
+      <div className="hidden md:block absolute bottom-3 left-3 right-3 z-[1010]">
         <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-xs p-3 border border-slate-200/80 dark:border-slate-800 shadow-lg flex items-center justify-between gap-3">
           {nextOrder ? (
             <div>

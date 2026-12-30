@@ -131,3 +131,32 @@
   border: none !important;
 }
 
+/* Login Showcase Animations */
+@keyframes loginFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.login-fade-up {
+  animation: loginFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes routeDash {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-route-dash {
+  animation: routeDash 1.4s linear infinite;
+}
+

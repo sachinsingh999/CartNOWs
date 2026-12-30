@@ -1,15 +1,21 @@
 import React, { useEffect, useRef, useState } from "react";
-import { 
-  User, ShieldAlert, MapPin, Mail, Phone, Truck, ShieldCheck, 
-  Crosshair, Lock, Star
+import {
+  User,
+  ShieldAlert,
+  MapPin,
+  ShieldCheck,
+  Crosshair,
+  Lock,
+  Star,
+  LogOut,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { backendUrl } from "../config";
+import { useAuth } from "../context/AuthContext";
 
 const ProfileSettingsTab = ({
   driver,
-  stats,
   setShowResignModal,
   deliveryLat,
   setDeliveryLat,
@@ -19,8 +25,9 @@ const ProfileSettingsTab = ({
   setDeliveryRadius,
   handleSaveMapArea,
   mapSaving,
-  token
+  token,
 }) => {
+  const { logout } = useAuth();
   const circleRef = useRef(null);
   const markerRef = useRef(null);
   const mapRef = useRef(null);
@@ -30,12 +37,12 @@ const ProfileSettingsTab = ({
   const [newPassword, setNewPassword] = useState("");
   const [passwordLoading, setPasswordLoading] = useState(false);
 
-  const [audioAlerts, setAudioAlerts] = useState(() => {
-    return localStorage.getItem("driver_audio_alerts") !== "false";
-  });
-  const [autoAccept, setAutoAccept] = useState(() => {
-    return localStorage.getItem("driver_auto_accept") === "true";
-  });
+  const [audioAlerts, setAudioAlerts] = useState(
+    () => localStorage.getItem("driver_audio_alerts") !== "false"
+  );
+  const [autoAccept, setAutoAccept] = useState(
+    () => localStorage.getItem("driver_auto_accept") === "true"
+  );
 
   useEffect(() => {
     localStorage.setItem("driver_audio_alerts", audioAlerts);
@@ -67,7 +74,9 @@ const ProfileSettingsTab = ({
       }
     } catch (error) {
       console.error(error);
-      toast.error(error.response?.data?.message || error.message || "Network error");
+      toast.error(
+        error.response?.data?.message || error.message || "Network error"
+      );
     } finally {
       setPasswordLoading(false);
     }
@@ -88,7 +97,7 @@ const ProfileSettingsTab = ({
         setDeliveryLng(lng);
         setGpsStatus("success");
         toast.success("GPS synchronized!");
-        
+
         if (mapRef.current) mapRef.current.setView([lat, lng], 13);
         if (markerRef.current) markerRef.current.setLatLng([lat, lng]);
         if (circleRef.current) circleRef.current.setLatLng([lat, lng]);
@@ -131,26 +140,31 @@ const ProfileSettingsTab = ({
 
       if (!window.L) return;
 
-      mapInstance = window.L.map("delivery-leaflet-map").setView([initialLat, initialLng], 12);
+      mapInstance = window.L.map("delivery-leaflet-map").setView(
+        [initialLat, initialLng],
+        12
+      );
 
       window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; OpenStreetMap contributors'
+        attribution: "&copy; OpenStreetMap contributors",
       }).addTo(mapInstance);
 
-      markerInstance = window.L.marker([initialLat, initialLng], { draggable: true }).addTo(mapInstance);
-      
+      markerInstance = window.L.marker([initialLat, initialLng], {
+        draggable: true,
+      }).addTo(mapInstance);
+
       circleInstance = window.L.circle([initialLat, initialLng], {
         radius: deliveryRadius * 1000,
-        color: '#3b82f6',
-        fillColor: '#3b82f6',
-        fillOpacity: 0.12
+        color: "#2563eb",
+        fillColor: "#2563eb",
+        fillOpacity: 0.12,
       }).addTo(mapInstance);
 
       mapRef.current = mapInstance;
       markerRef.current = markerInstance;
       circleRef.current = circleInstance;
 
-      markerInstance.on("dragend", (e) => {
+      markerInstance.on("dragend", () => {
         const position = markerInstance.getLatLng();
         setDeliveryLat(parseFloat(position.lat.toFixed(6)));
         setDeliveryLng(parseFloat(position.lng.toFixed(6)));
@@ -169,9 +183,7 @@ const ProfileSettingsTab = ({
     if (!window.L) {
       const script = document.createElement("script");
       script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-      script.onload = () => {
-        initMap();
-      };
+      script.onload = initMap;
       document.body.appendChild(script);
     } else {
       setTimeout(initMap, 100);
@@ -195,240 +207,247 @@ const ProfileSettingsTab = ({
     }
   }, [deliveryRadius]);
 
+  const surfaceCls =
+    "p-4 bg-white dark:bg-[#111726] rounded-[8px] shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-none border border-slate-100/80 dark:border-white/[0.07]";
+
   return (
-    <div className="space-y-3.5 text-slate-800 dark:text-slate-200">
-      
-      {/* Top Header Card */}
-      <div className="glass-panel-elevated rounded-md p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border border-slate-200 dark:border-slate-800 border-t-2 border-t-blue-500">
-        <div className="space-y-0.5">
-          <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight font-mono">
-            Courier Profile & Sector Range
-          </h2>
-          <p className="text-[11px] text-slate-400 font-medium">
-            Manage your credentials, adjust your delivery radius, and sync GPS location.
-          </p>
-        </div>
-
-        <div className="glass-card px-2.5 py-1 rounded-sm text-left shrink-0 border border-slate-200 dark:border-slate-800">
-          <span className="text-[8px] font-mono font-bold text-slate-400 uppercase tracking-widest block">Status</span>
-          <span className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
-            Active Verified Partner
-          </span>
-        </div>
-      </div>
-
-      {/* Main 2-Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-3.5 items-start">
-        
-        {/* Left: Driver Card & Security */}
-        <div className="space-y-3.5">
-          <div className="glass-panel-elevated rounded-md p-4 shadow-sm space-y-3.5 border border-slate-200 dark:border-slate-800 border-t-2 border-t-blue-500">
-            <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800/80">
-              <div className="h-10 w-10 rounded-sm bg-slate-900 dark:bg-slate-800 border border-blue-500/30 flex items-center justify-center text-blue-400 font-mono font-bold text-sm shrink-0">
-                {driver?.name ? driver.name.split(" ").map(n=>n[0]).join("").toUpperCase() : <User size={18} />}
+    <div className="px-3 py-3 lg:p-0 space-y-3 text-slate-800 dark:text-slate-200">
+      <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-3 items-start">
+        {/* Left: Driver Identity & Settings */}
+        <div className="space-y-3">
+          {/* Identity */}
+          <div className={`${surfaceCls} space-y-4`}>
+            <div className="flex items-center gap-3.5">
+              <div className="h-12 w-12 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-extrabold text-base shrink-0">
+                {driver?.name ? (
+                  driver.name
+                    .split(" ")
+                    .map((n) => n[0])
+                    .join("")
+                    .toUpperCase()
+                ) : (
+                  <User size={20} />
+                )}
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate font-mono">{driver?.name}</h3>
-                  <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white truncate capitalize">
+                    {driver?.name || "Courier Partner"}
+                  </h2>
+                  <ShieldCheck
+                    size={15}
+                    className="text-emerald-500 shrink-0"
+                  />
                 </div>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-[10px] font-mono font-bold text-amber-500 flex items-center gap-0.5 bg-amber-500/10 px-1.5 py-0.5 rounded-sm border border-amber-500/20">
-                    <Star size={9} className="fill-amber-400 text-amber-400" />
-                    <span>{driver?.rating ? Number(driver.rating).toFixed(2) : "5.00"}</span>
+                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <span className="inline-flex items-center gap-0.5 font-bold text-slate-700 dark:text-slate-200 font-mono">
+                    <Star
+                      size={11}
+                      className="fill-amber-400 text-amber-400"
+                    />
+                    {driver?.rating ? Number(driver.rating).toFixed(1) : "5.0"}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400 truncate">{driver?.deliveryZone || "Designated Sector"}</span>
+                  <span>&bull;</span>
+                  <span className="truncate">
+                    {driver?.deliveryZone || "Registered Sector"}
+                  </span>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-1.5 text-xs">
-              <div className="flex items-center justify-between p-2.5 glass-card rounded-sm border border-slate-200 dark:border-slate-800">
-                <span className="text-slate-400 font-mono font-bold uppercase text-[8px] tracking-wider">Agent Email</span>
-                <span className="font-mono font-bold text-slate-800 dark:text-slate-200 truncate max-w-[170px] text-[11px]">{driver?.email || "—"}</span>
+            <div className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs">
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <span className="text-slate-400">Email</span>
+                <span className="font-semibold text-slate-900 dark:text-white truncate">
+                  {driver?.email || "—"}
+                </span>
               </div>
-
-              <div className="flex items-center justify-between p-2.5 glass-card rounded-sm border border-slate-200 dark:border-slate-800">
-                <span className="text-slate-400 font-mono font-bold uppercase text-[8px] tracking-wider">Phone</span>
-                <span className="font-mono font-bold text-slate-800 dark:text-slate-200 text-[11px]">{driver?.phone || "—"}</span>
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <span className="text-slate-400">Phone</span>
+                <span className="font-semibold font-mono text-slate-900 dark:text-white">
+                  {driver?.phone || "—"}
+                </span>
               </div>
-
-              <div className="flex items-center justify-between p-2.5 glass-card rounded-sm border border-slate-200 dark:border-slate-800">
-                <span className="text-slate-400 font-mono font-bold uppercase text-[8px] tracking-wider">Vehicle Class</span>
-                <span className="font-mono font-bold text-blue-600 dark:text-blue-400 capitalize text-[11px]">{driver?.vehicleType || "Standard Courier"}</span>
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <span className="text-slate-400">Vehicle</span>
+                <span className="font-semibold text-blue-600 dark:text-cyan-400 capitalize">
+                  {driver?.vehicleType || "Standard Courier"}
+                </span>
               </div>
             </div>
 
-            {/* App Preferences Toggles */}
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-2">
-              <span className="text-[8px] font-mono font-bold uppercase text-slate-400 tracking-widest block">Dispatch Preferences</span>
-              <div className="flex items-center justify-between p-2 glass-card rounded-sm border border-slate-200 dark:border-slate-800">
+            {/* Preferences */}
+            <div className="pt-2 border-t border-slate-100 dark:border-white/[0.06] divide-y divide-slate-100 dark:divide-white/[0.06]">
+              <label className="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
                 <div>
-                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Audio Broadcast Alerts</p>
-                  <p className="text-[9px] text-slate-400">Play chime on new job assignment</p>
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">
+                    Sound Alerts
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Chime on new job assignment
+                  </p>
                 </div>
                 <input
                   type="checkbox"
                   checked={audioAlerts}
                   onChange={(e) => {
                     setAudioAlerts(e.target.checked);
-                    toast.info(`Audio alerts ${e.target.checked ? "enabled" : "muted"}`);
+                    toast.info(
+                      `Audio alerts ${e.target.checked ? "enabled" : "muted"}`
+                    );
                   }}
-                  className="h-3.5 w-3.5 accent-blue-600 rounded-none cursor-pointer"
+                  className="h-4 w-4 accent-blue-600 cursor-pointer"
                 />
-              </div>
+              </label>
 
-              <div className="flex items-center justify-between p-2 glass-card rounded-sm border border-slate-200 dark:border-slate-800">
+              <label className="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
                 <div>
-                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Auto-Accept Direct Tasks</p>
-                  <p className="text-[9px] text-slate-400">Instantly accept assigned orders</p>
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">
+                    Auto-Accept Tasks
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Accept direct assignments automatically
+                  </p>
                 </div>
                 <input
                   type="checkbox"
                   checked={autoAccept}
                   onChange={(e) => {
                     setAutoAccept(e.target.checked);
-                    toast.info(`Auto-accept ${e.target.checked ? "enabled" : "disabled"}`);
+                    toast.info(
+                      `Auto-accept ${e.target.checked ? "enabled" : "disabled"}`
+                    );
                   }}
-                  className="h-3.5 w-3.5 accent-blue-600 rounded-none cursor-pointer"
+                  className="h-4 w-4 accent-blue-600 cursor-pointer"
                 />
-              </div>
+              </label>
             </div>
           </div>
 
-          {/* Change Password Card */}
-          <div className="glass-panel-elevated rounded-md p-4 shadow-sm space-y-3 border border-slate-200 dark:border-slate-800">
-            <div className="pb-2 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-1.5">
-              <Lock size={13} className="text-blue-500" />
-              <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900 dark:text-white font-mono">Security & Password</h4>
+          {/* Password */}
+          <div className={`${surfaceCls} space-y-3`}>
+            <div className="flex items-center gap-1.5">
+              <Lock size={14} className="text-blue-600 dark:text-cyan-400" />
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Change Password
+              </h3>
             </div>
 
             <form onSubmit={handleChangePassword} className="space-y-2.5">
-              <div>
-                <label className="text-[8px] font-mono font-bold uppercase text-slate-400 tracking-widest block mb-1">
-                  Current Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={oldPassword}
-                  onChange={(e) => setOldPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full text-xs p-2 rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="text-[8px] font-mono font-bold uppercase text-slate-400 tracking-widest block mb-1">
-                  New Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full text-xs p-2 rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-
+              <input
+                type="password"
+                required
+                value={oldPassword}
+                onChange={(e) => setOldPassword(e.target.value)}
+                placeholder="Current password"
+                className="w-full text-sm px-3 py-2.5 rounded-[4px] border border-slate-200 dark:border-white/15 bg-white dark:bg-[#050a14] text-slate-900 dark:text-white outline-none focus:border-blue-600 dark:focus:border-cyan-400"
+              />
+              <input
+                type="password"
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="New password"
+                className="w-full text-sm px-3 py-2.5 rounded-[4px] border border-slate-200 dark:border-white/15 bg-white dark:bg-[#050a14] text-slate-900 dark:text-white outline-none focus:border-blue-600 dark:focus:border-cyan-400"
+              />
               <button
                 type="submit"
                 disabled={passwordLoading}
-                className="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-sm text-xs font-mono font-bold uppercase tracking-wider transition active:scale-98 cursor-pointer disabled:opacity-50 shadow-xs border border-blue-400/30"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-[4px] text-xs font-bold uppercase tracking-wider transition cursor-pointer disabled:opacity-50"
               >
                 {passwordLoading ? "Updating..." : "Update Password"}
               </button>
             </form>
           </div>
-
-          {/* Resign Account */}
-          <div className="glass-panel rounded-md p-4 shadow-sm space-y-2 border border-rose-500/20 bg-rose-500/5">
-            <h4 className="font-bold text-xs text-rose-600 dark:text-rose-400 uppercase tracking-wider flex items-center gap-1.5 font-mono">
-              <ShieldAlert size={13} />
-              <span>Deactivate Courier Contract</span>
-            </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              Resign partner status and permanently terminate active courier access.
-            </p>
-            <button
-              onClick={() => setShowResignModal(true)}
-              className="w-full bg-rose-600/10 hover:bg-rose-600/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 py-2 rounded-sm text-xs font-mono font-bold uppercase tracking-wider transition cursor-pointer active:scale-98"
-            >
-              Resign Contract
-            </button>
-          </div>
         </div>
 
-        {/* Right: Map & Radius Slider */}
-        <div className="glass-panel-elevated rounded-md p-4 shadow-sm space-y-3.5 border border-slate-200 dark:border-slate-800 border-t-2 border-t-blue-500">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
-            <div>
-              <h3 className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-1.5 uppercase font-mono">
-                <MapPin size={14} className="text-blue-500" />
-                <span>Dispatch Sector & Operational Radius</span>
-              </h3>
-              <p className="text-[10px] text-slate-400 font-medium mt-0.5">Drag map pin or sync live GPS to set coverage boundary</p>
-            </div>
-
-            <button
-              onClick={handleLocateMe}
-              disabled={gpsStatus === "fetching"}
-              type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-mono font-bold uppercase tracking-wider transition cursor-pointer shadow-xs active:scale-98 border border-blue-400/30"
-            >
-              <Crosshair size={11} className={gpsStatus === "fetching" ? "animate-spin" : ""} />
-              <span>{gpsStatus === "fetching" ? "Locating..." : "Sync GPS"}</span>
-            </button>
-          </div>
-
-          {/* Leaflet Map */}
-          <div id="delivery-leaflet-map" className="h-[340px] w-full rounded-sm border border-slate-200 dark:border-slate-800 shadow-inner z-10 overflow-hidden" />
-
-          {/* Controls */}
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_240px] gap-4 items-end pt-1">
-            <div className="space-y-2">
-              <div className="flex justify-between items-center text-xs">
-                <span className="font-mono font-bold text-[8px] uppercase tracking-widest text-slate-400">
-                  Coverage Radius
-                </span>
-                <span className="font-mono font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-sm border border-blue-500/20 text-xs">
-                  {deliveryRadius} km
-                </span>
+        {/* Right: Sector Map & Actions */}
+        <div className="space-y-3">
+          <div className={`${surfaceCls} space-y-3.5`}>
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <MapPin
+                    size={15}
+                    className="text-blue-600 dark:text-cyan-400"
+                  />
+                  <span>Coverage Zone</span>
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Drag pin or sync GPS to set radius
+                </p>
               </div>
-              <input
-                type="range"
-                min="1"
-                max="50"
-                value={deliveryRadius}
-                onChange={(e) => setDeliveryRadius(parseInt(e.target.value))}
-                className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-none appearance-none cursor-pointer accent-blue-600"
-              />
+
+              <button
+                onClick={handleLocateMe}
+                disabled={gpsStatus === "fetching"}
+                type="button"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[4px] bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer shrink-0"
+              >
+                <Crosshair
+                  size={13}
+                  className={gpsStatus === "fetching" ? "animate-spin" : ""}
+                />
+                <span>{gpsStatus === "fetching" ? "Syncing" : "Sync GPS"}</span>
+              </button>
             </div>
 
-            <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-1.5 text-xs glass-card p-2 rounded-sm border border-slate-200 dark:border-slate-800">
-                <div>
-                  <span className="text-[8px] font-mono font-bold uppercase text-slate-400 block">Lat</span>
-                  <span className="font-mono font-bold text-slate-800 dark:text-slate-200 text-[10px]">{deliveryLat}</span>
+            <div
+              id="delivery-leaflet-map"
+              className="h-[300px] lg:h-[360px] w-full rounded-[4px] border border-slate-200 dark:border-white/10 z-10 overflow-hidden"
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_200px] gap-4 items-end">
+              <div className="space-y-2">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">
+                    Radius
+                  </span>
+                  <span className="font-mono font-bold text-blue-600 dark:text-cyan-400">
+                    {deliveryRadius} km
+                  </span>
                 </div>
-                <div>
-                  <span className="text-[8px] font-mono font-bold uppercase text-slate-400 block">Lng</span>
-                  <span className="font-mono font-bold text-slate-800 dark:text-slate-200 text-[10px]">{deliveryLng}</span>
-                </div>
+                <input
+                  type="range"
+                  min="1"
+                  max="50"
+                  value={deliveryRadius}
+                  onChange={(e) => setDeliveryRadius(parseInt(e.target.value))}
+                  className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full appearance-none cursor-pointer accent-blue-600"
+                />
               </div>
 
               <button
                 onClick={handleSaveMapArea}
                 disabled={mapSaving}
-                className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 py-2 rounded-sm text-xs font-mono font-bold uppercase tracking-wider transition cursor-pointer disabled:opacity-50 active:scale-98 shadow-xs"
+                className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 py-2.5 rounded-[4px] text-xs font-bold uppercase tracking-wider transition cursor-pointer disabled:opacity-50"
               >
-                {mapSaving ? "Saving..." : "Save Coverage Range"}
+                {mapSaving ? "Saving..." : "Save Zone"}
               </button>
             </div>
           </div>
-        </div>
 
+          {/* Sign Out & Contract Actions */}
+          <div className={`${surfaceCls} border-b-0 lg:border-b flex flex-col sm:flex-row gap-2.5`}>
+            <button
+              type="button"
+              onClick={logout}
+              className="lg:hidden w-full py-2.5 rounded-[4px] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <LogOut size={14} />
+              <span>Sign Out</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowResignModal(true)}
+              className="w-full sm:w-auto sm:ml-auto px-4 py-2.5 rounded-[4px] text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+            >
+              <ShieldAlert size={14} />
+              <span>Resign Contract</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
