@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, Link } from "react-router-dom";
 import { ShoppingBag, Truck, ArrowRight, Sparkles, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import Logo from "./Logo";
 import ComparisonTray from "./ComparisonTray";
 import FloatingAiWidget from "./FloatingAiWidget";
 import { useSystem } from "../context/SystemContext";
@@ -85,6 +86,10 @@ const MainLayout = () => {
     };
   }, [location.pathname]); // Observe when pathname changes to ensure we bind to the mounted navbar header
 
+  const isAuthPage = ["/login", "/signup", "/register"].includes(
+    location.pathname.toLowerCase()
+  );
+
   const isPromoOrFooterExcluded = [
     "/login",
     "/signup",
@@ -98,7 +103,7 @@ const MainLayout = () => {
   return (
     <div className={`flex flex-col min-h-screen w-full max-w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-opacity duration-700 ease-out ${showSplash ? "opacity-0 pointer-events-none select-none overflow-hidden h-screen" : "opacity-100"}`}>
       {/* Dynamic Festive Decorative Effects */}
-      {isFestiveActive && (
+      {isFestiveActive && !isAuthPage && (
         <FestiveEffects
           effectType={festival?.effects?.type}
           density={festival?.effects?.density}
@@ -107,22 +112,33 @@ const MainLayout = () => {
       )}
 
       {/* Top Festive Announcement Ticker */}
-      {isFestiveActive && (
+      {isFestiveActive && !isAuthPage && (
         <FestiveAnnouncementBar festival={festival} isPreview={isPreview} />
       )}
 
-      <Navbar />
+      {isAuthPage ? (
+        <header
+          id="main-navbar-header"
+          className="h-20 lg:h-18 w-full flex items-center justify-center bg-white dark:bg-[#151823] lg:bg-white/90 lg:dark:bg-[#09090B]/90 lg:backdrop-blur-md border-b border-slate-200/70 dark:border-[#242A3B] shrink-0 z-30"
+        >
+          <Link to="/" aria-label="CartNOW Home" className="inline-flex items-center justify-center">
+            <Logo className="h-12 sm:h-13 lg:h-11 w-auto" />
+          </Link>
+        </header>
+      ) : (
+        <Navbar />
+      )}
 
       {/* MAIN must grow */}
       <main className="flex-1 w-full max-w-full overflow-x-clip relative">
         {/* Authentic Storefront Festival Frame (Top Garland, Lanterns, Diyas, Mandalas) */}
-        {isFestiveActive && <FestiveSideDecorations festival={festival} />}
+        {isFestiveActive && !isAuthPage && <FestiveSideDecorations festival={festival} />}
         <Outlet />
       </main>
 
       {!isPromoOrFooterExcluded && <Footer />}
-      <ComparisonTray />
-      <FloatingAiWidget />
+      {!isAuthPage && <ComparisonTray />}
+      {!isAuthPage && <FloatingAiWidget />}
 
       {/* ──────────────────────────────────────────────────────────
           GLOBAL PROMO/ADVERTISING PARTNERSHIP WIDGET

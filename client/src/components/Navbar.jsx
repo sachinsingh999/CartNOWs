@@ -795,7 +795,7 @@ const PRESET_AVATARS_MAP = {
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const { logout, user: authUser } = useAuth();
+  const { logout, user: authUser, token: authToken } = useAuth();
   const location = useLocation();
   const { language, changeLanguage, t } = useLanguage();
 
@@ -987,7 +987,16 @@ const Navbar = () => {
     }
   }, [isDarkMode]);
 
-  const token = localStorage.getItem("token");
+  const token = authToken || "";
+
+  const clearExpiredSession = useCallback(() => {
+    setUsername("");
+    setProfilePhoto("");
+    setNotifications([]);
+    setUnreadCount(0);
+    setCartCount(0);
+    logout({ silent: true });
+  }, [logout]);
 
   const fetchNotifications = useCallback(async () => {
     if (!token) return;
@@ -1000,9 +1009,13 @@ const Navbar = () => {
         setUnreadCount((res.data.notifications || []).filter((n) => !n.isRead).length);
       }
     } catch (err) {
+      if (err.response?.status === 401) {
+        clearExpiredSession();
+        return;
+      }
       console.log("Error fetching notifications:", err);
     }
-  }, [token]);
+  }, [token, clearExpiredSession]);
 
   const handleMarkAllRead = async () => {
     if (!token) return;
@@ -1049,10 +1062,11 @@ const Navbar = () => {
   }, [notifications, activeTab]);
 
   useEffect(() => {
+    if (!token) return;
     fetchNotifications();
     const interval = setInterval(fetchNotifications, 15000);
     return () => clearInterval(interval);
-  }, [fetchNotifications, location.pathname]);
+  }, [token, fetchNotifications, location.pathname]);
 
   const query = useMemo(
     () => new URLSearchParams(location.search).get("q") || "",
@@ -1224,16 +1238,12 @@ const Navbar = () => {
         }
       } catch (err) {
         if (err.response?.status === 401) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          setUsername("");
-          setProfilePhoto("");
-          setCartCount(0);
+          clearExpiredSession();
         }
       }
     };
     fetchProfile();
-  }, [token]);
+  }, [token, clearExpiredSession]);
 
   /* ── Cart count sync ── */
   useEffect(() => {
@@ -1257,14 +1267,12 @@ const Navbar = () => {
         }
       } catch (err) {
         if (err.response?.status === 401) {
-          localStorage.removeItem("token");
-          setUsername("");
-          setCartCount(0);
+          clearExpiredSession();
         }
       }
     };
     fetchCartCount();
-  }, [token, location.pathname]);
+  }, [token, location.pathname, clearExpiredSession]);
 
   /* ── Real-time cart sync ── */
   useEffect(() => {

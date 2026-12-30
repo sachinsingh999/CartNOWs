@@ -35,7 +35,8 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token]);
 
-  const logout = () => {
+  const logout = (options = {}) => {
+    const silent = options === true || options?.silent === true;
     localStorage.removeItem("token");
     localStorage.removeItem("role");
     localStorage.removeItem("user");
@@ -43,7 +44,9 @@ export const AuthProvider = ({ children }) => {
     setToken("");
     setRole("");
     setUser(null);
-    toast.info("Logged out successfully");
+    if (!silent) {
+      toast.info("Logged out successfully");
+    }
   };
 
   const login = async (email, password, selectedRole) => {

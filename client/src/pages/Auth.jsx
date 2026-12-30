@@ -315,6 +315,14 @@ const Auth = ({ initialMode }) => {
   const [isDesktop, setIsDesktop] = useState(
     typeof window !== "undefined" ? window.innerWidth >= 1024 : true
   );
+  const [googleBtnWidth, setGoogleBtnWidth] = useState(() => {
+    if (typeof window === "undefined") return "360";
+    return String(
+      window.innerWidth >= 1024
+        ? 360
+        : Math.max(240, Math.min(360, window.innerWidth - 44))
+    );
+  });
 
   // Common auth state
   const [token, setToken] = useState("");
@@ -361,7 +369,13 @@ const Auth = ({ initialMode }) => {
   // Resize listener for desktop layout threshold
   useEffect(() => {
     const handleResize = () => {
-      setIsDesktop(window.innerWidth >= 1024);
+      const desktop = window.innerWidth >= 1024;
+      setIsDesktop(desktop);
+      setGoogleBtnWidth(
+        String(
+          desktop ? 360 : Math.max(240, Math.min(360, window.innerWidth - 44))
+        )
+      );
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -587,14 +601,14 @@ const Auth = ({ initialMode }) => {
 
   return (
     <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
-      <div className="h-[calc(100vh-64px)] max-h-[calc(100vh-64px)] overflow-hidden bg-slate-50 dark:bg-[#09090B] px-3 sm:px-6 py-1 sm:py-2 transition-colors duration-300 flex items-center justify-center relative font-sans">
-        {/* Dynamic Ambient Background Rays */}
-        <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#242A3B_1px,transparent_1px)] bg-[size:28px_28px] opacity-60 dark:opacity-40 pointer-events-none z-0" />
-        <div className="absolute -top-24 left-1/4 w-[600px] h-[600px] bg-blue-500/10 dark:bg-blue-600/10 rounded-full blur-[140px] pointer-events-none z-0" />
-        <div className="absolute -bottom-24 right-1/4 w-[600px] h-[600px] bg-indigo-500/10 dark:bg-indigo-600/10 rounded-full blur-[140px] pointer-events-none z-0" />
+      <div className="min-h-[calc(100dvh-64px)] lg:h-[calc(100vh-64px)] lg:max-h-[calc(100vh-64px)] overflow-x-clip lg:overflow-hidden bg-white dark:bg-[#151823] lg:bg-slate-50 lg:dark:bg-[#09090B] px-0 lg:px-6 py-0 lg:py-2 transition-colors duration-300 flex flex-col lg:flex-row lg:items-center lg:justify-center relative font-sans">
+        {/* Dynamic Ambient Background Rays (desktop only) */}
+        <div className="hidden lg:block absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#242A3B_1px,transparent_1px)] bg-[size:28px_28px] opacity-60 dark:opacity-40 pointer-events-none z-0" />
+        <div className="hidden lg:block absolute -top-24 left-1/4 w-[600px] h-[600px] bg-blue-500/10 dark:bg-blue-600/10 rounded-full blur-[140px] pointer-events-none z-0" />
+        <div className="hidden lg:block absolute -bottom-24 right-1/4 w-[600px] h-[600px] bg-indigo-500/10 dark:bg-indigo-600/10 rounded-full blur-[140px] pointer-events-none z-0" />
 
         {/* ================= MAIN CONTAINER ================= */}
-        <div className="mx-auto relative w-full max-w-[1160px] h-[calc(100vh-68px)] max-h-[675px] overflow-hidden rounded-xl border border-slate-200/90 dark:border-[#242A3B] bg-white dark:bg-[#151823] backdrop-blur-2xl shadow-2xl dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)] z-10 transform-gpu">
+        <div className="mx-auto relative w-full flex-1 lg:flex-none lg:max-w-[1160px] lg:h-[calc(100vh-68px)] lg:max-h-[675px] overflow-x-clip lg:overflow-hidden lg:rounded-xl lg:border lg:border-slate-200/90 lg:dark:border-[#242A3B] bg-white dark:bg-[#151823] lg:backdrop-blur-2xl lg:shadow-2xl lg:dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)] z-10 transform-gpu">
           
           {/* ================= PANEL 1: VISUAL SHOWCASE (SLIDES LEFT <-> RIGHT) ================= */}
           <motion.div
@@ -650,16 +664,16 @@ const Auth = ({ initialMode }) => {
               ease: [0.16, 1, 0.3, 1]
             }}
             style={{ willChange: "transform" }}
-            className="w-full lg:w-1/2 h-full lg:absolute lg:top-0 lg:bottom-0 lg:left-0 z-10 overflow-y-auto overflow-x-hidden flex flex-col items-center justify-center p-4 sm:p-7 xl:p-8 bg-white dark:bg-[#151823] transform-gpu"
+            className="w-full lg:w-1/2 lg:h-full lg:absolute lg:top-0 lg:bottom-0 lg:left-0 z-10 lg:overflow-y-auto overflow-x-clip flex flex-col items-center justify-start lg:justify-center px-5 pt-6 pb-10 sm:px-8 lg:p-7 xl:p-8 bg-white dark:bg-[#151823] transform-gpu"
           >
-            <div className="w-full max-w-[380px] my-auto">
+            <div className="w-full max-w-[420px] lg:max-w-[380px] lg:my-auto">
               
               {/* Modern Segmented Pill Switcher */}
-              <div className="flex items-center p-1 rounded-lg bg-slate-100 dark:bg-[#1B2030] border border-slate-200 dark:border-[#242A3B] mb-2 sm:mb-3 select-none">
+              <div className="flex items-center p-1 rounded-[6px] bg-slate-100 dark:bg-[#1B2030] border border-slate-200/80 dark:border-[#242A3B] mb-5 lg:mb-3 select-none">
                 <button
                   type="button"
                   onClick={() => handleToggleMode(false)}
-                  className={`flex-1 py-1.5 px-3 rounded-md text-xs font-bold transition-all duration-200 cursor-pointer relative ${
+                  className={`flex-1 py-2.5 lg:py-1.5 px-3 rounded-[4px] text-[13px] lg:text-xs font-bold transition-all duration-200 cursor-pointer relative ${
                     !isSignUp
                       ? "text-white"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
@@ -668,7 +682,7 @@ const Auth = ({ initialMode }) => {
                   {!isSignUp && (
                     <motion.div
                       layoutId="activeAuthPill"
-                      className="absolute inset-0 bg-blue-600 rounded-md shadow-xs"
+                      className="absolute inset-0 bg-blue-600 rounded-[4px] shadow-xs"
                       transition={{ type: "spring", stiffness: 500, damping: 35 }}
                     />
                   )}
@@ -679,7 +693,7 @@ const Auth = ({ initialMode }) => {
                 <button
                   type="button"
                   onClick={() => handleToggleMode(true)}
-                  className={`flex-1 py-1.5 px-3 rounded-md text-xs font-bold transition-all duration-200 cursor-pointer relative ${
+                  className={`flex-1 py-2.5 lg:py-1.5 px-3 rounded-[4px] text-[13px] lg:text-xs font-bold transition-all duration-200 cursor-pointer relative ${
                     isSignUp
                       ? "text-white"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
@@ -688,7 +702,7 @@ const Auth = ({ initialMode }) => {
                   {isSignUp && (
                     <motion.div
                       layoutId="activeAuthPill"
-                      className="absolute inset-0 bg-blue-600 rounded-md shadow-xs"
+                      className="absolute inset-0 bg-blue-600 rounded-[4px] shadow-xs"
                       transition={{ type: "spring", stiffness: 500, damping: 35 }}
                     />
                   )}
@@ -699,9 +713,9 @@ const Auth = ({ initialMode }) => {
               </div>
 
               {/* Hardware-Accelerated Form Carousel (Both forms stay mounted, zero iframe reload) */}
-              <div className="relative w-full overflow-hidden">
+              <div className="relative w-full overflow-x-clip">
                 <div
-                  className="flex w-[200%] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu"
+                  className="flex w-[200%] items-start transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu"
                   style={{
                     transform: isSignUp ? "translateX(-50%)" : "translateX(0%)",
                     willChange: "transform"
@@ -709,29 +723,29 @@ const Auth = ({ initialMode }) => {
                 >
                   {/* ================= SLIDE 1: LOGIN FORM ================= */}
                   <div
-                    className={`w-1/2 pr-1.5 sm:pr-2.5 transition-opacity duration-300 transform-gpu ${
-                      !isSignUp ? "opacity-100" : "opacity-0 pointer-events-none"
+                    className={`w-1/2 pr-0 lg:pr-2.5 transition-opacity duration-300 transform-gpu ${
+                      !isSignUp ? "opacity-100 h-auto" : "opacity-0 pointer-events-none h-0 overflow-hidden lg:h-auto lg:overflow-visible"
                     }`}
                   >
-                    <div className="space-y-2.5 sm:space-y-3 text-left">
+                    <div className="space-y-4 lg:space-y-3 text-left">
                       {/* Header Title */}
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2">
+                        <div className="hidden lg:flex items-center gap-2">
                           <Logo variant="icon" className="h-6 w-6" />
                           <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
                             CartNOW Portal
                           </span>
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        <h2 className="text-[26px] lg:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
                           Welcome Back
                         </h2>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">
-                          Log in to manage orders, wishlists & fast checkout
+                        <p className="text-[13.5px] lg:text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                          Log in to manage orders, wishlists &amp; fast checkout
                         </p>
                       </div>
 
                       {/* Google OAuth Login Button */}
-                      <div className="relative min-h-[40px] w-full flex items-center justify-center">
+                      <div className="relative min-h-[44px] w-full flex items-center justify-center overflow-visible py-0.5">
                         {googleLoading && (
                           <div className="absolute inset-0 bg-white/90 dark:bg-[#151823]/90 flex items-center justify-center z-20 rounded-md border border-slate-200 dark:border-[#242A3B]">
                             <Loader2 size={15} className="animate-spin text-blue-600 dark:text-blue-400" />
@@ -746,60 +760,60 @@ const Auth = ({ initialMode }) => {
                           theme={isDarkMode ? "filled_black" : "outline"}
                           shape="rectangular"
                           size="large"
-                          width="360"
+                          width={googleBtnWidth}
                         />
                       </div>
 
                       {/* Divider */}
                       <div className="flex items-center gap-3 py-0.5">
                         <div className="flex-1 border-t border-slate-200 dark:border-[#242A3B]" />
-                        <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                          Or credentials
+                        <span className="text-[10.5px] lg:text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+                          Or continue with email
                         </span>
                         <div className="flex-1 border-t border-slate-200 dark:border-[#242A3B]" />
                       </div>
 
                       {/* Email + Password Form */}
-                      <form onSubmit={handleLoginSubmit} className="space-y-2.5">
+                      <form onSubmit={handleLoginSubmit} className="space-y-3.5 lg:space-y-2.5">
                         {/* Email Input */}
-                        <div className="space-y-1">
-                          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                        <div className="space-y-1.5 lg:space-y-1">
+                          <label className="block text-[11px] lg:text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                             Email Address
                           </label>
                           <div className="relative flex items-center">
-                            <Mail size={15} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+                            <Mail size={16} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
                             <input
                               type="email"
                               placeholder="name@company.com"
                               value={loginEmail}
                               onChange={(e) => setLoginEmail(e.target.value)}
-                              className="w-full rounded-md border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-3.5 py-2 text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                              className="w-full rounded-[6px] border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-3.5 py-3 lg:py-2 text-sm lg:text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
                               required
                             />
                           </div>
                         </div>
 
                         {/* Password Input */}
-                        <div className="space-y-1">
+                        <div className="space-y-1.5 lg:space-y-1">
                           <div className="flex items-center justify-between">
-                            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                            <label className="block text-[11px] lg:text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                               Password
                             </label>
                             <Link
                               to="/forgot-password"
-                              className="text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+                              className="text-xs lg:text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                             >
                               Forgot Password?
                             </Link>
                           </div>
                           <div className="relative flex items-center">
-                            <Lock size={15} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+                            <Lock size={16} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
                             <input
                               type={showLoginPassword ? "text" : "password"}
                               placeholder="Enter account password"
                               value={loginPassword}
                               onChange={(e) => setLoginPassword(e.target.value)}
-                              className="w-full rounded-md border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-10 py-2 text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                              className="w-full rounded-[6px] border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-10 py-3 lg:py-2 text-sm lg:text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
                               required
                             />
                             <button
@@ -807,7 +821,7 @@ const Auth = ({ initialMode }) => {
                               onClick={() => setShowLoginPassword(!showLoginPassword)}
                               className="absolute right-3 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors p-1 cursor-pointer"
                             >
-                              {showLoginPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                              {showLoginPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                             </button>
                           </div>
                         </div>
@@ -819,15 +833,15 @@ const Auth = ({ initialMode }) => {
                               type="checkbox"
                               checked={rememberMe}
                               onChange={(e) => setRememberMe(e.target.checked)}
-                              className="h-3.5 w-3.5 rounded-sm border-slate-300 dark:border-[#242A3B] bg-slate-100 dark:bg-[#1B2030] text-blue-600 dark:text-blue-500 focus:ring-0 accent-blue-600 dark:accent-blue-500 cursor-pointer"
+                              className="h-4 w-4 lg:h-3.5 lg:w-3.5 rounded-sm border-slate-300 dark:border-[#242A3B] bg-slate-100 dark:bg-[#1B2030] text-blue-600 dark:text-blue-500 focus:ring-0 accent-blue-600 dark:accent-blue-500 cursor-pointer"
                             />
-                            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                            <span className="text-xs lg:text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                               Remember Me
                             </span>
                           </label>
 
-                          <div className="flex items-center gap-1 text-[9.5px] font-semibold text-emerald-600 dark:text-emerald-400">
-                            <ShieldCheck size={12} />
+                          <div className="flex items-center gap-1 text-[11px] lg:text-[9.5px] font-semibold text-emerald-600 dark:text-emerald-400">
+                            <ShieldCheck size={13} />
                             <span>SSL Encrypted</span>
                           </div>
                         </div>
@@ -838,24 +852,24 @@ const Auth = ({ initialMode }) => {
                           whileTap={{ scale: 0.99 }}
                           type="submit"
                           disabled={loadingSubmit}
-                          className="w-full flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 py-2.5 text-xs font-black uppercase tracking-wider text-white transition duration-200 cursor-pointer shadow-lg shadow-blue-500/20 disabled:opacity-75 disabled:cursor-not-allowed border border-blue-400/20"
+                          className="w-full flex items-center justify-center gap-2 rounded-[6px] bg-blue-600 hover:bg-blue-700 py-3.5 lg:py-2.5 text-[13.5px] lg:text-xs font-extrabold uppercase tracking-wider text-white transition duration-200 cursor-pointer shadow-md shadow-blue-600/20 disabled:opacity-75 disabled:cursor-not-allowed"
                         >
                           {loadingSubmit ? (
                             <>
-                              <Loader2 size={14} className="animate-spin text-white" />
+                              <Loader2 size={15} className="animate-spin text-white" />
                               <span>Signing In...</span>
                             </>
                           ) : (
                             <>
-                              <span>Sign In to Account</span>
-                              <ArrowRight size={14} />
+                              <span>Sign In</span>
+                              <ArrowRight size={15} />
                             </>
                           )}
                         </motion.button>
                       </form>
 
                       {/* Signup Switch Link */}
-                      <p className="text-center text-[11px] text-slate-600 dark:text-slate-400 font-medium pt-0.5">
+                      <p className="text-center text-[13px] lg:text-[11px] text-slate-600 dark:text-slate-400 font-medium pt-0.5">
                         New to CartNOW?
                         <button
                           type="button"
@@ -867,31 +881,31 @@ const Auth = ({ initialMode }) => {
                       </p>
 
                       {/* Partner Access: Seller & Deliveryman Links */}
-                      <div className="pt-2 border-t border-slate-200 dark:border-[#242A3B]">
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <div className="pt-3 lg:pt-2 border-t border-slate-200 dark:border-[#242A3B]">
+                        <div className="flex items-center justify-between mb-2 lg:mb-1.5">
+                          <span className="text-[11px] lg:text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             Partner Access
                           </span>
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                          <span className="text-[11px] lg:text-[10px] text-slate-400 dark:text-slate-500">
                             Looking to partner?
                           </span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-2.5 lg:gap-2">
                           <a
                             href="https://cartnow-seller.vercel.app/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#242A3B] bg-slate-50/80 dark:bg-[#1B2030]/60 hover:border-amber-400 dark:hover:border-amber-500/60 hover:bg-amber-50/40 dark:hover:bg-amber-950/20 transition-all duration-200 shadow-xs cursor-pointer"
+                            className="group flex items-center gap-2 px-3 py-2.5 lg:px-2.5 lg:py-1.5 rounded-[6px] border border-slate-200 dark:border-[#242A3B] bg-slate-50/80 dark:bg-[#1B2030]/60 hover:border-blue-400 dark:hover:border-blue-500/60 transition-all duration-200 cursor-pointer"
                           >
-                            <div className="h-6 w-6 rounded-md bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-                              <Store size={13} />
+                            <div className="h-7 w-7 lg:h-6 lg:w-6 rounded-[5px] bg-slate-200/70 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+                              <Store size={14} />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="text-[10.5px] font-bold text-slate-800 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 flex items-center justify-between">
+                              <div className="text-xs lg:text-[10.5px] font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
                                 <span className="truncate">Seller Hub</span>
-                                <ExternalLink size={9} className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 group-hover:text-amber-500 shrink-0" />
+                                <ExternalLink size={10} className="opacity-40 shrink-0" />
                               </div>
-                              <p className="text-[9px] text-slate-500 dark:text-slate-400 truncate">
+                              <p className="text-[10px] lg:text-[9px] text-slate-500 dark:text-slate-400 truncate">
                                 Merchant Login
                               </p>
                             </div>
@@ -901,17 +915,17 @@ const Auth = ({ initialMode }) => {
                             href="https://cart-now-deliveryagent.vercel.app/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#242A3B] bg-slate-50/80 dark:bg-[#1B2030]/60 hover:border-emerald-400 dark:hover:border-emerald-500/60 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-all duration-200 shadow-xs cursor-pointer"
+                            className="group flex items-center gap-2 px-3 py-2.5 lg:px-2.5 lg:py-1.5 rounded-[6px] border border-slate-200 dark:border-[#242A3B] bg-slate-50/80 dark:bg-[#1B2030]/60 hover:border-blue-400 dark:hover:border-blue-500/60 transition-all duration-200 cursor-pointer"
                           >
-                            <div className="h-6 w-6 rounded-md bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-                              <Truck size={13} />
+                            <div className="h-7 w-7 lg:h-6 lg:w-6 rounded-[5px] bg-slate-200/70 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+                              <Truck size={14} />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="text-[10.5px] font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 flex items-center justify-between">
+                              <div className="text-xs lg:text-[10.5px] font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
                                 <span className="truncate">Delivery Man</span>
-                                <ExternalLink size={9} className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 group-hover:text-emerald-500 shrink-0" />
+                                <ExternalLink size={10} className="opacity-40 shrink-0" />
                               </div>
-                              <p className="text-[9px] text-slate-500 dark:text-slate-400 truncate">
+                              <p className="text-[10px] lg:text-[9px] text-slate-500 dark:text-slate-400 truncate">
                                 Rider Portal
                               </p>
                             </div>
@@ -923,29 +937,29 @@ const Auth = ({ initialMode }) => {
 
                   {/* ================= SLIDE 2: SIGNUP FORM ================= */}
                   <div
-                    className={`w-1/2 pl-1.5 sm:pl-2.5 transition-opacity duration-300 transform-gpu ${
-                      isSignUp ? "opacity-100" : "opacity-0 pointer-events-none"
+                    className={`w-1/2 pl-0 lg:pl-2.5 transition-opacity duration-300 transform-gpu ${
+                      isSignUp ? "opacity-100 h-auto" : "opacity-0 pointer-events-none h-0 overflow-hidden lg:h-auto lg:overflow-visible"
                     }`}
                   >
-                    <div className="space-y-2 sm:space-y-2.5 text-left">
+                    <div className="space-y-3.5 lg:space-y-2.5 text-left">
                       {/* Header Title */}
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2">
+                        <div className="hidden lg:flex items-center gap-2">
                           <Logo variant="icon" className="h-6 w-6" />
                           <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
                             CartNOW Portal
                           </span>
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        <h2 className="text-[26px] lg:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
                           Create Account
                         </h2>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">
-                          Join us for premium ordering & tracking experience
+                        <p className="text-[13.5px] lg:text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                          Join us for fast ordering &amp; live tracking
                         </p>
                       </div>
 
                       {/* Google Signup Button */}
-                      <div className="relative min-h-[38px] w-full flex items-center justify-center">
+                      <div className="relative min-h-[44px] w-full flex items-center justify-center overflow-visible py-0.5">
                         {googleLoading && (
                           <div className="absolute inset-0 bg-white/90 dark:bg-[#151823]/90 flex items-center justify-center z-20 rounded-md border border-slate-200 dark:border-[#242A3B]">
                             <Loader2 size={15} className="animate-spin text-blue-600 dark:text-blue-400" />
@@ -960,34 +974,34 @@ const Auth = ({ initialMode }) => {
                           theme={isDarkMode ? "filled_black" : "outline"}
                           shape="rectangular"
                           size="large"
-                          width="360"
+                          width={googleBtnWidth}
                         />
                       </div>
 
                       {/* Divider */}
                       <div className="flex items-center gap-3 py-0.5">
                         <div className="flex-1 border-t border-slate-200 dark:border-[#242A3B]" />
-                        <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                          Or register with
+                        <span className="text-[10.5px] lg:text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+                          Or register with email
                         </span>
                         <div className="flex-1 border-t border-slate-200 dark:border-[#242A3B]" />
                       </div>
 
                       {/* Signup Form */}
-                      <form onSubmit={handleSignupSubmit} className="space-y-2">
+                      <form onSubmit={handleSignupSubmit} className="space-y-3 lg:space-y-2">
                         {/* Name */}
                         <div className="space-y-1">
-                          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                          <label className="block text-[11px] lg:text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                             Full Name
                           </label>
                           <div className="relative flex items-center">
-                            <User size={14} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+                            <User size={15} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
                             <input
                               type="text"
                               placeholder="John Doe"
                               value={signupName}
                               onChange={(e) => setSignupName(e.target.value)}
-                              className="w-full rounded-md border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-3.5 py-1.5 sm:py-2 text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                              className="w-full rounded-[6px] border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-3.5 py-3 lg:py-2 text-sm lg:text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
                               required
                             />
                           </div>
@@ -995,17 +1009,17 @@ const Auth = ({ initialMode }) => {
 
                         {/* Email */}
                         <div className="space-y-1">
-                          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                          <label className="block text-[11px] lg:text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                             Email Address
                           </label>
                           <div className="relative flex items-center">
-                            <Mail size={14} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+                            <Mail size={15} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
                             <input
                               type="email"
                               placeholder="name@company.com"
                               value={signupEmail}
                               onChange={(e) => setSignupEmail(e.target.value)}
-                              className="w-full rounded-md border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-3.5 py-1.5 sm:py-2 text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                              className="w-full rounded-[6px] border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-3.5 py-3 lg:py-2 text-sm lg:text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
                               required
                             />
                           </div>
@@ -1013,17 +1027,17 @@ const Auth = ({ initialMode }) => {
 
                         {/* Password Field */}
                         <div className="space-y-1">
-                          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                          <label className="block text-[11px] lg:text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                             Password
                           </label>
                           <div className="relative flex items-center">
-                            <Lock size={14} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+                            <Lock size={15} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
                             <input
                               type={showSignupPassword ? "text" : "password"}
                               placeholder="Create a password"
                               value={signupPassword}
                               onChange={(e) => setSignupPassword(e.target.value)}
-                              className="w-full rounded-md border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-10 py-1.5 sm:py-2 text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                              className="w-full rounded-[6px] border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-10 py-3 lg:py-2 text-sm lg:text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
                               required
                             />
                             <button
@@ -1031,13 +1045,13 @@ const Auth = ({ initialMode }) => {
                               onClick={() => setShowSignupPassword(!showSignupPassword)}
                               className="absolute right-3 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors p-1 cursor-pointer"
                             >
-                              {showSignupPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                              {showSignupPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                             </button>
                           </div>
 
                           {signupPassword && (
                             <div className="space-y-0.5 pt-0.5">
-                              <div className="flex justify-between items-center text-[9px] font-bold">
+                              <div className="flex justify-between items-center text-[10.5px] lg:text-[9px] font-bold">
                                 <span className="text-slate-500">Strength:</span>
                                 <span
                                   className={
@@ -1063,17 +1077,17 @@ const Auth = ({ initialMode }) => {
 
                         {/* Confirm Password */}
                         <div className="space-y-1">
-                          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                          <label className="block text-[11px] lg:text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                             Confirm Password
                           </label>
                           <div className="relative flex items-center">
-                            <Lock size={14} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+                            <Lock size={15} className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
                             <input
                               type={showSignupConfirmPassword ? "text" : "password"}
                               placeholder="Verify password"
                               value={signupConfirmPassword}
                               onChange={(e) => setSignupConfirmPassword(e.target.value)}
-                              className="w-full rounded-md border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-10 py-1.5 sm:py-2 text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                              className="w-full rounded-[6px] border border-slate-200 dark:border-[#242A3B] bg-slate-50 dark:bg-[#1B2030] pl-10 pr-10 py-3 lg:py-2 text-sm lg:text-xs text-slate-900 dark:text-white outline-none transition duration-200 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#151823] placeholder:text-slate-400 dark:placeholder:text-slate-500"
                               required
                             />
                             <button
@@ -1081,7 +1095,7 @@ const Auth = ({ initialMode }) => {
                               onClick={() => setShowSignupConfirmPassword(!showSignupConfirmPassword)}
                               className="absolute right-3 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors p-1 cursor-pointer"
                             >
-                              {showSignupConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                              {showSignupConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                             </button>
                           </div>
                         </div>
@@ -1093,17 +1107,17 @@ const Auth = ({ initialMode }) => {
                             type="checkbox"
                             checked={termsAccepted}
                             onChange={(e) => setTermsAccepted(e.target.checked)}
-                            className="mt-0.5 h-3.5 w-3.5 rounded-sm border-slate-300 dark:border-[#242A3B] bg-slate-100 dark:bg-[#1B2030] text-blue-600 dark:text-blue-500 focus:ring-0 accent-blue-600 dark:accent-blue-500 cursor-pointer"
+                            className="mt-0.5 h-4 w-4 lg:h-3.5 lg:w-3.5 rounded-sm border-slate-300 dark:border-[#242A3B] bg-slate-100 dark:bg-[#1B2030] text-blue-600 dark:text-blue-500 focus:ring-0 accent-blue-600 dark:accent-blue-500 cursor-pointer"
                           />
                           <label
                             htmlFor="terms"
-                            className="ml-2 block text-[10px] font-bold text-slate-600 dark:text-slate-400 select-none cursor-pointer leading-normal"
+                            className="ml-2 block text-xs lg:text-[10px] font-semibold text-slate-600 dark:text-slate-400 select-none cursor-pointer leading-normal"
                           >
                             I accept the{" "}
                             <a href="/terms" className="text-blue-600 dark:text-blue-400 hover:underline">
                               Terms
                             </a>{" "}
-                            &{" "}
+                            &amp;{" "}
                             <a href="/privacy" className="text-blue-600 dark:text-blue-400 hover:underline">
                               Privacy Policy
                             </a>
@@ -1116,24 +1130,24 @@ const Auth = ({ initialMode }) => {
                           whileTap={{ scale: 0.99 }}
                           type="submit"
                           disabled={loadingSubmit}
-                          className="w-full flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 py-2 sm:py-2.5 text-xs font-black uppercase tracking-wider text-white transition duration-200 cursor-pointer shadow-lg shadow-blue-500/20 disabled:opacity-75 border border-blue-400/20"
+                          className="w-full flex items-center justify-center gap-2 rounded-[6px] bg-blue-600 hover:bg-blue-700 py-3.5 lg:py-2.5 text-[13.5px] lg:text-xs font-extrabold uppercase tracking-wider text-white transition duration-200 cursor-pointer shadow-md shadow-blue-600/20 disabled:opacity-75"
                         >
                           {loadingSubmit ? (
                             <>
-                              <Loader2 size={14} className="animate-spin text-white" />
+                              <Loader2 size={15} className="animate-spin text-white" />
                               <span>Creating Account...</span>
                             </>
                           ) : (
                             <>
                               <span>Create Account</span>
-                              <ArrowRight size={14} />
+                              <ArrowRight size={15} />
                             </>
                           )}
                         </motion.button>
                       </form>
 
                       {/* Login Switch Link */}
-                      <p className="text-center text-[11px] text-slate-600 dark:text-slate-400 font-medium pt-0.5">
+                      <p className="text-center text-[13px] lg:text-[11px] text-slate-600 dark:text-slate-400 font-medium pt-0.5">
                         Already have an account?
                         <button
                           type="button"
