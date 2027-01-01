@@ -5,6 +5,8 @@ const FestiveEffects = ({ effectType = "diya", density = "medium", enabled = tru
 
   useEffect(() => {
     if (!enabled || effectType === "none") return;
+    // Skip continuous full-screen canvas loop on mobile viewports for smooth 60fps scrolling
+    if (window.matchMedia && window.matchMedia("(max-width: 767px)").matches) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -213,10 +215,7 @@ const FestiveEffects = ({ effectType = "diya", density = "medium", enabled = tru
           ctx.beginPath();
           ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(251, 191, 36, ${e.opacity})`;
-          ctx.shadowColor = "#f59e0b";
-          ctx.shadowBlur = 6;
           ctx.fill();
-          ctx.shadowBlur = 0;
 
           e.y += e.speedY;
           e.x += e.speedX;

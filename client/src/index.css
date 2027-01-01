@@ -57,10 +57,41 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Skip layout & paint for below-the-fold Home sections until scrolled near viewport */
+/* Isolate layout/style for below-the-fold Home sections without scroll-height jumps */
 .cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 380px;
+  contain: layout style;
+}
+
+/* ── Mobile Scroll Performance Layer (< 768px, desktop untouched) ── */
+@media (max-width: 767px) {
+  /* Eliminate dozens of expensive per-frame GPU backdrop-blur passes inside scrolling content */
+  main [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Hide oversized decorative Gaussian blur orbs that burn mobile GPU fill-rate */
+  main [class*="blur-3xl"],
+  main [class*="blur-2xl"],
+  main [class*="blur-[8"],
+  main [class*="blur-[9"],
+  main [class*="blur-[1"] {
+    display: none !important;
+  }
+
+  /* Stop decorative infinite ping/bounce/pulse wakeups inside scrollable content (keeps skeletons working) */
+  main .animate-ping,
+  main .animate-bounce,
+  main .animate-pulse:not([class*="bg-slate-200"]):not([class*="bg-slate-100"]):not([class*="bg-slate-800"]) {
+    animation: none !important;
+  }
+
+  /* Native momentum scrolling & prevent scroll-chaining jank */
+  html,
+  body {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: auto !important;
+  }
 }
 
 @keyframes marquee-left-to-right {

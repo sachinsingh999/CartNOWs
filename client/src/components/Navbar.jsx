@@ -1533,7 +1533,12 @@ const Navbar = () => {
       )}
 
       {/* ═══════════ TOP MINIMALIST GLASS NAVBAR ═══════════ */}
-      <header id="main-navbar-header" className="sticky top-0 z-50 w-full">
+      <header
+        id="main-navbar-header"
+        className={`${
+          isHomePage ? "fixed top-0 inset-x-0 md:sticky" : "sticky top-0"
+        } z-50 w-full`}
+      >
         {/* Dimmed Click-Outside Backdrop (sits below z-[150] nav & mega menu) */}
         <AnimatePresence>
           {categoriesOpen && (
@@ -1549,27 +1554,15 @@ const Navbar = () => {
         </AnimatePresence>
 
         <nav
-          className={`relative z-[150] bg-white dark:bg-slate-950 transition-shadow duration-300 ${
-            isHomePage && isHomeNavCollapsed
-              ? "shadow-[0_4px_16px_-4px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] md:shadow-xs"
+          className={`relative z-[150] bg-white dark:bg-slate-950 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isHomePage && isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen
+              ? "-translate-y-14 md:translate-y-0 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] md:shadow-xs will-change-transform"
               : "shadow-xs"
           }`}
         >
           <div className="w-full px-3.5 sm:px-4 lg:px-6">
-            <div
-              className={`grid transition-[grid-template-rows,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:grid-rows-[1fr] md:opacity-100 md:pointer-events-auto ${
-                isHomePage && isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen
-                  ? "grid-rows-[0fr] opacity-0 -translate-y-2 pointer-events-none"
-                  : "grid-rows-[1fr] opacity-100"
-              }`}
-            >
-              <div
-                className={
-                  isHomePage && isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen
-                    ? "overflow-hidden md:overflow-visible"
-                    : "overflow-visible"
-                }
-              >
+            <div>
+              <div className="overflow-visible">
                 <div className="flex h-14 md:h-16 items-center justify-between md:justify-start gap-2 md:gap-3 lg:gap-5 w-full">
               {/* ── Logo ── */}
               <Link to="/" id="main-navbar-logo" className="md:-ml-1 group flex shrink-0 items-center select-none">
@@ -2557,15 +2550,9 @@ const Navbar = () => {
               </div>
             </div>
 
-            {/* ── Elevated Mobile Search Bar (Home page only; slides up to top with compact Cart shortcut when scrolled) ── */}
+            {/* ── Elevated Mobile Search Bar (constant height; slides up via GPU transform with zero reflow) ── */}
             {isHomePage && (
-              <div
-                className={`md:hidden flex items-center gap-2 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen
-                    ? "py-2"
-                    : "pb-2.5 pt-0"
-                }`}
-              >
+              <div className="md:hidden flex items-center gap-2 h-[60px] py-2">
                 <div className="flex-1 min-w-0 h-11 rounded-[6px] bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center overflow-hidden">
                   <button
                     type="button"
@@ -2622,7 +2609,7 @@ const Navbar = () => {
           {isHomePage && (
             <div className="relative z-40 bg-white dark:bg-slate-950 border-t border-slate-100/90 dark:border-slate-900 border-b border-b-slate-200/80 dark:border-b-slate-800/80">
               {/* Mobile: Monochrome Stacked Icon + Label Strip */}
-              <div className="flex md:hidden items-stretch gap-5 overflow-x-auto scrollbar-hide px-3.5 pt-2 select-none">
+              <div className="flex md:hidden items-stretch gap-5 overflow-x-auto scrollbar-hide px-3.5 h-[56px] pt-1.5 select-none">
                 <button
                   type="button"
                   onClick={() => {
@@ -2904,6 +2891,8 @@ const Navbar = () => {
           </AnimatePresence>
         </nav>
       </header>
+      {/* Static mobile header spacer on homepage so GPU transform collapse causes zero layout jump */}
+      {isHomePage && <div className="md:hidden h-[172px] shrink-0" aria-hidden="true" />}
 
       {/* ═══════════ MOBILE SEARCH OVERLAY ═══════════ */}
       <AnimatePresence>
