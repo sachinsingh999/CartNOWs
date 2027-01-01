@@ -286,10 +286,10 @@ const Home = () => {
       `}</style>
 
       {/* Main Home Sections Stream with Balanced Little Gap */}
-      <div className="flex flex-col gap-2 sm:gap-2.5 md:gap-3 w-full">
+      <div className="flex flex-col gap-1.5 md:gap-3 w-full">
         {/* 1. HERO & DEAL OF THE DAY ROW (Side-by-Side Split Banner) */}
         <section className="w-full px-0 py-0 select-none">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-1.5 sm:gap-2 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-1 md:gap-2 items-stretch">
             {/* LEFT: HERO CAROUSEL BANNER (7 Columns on Desktop) */}
             <div className="min-w-0 lg:col-span-7 xl:col-span-7 relative flex flex-col h-full min-h-0 md:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
               <HeroSplitBanner

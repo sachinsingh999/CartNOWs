@@ -614,7 +614,7 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
           MOBILE VERTICAL POSTER CAROUSEL (< md)
           Native horizontal scroll-snap + touch + mouse drag
           ════════════════════════════════════════════════════════ */}
-      <div className="block md:hidden w-full min-w-0 pt-3 pb-2 bg-white dark:bg-slate-950">
+      <div className="block md:hidden w-full min-w-0 pt-2 pb-1.5 bg-white dark:bg-slate-950">
         <div
           ref={mobileScrollRef}
           onScroll={handleMobileScroll}
@@ -628,7 +628,7 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onPointerLeave={handlePointerUp}
-          className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-pl-3 pl-3 pr-3 pb-1 scrollbar-hide cursor-grab active:cursor-grabbing"
+          className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-pl-3 pl-3 pr-3 pb-0 scrollbar-hide cursor-grab active:cursor-grabbing"
           style={{ WebkitOverflowScrolling: "touch" }}
           role="region"
           aria-roledescription="carousel"

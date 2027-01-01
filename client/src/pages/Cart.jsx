@@ -966,37 +966,53 @@ const Cart = () => {
               })}
             </div>
 
-            {/* Premium Interactive Gift Wrapping Card */}
+            {/* Compact Gift Wrapping Card */}
             {selectedItems.length > 0 && (
-              <div className="bg-white dark:bg-[#0F131C] border border-slate-200 dark:border-slate-800 rounded p-5 text-left space-y-4 shadow-xs">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-3">
-                    <div className={`h-9 w-9 rounded flex items-center justify-center transition border ${ giftWrap ? "bg-indigo-500/10 text-indigo-500 border-indigo-500/20" : "bg-slate-50 dark:bg-[#0C0F16] text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-800" }`}>
-                      <Gift size={16} />
+              <div className="bg-white dark:bg-[#0F131C] border border-slate-200/90 dark:border-slate-800 rounded-[6px] p-3.5 sm:p-4 text-left space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`h-9 w-9 rounded-[4px] flex items-center justify-center shrink-0 transition border ${
+                        giftWrap
+                          ? "bg-slate-950 text-white border-slate-950 dark:bg-white dark:text-slate-950"
+                          : "bg-[#F7F7F8] dark:bg-[#0C0F16] text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-800"
+                      }`}
+                    >
+                      <Gift size={16} strokeWidth={1.9} />
                     </div>
-                    <div>
-                      <h3 className="text-sm font-black text-slate-900 dark:text-white">Make it a Gift</h3>
-                      <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">Premium wrap, ribbon, and customized handwritten card for ₹50.</p>
+                    <div className="min-w-0">
+                      <h3 className="text-[13px] font-bold text-slate-950 dark:text-white leading-tight">
+                        Gift Wrap
+                      </h3>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Wrap, ribbon &amp; note · ₹50
+                      </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setGiftWrap(!giftWrap)}
-                    className={`px-4 py-1.5 rounded text-xs font-black uppercase tracking-wider transition ${ giftWrap ? "bg-[#10B981] text-white shadow-sm" : "bg-slate-100 dark:bg-[#1e293b]/40 hover:bg-slate-200 dark:hover:bg-[#1e293b]/80 text-slate-750 dark:text-slate-300" }`}
+                    className={`h-8 px-3.5 rounded-[4px] text-[11.5px] font-bold transition shrink-0 cursor-pointer active:scale-95 ${
+                      giftWrap
+                        ? "bg-emerald-600 text-white border border-emerald-600"
+                        : "bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 hover:border-slate-950"
+                    }`}
                   >
-                    {giftWrap ? "Added" : "Add Gift Wrap"}
+                    {giftWrap ? "Added" : "Add"}
                   </button>
                 </div>
 
                 {giftWrap && (
-                  <div className="space-y-1.5 animate-scaleUp pt-2 border-t border-slate-100 dark:border-slate-800/80">
-                    <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest pl-0.5">Handwritten Gift Message</label>
+                  <div className="space-y-1.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80">
+                    <label className="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">
+                      Gift Message
+                    </label>
                     <textarea
-                      rows="3"
-                      placeholder="Write your heartfelt message here (e.g., Happy Birthday! Warmest wishes on your special day...)"
+                      rows="2"
+                      placeholder="Write a short note for the recipient..."
                       value={giftMessage}
                       onChange={(e) => setGiftMessage(e.target.value)}
-                      className="w-full rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0C0F16] px-4 py-2.5 text-xs font-medium text-slate-800 dark:text-slate-200 outline-none transition focus:bg-white dark:focus:bg-slate-900 resize-none shadow-inner focus:outline-none focus:ring-2 focus:ring-[#10B981]"
+                      className="w-full rounded-[4px] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0C0F16] px-3 py-2 text-xs font-medium text-slate-900 dark:text-slate-200 outline-none transition focus:bg-white dark:focus:bg-slate-900 focus:border-slate-400 resize-none"
                     />
                   </div>
                 )}
@@ -1057,44 +1073,49 @@ const Cart = () => {
           </div>
 
           {/* Right Side: Order Summary Panel */}
-          <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+          <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4 px-3 lg:px-0">
             
-            <div className="rounded border border-slate-250 dark:border-slate-800 bg-white dark:bg-[#0F131C] p-5.5 shadow-sm text-left space-y-5">
-              <div>
-                <h2 className="text-lg font-black text-slate-950 dark:text-white tracking-tight">Order Summary</h2>
-                <p className="text-[9px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest mt-0.5">Review items & checkout</p>
+            <div className="rounded-[6px] border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0F131C] p-4 sm:p-5 text-left space-y-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 className="text-[16px] sm:text-lg font-extrabold text-slate-950 dark:text-white tracking-tight">
+                  Order Summary
+                </h2>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {itemCount} {itemCount === 1 ? "item" : "items"}
+                </span>
               </div>
 
               {/* Coupon Code Input Panel */}
-              <div className="border-b border-slate-100 dark:border-slate-800/85 pb-4 space-y-2">
+              <div className="border-b border-slate-100 dark:border-slate-800/80 pb-4 space-y-2">
                 <form onSubmit={handleApplyCoupon} className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider pl-0.5 flex items-center gap-1.5 justify-between">
-                    <span>Have a Promo Code?</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                      Promo code
+                    </label>
                     {availableCoupons.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setCouponsDrawerOpen(!couponsDrawerOpen)}
-                        className="text-[9px] font-black text-[#10B981] lowercase hover:underline flex items-center gap-0.5 transition cursor-pointer select-none"
+                        className="text-[11px] font-semibold text-slate-900 dark:text-white hover:text-[#FF5722] underline underline-offset-2 transition cursor-pointer"
                       >
-                        <Percent size={9} />
-                        <span>{couponsDrawerOpen ? "hide coupons" : "view coupons"}</span>
+                        {couponsDrawerOpen ? "Hide coupons" : "View coupons"}
                       </button>
                     )}
-                  </label>
+                  </div>
                   <div className="flex gap-2">
                     <input
                       type="text"
-                      placeholder="Enter code (e.g. GET50)"
+                      placeholder="Enter code"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                       disabled={couponLoading || appliedCoupon}
-                      className="flex-1 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0C0F16] px-3.5 py-2.5 text-xs font-semibold text-slate-950 dark:text-white outline-none transition shadow-inner placeholder:text-slate-400 dark:placeholder:text-slate-650 focus:outline-none focus:ring-2 focus:ring-[#10B981]"
+                      className="flex-1 min-w-0 h-10 rounded-[4px] border border-slate-200 dark:border-slate-800 bg-[#F7F7F8] dark:bg-[#0C0F16] px-3 text-[12.5px] font-semibold text-slate-950 dark:text-white outline-none transition placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:border-slate-400"
                     />
                     {appliedCoupon ? (
                       <button
                         type="button"
                         onClick={handleRemoveCoupon}
-                        className="rounded border border-red-200 hover:bg-red-50 text-red-600 dark:border-red-550 dark:hover:bg-red-500/10 px-4 py-2 text-xs font-black uppercase tracking-wider transition cursor-pointer"
+                        className="h-10 rounded-[4px] border border-rose-200 hover:bg-rose-50 text-rose-600 dark:border-rose-500/40 px-3.5 text-[12px] font-bold transition cursor-pointer shrink-0"
                       >
                         Remove
                       </button>
@@ -1102,57 +1123,60 @@ const Cart = () => {
                       <button
                         type="submit"
                         disabled={couponLoading || !couponCode.trim()}
-                        className="rounded bg-slate-900 dark:bg-indigo-600 text-slate-100 dark:text-white px-4 py-2.5 text-xs font-black uppercase tracking-wider hover:bg-slate-850 dark:hover:bg-indigo-500 active:scale-95 transition cursor-pointer disabled:opacity-50"
+                        className="h-10 rounded-[4px] bg-slate-950 dark:bg-white text-white dark:text-slate-950 px-4 text-[12px] font-bold tracking-wide hover:bg-[#FF5722] dark:hover:bg-[#FF5722] dark:hover:text-white active:scale-95 transition cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 disabled:cursor-not-allowed shrink-0"
                       >
                         Apply
                       </button>
                     )}
                   </div>
                   {couponError && (
-                    <p className="text-[10px] font-bold text-red-500 mt-1 pl-0.5">{couponError}</p>
+                    <p className="text-[11px] font-medium text-rose-600 mt-1">{couponError}</p>
                   )}
                   {appliedCoupon && (
-                    <p className="text-[10px] font-bold text-emerald-500 mt-1 pl-0.5">
-                      Code "{appliedCoupon.code}" applied! Discount: ₹{appliedCoupon.discountAmount}
+                    <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-1">
+                      {appliedCoupon.code} applied · saved ₹{appliedCoupon.discountAmount}
                     </p>
                   )}
                 </form>
 
                 {/* Available Coupons Drawer inside Summary Page */}
                 {couponsDrawerOpen && availableCoupons.length > 0 && (
-                  <div className="animate-scaleUp bg-slate-55/50 dark:bg-slate-950/40 border border-slate-200/50 dark:border-slate-800/80 rounded p-3 space-y-2 mt-2 max-h-48 overflow-y-auto custom-scrollbar">
-                    <p className="text-[9px] font-black text-slate-450 uppercase tracking-wider mb-1">Available Coupons</p>
+                  <div className="bg-[#F7F7F8] dark:bg-slate-950/40 border border-slate-200/80 dark:border-slate-800 rounded-[4px] p-2.5 space-y-2 mt-2 max-h-48 overflow-y-auto custom-scrollbar">
                     {availableCoupons.map((coupon) => {
                       const isEligible = total >= coupon.minOrderAmount;
                       return (
                         <div 
                           key={coupon._id} 
-                          className="flex items-center justify-between gap-3 p-2 bg-white dark:bg-[#0C0F16] border border-slate-200 dark:border-slate-800 rounded-sm text-xs"
+                          className="flex items-center justify-between gap-3 p-2 bg-white dark:bg-[#0C0F16] border border-slate-200/80 dark:border-slate-800 rounded-[4px] text-xs"
                         >
                           <div className="min-w-0 text-left">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-extrabold text-slate-900 dark:text-white uppercase tracking-tight bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-[10px]">{coupon.code}</span>
-                              <span className="text-[10px] text-emerald-500 font-bold">
-                                {coupon.discountType === "percentage" ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`}
+                              <span className="font-bold text-slate-950 dark:text-white uppercase bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-[3px] text-[10px]">{coupon.code}</span>
+                              <span className="text-[10.5px] text-emerald-700 dark:text-emerald-400 font-bold">
+                                {coupon.discountType === "percentage" ? `${coupon.discountValue}% off` : `₹${coupon.discountValue} off`}
                               </span>
                             </div>
-                            <p className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 font-semibold">Min order: ₹{coupon.minOrderAmount} · Expires: {new Date(coupon.expiryDate).toLocaleDateString()}</p>
+                            <p className="text-[10px] text-slate-500 mt-1">Min ₹{coupon.minOrderAmount}</p>
                           </div>
                           
                           <div className="flex gap-1.5 items-center shrink-0">
                             <button
                               type="button"
                               onClick={() => handleCopyCoupon(coupon.code, coupon._id)}
-                              className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-400 hover:text-slate-600 transition"
+                              className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-[3px] text-slate-500 transition cursor-pointer"
                               title="Copy code"
                             >
-                              {copiedCouponId === coupon._id ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                              {copiedCouponId === coupon._id ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
                             </button>
                             <button
                               type="button"
                               disabled={!isEligible}
                               onClick={() => applySpecificCoupon(coupon.code)}
-                              className={`px-2 py-1 text-[9px] font-black uppercase tracking-wider rounded transition select-none cursor-pointer ${ isEligible ? "bg-indigo-600 hover:bg-indigo-700 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed" }`}
+                              className={`px-2.5 py-1 text-[10px] font-bold rounded-[3px] transition cursor-pointer ${
+                                isEligible
+                                  ? "bg-slate-950 dark:bg-white text-white dark:text-slate-950"
+                                  : "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
+                              }`}
                             >
                               Apply
                             </button>
@@ -1165,92 +1189,82 @@ const Cart = () => {
               </div>
 
               {/* Summary Calculations Details */}
-              <div className="space-y-3.5 text-xs font-semibold">
-                <div className="flex justify-between text-slate-500 dark:text-slate-400">
+              <div className="space-y-2.5 text-[13px]">
+                <div className="flex justify-between text-slate-600 dark:text-slate-400">
                   <span>Subtotal</span>
-                  <span className="font-extrabold text-slate-900 dark:text-white">₹{total.toLocaleString("en-IN")}</span>
+                  <span className="font-semibold text-slate-950 dark:text-white tabular-nums">₹{total.toLocaleString("en-IN")}</span>
                 </div>
 
                 {savings > 0 && (
-                  <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                    <span className="flex items-center gap-1.5 font-bold">
-                      <Percent size={11} className="stroke-[2.5]" />
-                      <span>Total Savings</span>
-                    </span>
-                    <span className="font-extrabold">-₹{savings.toLocaleString("en-IN")}</span>
+                  <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
+                    <span>Discount savings</span>
+                    <span className="font-semibold tabular-nums">-₹{savings.toLocaleString("en-IN")}</span>
                   </div>
                 )}
 
-                <div className="flex justify-between text-slate-500 dark:text-slate-500">
-                  <span>Shipping Fee</span>
-                  <span className="font-extrabold text-slate-900 dark:text-white">
-                    {shipping === 0 ? <span className="text-emerald-500">Free</span> : `₹${shipping}`}
+                <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                  <span>Shipping</span>
+                  <span className="font-semibold text-slate-950 dark:text-white">
+                    {shipping === 0 ? <span className="text-emerald-700 dark:text-emerald-400">Free</span> : `₹${shipping}`}
                   </span>
                 </div>
 
                 {giftWrap && (
-                  <div className="flex justify-between text-slate-500 dark:text-slate-500">
-                    <span>Gift Wrapping</span>
-                    <span className="font-extrabold text-slate-900 dark:text-white">₹50</span>
+                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                    <span>Gift wrap</span>
+                    <span className="font-semibold text-slate-950 dark:text-white tabular-nums">₹50</span>
                   </div>
                 )}
 
-                <div className="flex justify-between text-slate-500 dark:text-slate-400">
-                  <span>Taxes (GST 5%)</span>
-                  <span className="font-extrabold text-slate-900 dark:text-white">
+                <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                  <span>GST (5%, included)</span>
+                  <span className="font-semibold text-slate-950 dark:text-white tabular-nums">
                     {total > 0 ? `₹${taxes.toLocaleString("en-IN")}` : "₹0"}
                   </span>
                 </div>
-                
-                <p className="text-[9px] text-slate-400 dark:text-slate-500 text-right font-medium">GST & standard taxes are computed and included in total</p>
               </div>
 
-              <hr className="border-slate-200/50 dark:border-slate-800/80" />
+              <hr className="border-slate-100 dark:border-slate-800/80" />
 
               {/* Grand Total display */}
               <div className="flex justify-between items-baseline">
-                <div>
-                  <span className="text-sm font-black text-slate-950 dark:text-white">Total Amount</span>
-                  <p className="text-[9px] font-medium text-slate-400">All duties & fees included</p>
-                </div>
-                <span className="text-xl sm:text-2xl font-black text-slate-950 dark:text-white">
+                <span className="text-[14px] font-bold text-slate-950 dark:text-white">Total</span>
+                <span className="text-[20px] font-extrabold text-slate-950 dark:text-white tabular-nums">
                   ₹{grandTotal.toLocaleString("en-IN")}
                 </span>
               </div>
 
-              {/* Secure Checkout CTA */}
-              <div className="pt-1">
+              {/* Secure Checkout CTA (Desktop only; mobile uses sticky bottom bar) */}
+              <div className="hidden lg:block pt-1">
                 <button
                   disabled={itemCount === 0}
                   onClick={handleCheckout}
-                  className={`w-full rounded h-[56px] text-xs font-black uppercase tracking-wider text-white flex items-center justify-center gap-2 hover:shadow-lg transition-all active:scale-[0.98] cursor-pointer shadow-md border-none ${ itemCount === 0 ? "bg-slate-300 dark:bg-slate-800 cursor-not-allowed hover:shadow-none" : "bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-450 hover:to-emerald-550 hover:shadow-emerald-500/25 shadow-emerald-600/10" }`}
+                  className={`w-full rounded-[4px] h-12 text-[13px] font-bold tracking-wide text-white flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer border-none ${
+                    itemCount === 0
+                      ? "bg-slate-300 dark:bg-slate-800 cursor-not-allowed"
+                      : "bg-slate-950 hover:bg-[#FF5722] dark:bg-white dark:text-slate-950 dark:hover:bg-[#FF5722] dark:hover:text-white"
+                  }`}
                 >
-                  <Lock size={13} className="stroke-[2.5]" />
-                  <span>Secure Checkout ({itemCount})</span>
+                  <Lock size={13} strokeWidth={2.2} />
+                  <span>Checkout ({itemCount})</span>
                 </button>
               </div>
 
-              {/* Trust Badges section */}
-              <div className="border-t border-slate-100 dark:border-slate-800/80 pt-4 grid grid-cols-3 gap-2 text-center select-none">
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="h-8 w-8 rounded-sm bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/15 shadow-xs">
-                    <ShieldCheck size={16} />
-                  </div>
-                  <span className="text-[9px] font-black text-slate-500 dark:text-slate-450 uppercase tracking-wide">Secure Pay</span>
+              {/* Minimal Monochrome Trust Row */}
+              <div className="border-t border-slate-100 dark:border-slate-800/80 pt-3.5 grid grid-cols-3 gap-2 text-center select-none">
+                <div className="flex flex-col items-center gap-1">
+                  <ShieldCheck size={16} strokeWidth={1.6} className="text-slate-700 dark:text-slate-300" />
+                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Secure Pay</span>
                 </div>
 
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="h-8 w-8 rounded-sm bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/15 shadow-xs">
-                    <RotateCcw size={16} />
-                  </div>
-                  <span className="text-[9px] font-black text-slate-500 dark:text-slate-450 uppercase tracking-wide">30 Day Return</span>
+                <div className="flex flex-col items-center gap-1">
+                  <RotateCcw size={16} strokeWidth={1.6} className="text-slate-700 dark:text-slate-300" />
+                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Easy Returns</span>
                 </div>
 
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="h-8 w-8 rounded-sm bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/15 shadow-xs">
-                    <Truck size={16} />
-                  </div>
-                  <span className="text-[9px] font-black text-slate-500 dark:text-slate-450 uppercase tracking-wide">Fast Delivery</span>
+                <div className="flex flex-col items-center gap-1">
+                  <Truck size={16} strokeWidth={1.6} className="text-slate-700 dark:text-slate-300" />
+                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Fast Delivery</span>
                 </div>
               </div>
 

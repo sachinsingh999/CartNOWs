@@ -111,9 +111,11 @@ const MainLayout = () => {
         />
       )}
 
-      {/* Top Festive Announcement Ticker */}
+      {/* Top Festive Announcement Ticker (hidden on mobile homepage so fixed mobile header never leaves a phantom gap) */}
       {isFestiveActive && !isAuthPage && (
-        <FestiveAnnouncementBar festival={festival} isPreview={isPreview} />
+        <div className={location.pathname === "/" ? "hidden md:block" : "block"}>
+          <FestiveAnnouncementBar festival={festival} isPreview={isPreview} />
+        </div>
       )}
 
       {isAuthPage ? (

@@ -1556,14 +1556,14 @@ const Navbar = () => {
         <nav
           className={`relative z-[150] bg-white dark:bg-slate-950 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isHomePage && isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen
-              ? "-translate-y-14 md:translate-y-0 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] md:shadow-xs will-change-transform"
+              ? "-translate-y-12 md:translate-y-0 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] md:shadow-xs will-change-transform"
               : "shadow-xs"
           }`}
         >
           <div className="w-full px-3.5 sm:px-4 lg:px-6">
             <div>
               <div className="overflow-visible">
-                <div className="flex h-14 md:h-16 items-center justify-between md:justify-start gap-2 md:gap-3 lg:gap-5 w-full">
+                <div className="flex h-12 md:h-16 items-center justify-between md:justify-start gap-2 md:gap-3 lg:gap-5 w-full">
               {/* ── Logo ── */}
               <Link to="/" id="main-navbar-logo" className="md:-ml-1 group flex shrink-0 items-center select-none">
                 <Logo className="h-8 sm:h-9 md:h-12 w-auto text-slate-900 dark:text-white group-hover:scale-105 transition-transform duration-300" />
@@ -2552,8 +2552,8 @@ const Navbar = () => {
 
             {/* ── Elevated Mobile Search Bar (constant height; slides up via GPU transform with zero reflow) ── */}
             {isHomePage && (
-              <div className="md:hidden flex items-center gap-2 h-[60px] py-2">
-                <div className="flex-1 min-w-0 h-11 rounded-[6px] bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center overflow-hidden">
+              <div className="md:hidden flex items-center gap-2 h-12 py-1">
+                <div className="flex-1 min-w-0 h-10 rounded-[6px] bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setMobileSearchOpen(true)}
@@ -2588,15 +2588,15 @@ const Navbar = () => {
                   aria-label="Shopping Cart"
                   aria-hidden={!(isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen)}
                   tabIndex={isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen ? 0 : -1}
-                  className={`relative flex h-11 items-center justify-center rounded-[6px] border border-slate-200/90 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 overflow-hidden active:scale-95 ${
+                  className={`relative flex h-10 items-center justify-center rounded-[6px] border border-slate-200/90 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 overflow-hidden active:scale-95 ${
                     isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen
-                      ? "w-11 opacity-100 ml-0"
+                      ? "w-10 opacity-100 ml-0"
                       : "w-0 opacity-0 -ml-2 border-transparent pointer-events-none"
                   }`}
                 >
                   <ShoppingCart size={18} strokeWidth={2} className="shrink-0" />
                   {cartCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none ring-2 ring-slate-50 dark:ring-slate-900">
+                    <span className="absolute top-1 right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none ring-2 ring-slate-50 dark:ring-slate-900">
                       {cartCount > 99 ? "99+" : cartCount}
                     </span>
                   )}
@@ -2609,7 +2609,7 @@ const Navbar = () => {
           {isHomePage && (
             <div className="relative z-40 bg-white dark:bg-slate-950 border-t border-slate-100/90 dark:border-slate-900 border-b border-b-slate-200/80 dark:border-b-slate-800/80">
               {/* Mobile: Monochrome Stacked Icon + Label Strip */}
-              <div className="flex md:hidden items-stretch gap-5 overflow-x-auto scrollbar-hide px-3.5 h-[56px] pt-1.5 select-none">
+              <div className="flex md:hidden items-stretch gap-5 overflow-x-auto scrollbar-hide px-3.5 h-[48px] pt-0.5 select-none">
                 <button
                   type="button"
                   onClick={() => {
@@ -2620,9 +2620,9 @@ const Navbar = () => {
                       setCategoriesOpen(true);
                     }
                   }}
-                  className="relative flex flex-col items-center justify-end gap-1 pb-2 shrink-0 min-w-[46px] text-slate-950 dark:text-white cursor-pointer active:opacity-70 transition"
+                  className="relative flex flex-col items-center justify-end gap-0.5 pb-1.5 shrink-0 min-w-[46px] text-slate-950 dark:text-white cursor-pointer active:opacity-70 transition"
                 >
-                  <Sparkles size={22} strokeWidth={1.65} />
+                  <Sparkles size={20} strokeWidth={1.65} />
                   <span className="text-[11px] font-semibold leading-none whitespace-nowrap">
                     For you
                   </span>
@@ -2635,10 +2635,10 @@ const Navbar = () => {
                     <Link
                       key={`mob-${cat.label}`}
                       to={cat.to}
-                      className="relative flex flex-col items-center justify-end gap-1 pb-2 shrink-0 min-w-[46px] text-slate-800 dark:text-slate-200 active:opacity-70 transition"
+                      className="relative flex flex-col items-center justify-end gap-0.5 pb-1.5 shrink-0 min-w-[46px] text-slate-800 dark:text-slate-200 active:opacity-70 transition"
                     >
                       {IconComponent && (
-                        <IconComponent size={22} strokeWidth={1.55} />
+                        <IconComponent size={20} strokeWidth={1.55} />
                       )}
                       <span className="text-[11px] font-medium leading-none whitespace-nowrap">
                         {cat.shortLabel || cat.label}
@@ -2891,8 +2891,8 @@ const Navbar = () => {
           </AnimatePresence>
         </nav>
       </header>
-      {/* Static mobile header spacer on homepage so GPU transform collapse causes zero layout jump */}
-      {isHomePage && <div className="md:hidden h-[172px] shrink-0" aria-hidden="true" />}
+      {/* Static mobile header spacer on homepage (48 + 48 + 48 + 2px borders = 146px) */}
+      {isHomePage && <div className="md:hidden h-[146px] shrink-0" aria-hidden="true" />}
 
       {/* ═══════════ MOBILE SEARCH OVERLAY ═══════════ */}
       <AnimatePresence>

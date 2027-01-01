@@ -244,7 +244,7 @@ const DealOfTheDayBanner = ({
             ════════════════════════════════════════════════════════ */}
         <div className="flex md:hidden flex-col w-full">
           {/* Top Minimal Strip: Deal Label + Live Countdown */}
-          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-900">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-100 dark:border-slate-900">
             <div className="flex items-center gap-2 min-w-0">
               <span className="h-2 w-2 bg-[#FF5722] rounded-[2px] shrink-0" />
               <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-900 dark:text-white truncate">
