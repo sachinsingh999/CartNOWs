@@ -770,16 +770,16 @@ const MEGA_MENU_DATA = {
 };
 
 const NAV_STRIP_CATEGORIES = [
-  { label: "Electronics", to: "/product?category=electronics", icon: Laptop },
-  { label: "Mobiles & Tech", to: "/product?category=mobiles", icon: Smartphone },
-  { label: "Women's Fashion", to: "/product?category=women", icon: Crown },
-  { label: "Men's Apparel", to: "/product?category=men", icon: Shirt },
-  { label: "Footwear", to: "/product?category=shoes", icon: Footprints },
-  { label: "Jewelry & Watches", to: "/product?category=jewelry", icon: Watch },
-  { label: "Beauty & Care", to: "/product?category=beauty", icon: Sparkles },
-  { label: "Home & Living", to: "/product?category=home", icon: Home },
-  { label: "Accessories", to: "/product?category=accessories", icon: Glasses },
-  { label: "Bags & Luggage", to: "/product?category=bags", icon: Luggage },
+  { label: "Electronics", shortLabel: "Electronics", to: "/product?category=electronics", icon: Laptop },
+  { label: "Mobiles & Tech", shortLabel: "Mobiles", to: "/product?category=mobiles", icon: Smartphone },
+  { label: "Women's Fashion", shortLabel: "Women", to: "/product?category=women", icon: Crown },
+  { label: "Men's Apparel", shortLabel: "Fashion", to: "/product?category=men", icon: Shirt },
+  { label: "Footwear", shortLabel: "Footwear", to: "/product?category=shoes", icon: Footprints },
+  { label: "Jewelry & Watches", shortLabel: "Watches", to: "/product?category=jewelry", icon: Watch },
+  { label: "Beauty & Care", shortLabel: "Beauty", to: "/product?category=beauty", icon: Sparkles },
+  { label: "Home & Living", shortLabel: "Home", to: "/product?category=home", icon: Home },
+  { label: "Accessories", shortLabel: "Eyewear", to: "/product?category=accessories", icon: Glasses },
+  { label: "Bags & Luggage", shortLabel: "Bags", to: "/product?category=bags", icon: Luggage },
 ];
 
 // Luxury Preset Avatars mapping
@@ -822,6 +822,42 @@ const Navbar = () => {
   });
   const [locationLoading, setLocationLoading] = useState(false);
   const [cartBump, setCartBump] = useState(false);
+  const [isHomeNavCollapsed, setIsHomeNavCollapsed] = useState(false);
+  const lastCollapsedRef = useRef(false);
+
+  // Smoothly hide mobile top navbar row on scroll so the search bar slides up into its place
+  useEffect(() => {
+    if (!isHomePage) {
+      lastCollapsedRef.current = false;
+      setIsHomeNavCollapsed(false);
+      return;
+    }
+
+    let ticking = false;
+    const updateScrollState = () => {
+      const y = window.scrollY || window.pageYOffset || 0;
+      let next = lastCollapsedRef.current;
+      if (!next && y > 96) next = true;
+      else if (next && y < 24) next = false;
+
+      if (next !== lastCollapsedRef.current) {
+        lastCollapsedRef.current = next;
+        setIsHomeNavCollapsed(next);
+      }
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateScrollState);
+      }
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHomePage]);
 
   useEffect(() => {
     cachedGet(`${backendUrl}/api/product/categories`)
@@ -1460,6 +1496,26 @@ const Navbar = () => {
   const isActive = (to) =>
     location.pathname === to || location.pathname.startsWith(to + "/");
 
+  // Optimistic bottom nav index so the active bar slides instantly on tap (even during lazy route loads)
+  const routeBottomNavIdx = BOTTOM_NAV.findIndex((item) => {
+    if (item.isProfile) {
+      return (
+        location.pathname === "/profile" ||
+        location.pathname === "/login" ||
+        location.pathname === "/signup"
+      );
+    }
+    return isActive(item.to);
+  });
+  const [pendingBottomNavIdx, setPendingBottomNavIdx] = useState(null);
+
+  useEffect(() => {
+    setPendingBottomNavIdx(null);
+  }, [location.pathname]);
+
+  const activeBottomNavIdx =
+    pendingBottomNavIdx !== null ? pendingBottomNavIdx : routeBottomNavIdx;
+
   /* ══════════════════════════════════════════
      RENDER
   ══════════════════════════════════════════ */
@@ -1493,21 +1549,31 @@ const Navbar = () => {
         </AnimatePresence>
 
         <nav
-          className="relative z-[150] bg-white dark:bg-slate-950 shadow-xs transition-all duration-300"
-          style={
-            isFestiveActive
-              ? {
-                  borderBottom: `2px solid ${festival?.themeColors?.accent || "#fbbf24"}`,
-                  boxShadow: `0 4px 20px ${festival?.themeColors?.primary || "#d97706"}22`,
-                }
-              : undefined
-          }
+          className={`relative z-[150] bg-white dark:bg-slate-950 transition-shadow duration-300 ${
+            isHomePage && isHomeNavCollapsed
+              ? "shadow-[0_4px_16px_-4px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] md:shadow-xs"
+              : "shadow-xs"
+          }`}
         >
-          <div className="w-full px-2 sm:px-4 lg:px-6">
-            <div className="flex h-16 items-center gap-3 lg:gap-5 w-full">
+          <div className="w-full px-3.5 sm:px-4 lg:px-6">
+            <div
+              className={`grid transition-[grid-template-rows,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:grid-rows-[1fr] md:opacity-100 md:pointer-events-auto ${
+                isHomePage && isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen
+                  ? "grid-rows-[0fr] opacity-0 -translate-y-2 pointer-events-none"
+                  : "grid-rows-[1fr] opacity-100"
+              }`}
+            >
+              <div
+                className={
+                  isHomePage && isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen
+                    ? "overflow-hidden md:overflow-visible"
+                    : "overflow-visible"
+                }
+              >
+                <div className="flex h-14 md:h-16 items-center justify-between md:justify-start gap-2 md:gap-3 lg:gap-5 w-full">
               {/* ── Logo ── */}
-              <Link to="/" id="main-navbar-logo" className="-ml-1 group flex shrink-0 items-center select-none">
-                <Logo className="h-10 sm:h-11 md:h-12 w-auto text-slate-900 dark:text-white group-hover:scale-105 transition-transform duration-300" />
+              <Link to="/" id="main-navbar-logo" className="md:-ml-1 group flex shrink-0 items-center select-none">
+                <Logo className="h-8 sm:h-9 md:h-12 w-auto text-slate-900 dark:text-white group-hover:scale-105 transition-transform duration-300" />
               </Link>
 
               {/* ── Integrated Search Capsule ── */}
@@ -1948,29 +2014,34 @@ const Navbar = () => {
                   </div>
                 </Link>
 
-                {/* Mobile Search Button */}
-                <button
-                  type="button"
-                  onClick={() => setMobileSearchOpen(true)}
-                  title="Search products"
-                  className="md:hidden flex h-9 w-9 items-center justify-center rounded-full bg-slate-100/80 dark:bg-slate-900/80 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 transition cursor-pointer select-none shrink-0"
-                >
-                  <Search size={16} />
-                </button>
+                {/* Mobile Search Button (hidden when inline home search bar is shown) */}
+                {!isHomePage && (
+                  <button
+                    type="button"
+                    onClick={() => setMobileSearchOpen(true)}
+                    title="Search products"
+                    aria-label="Search products"
+                    className="md:hidden flex h-9 w-9 items-center justify-center rounded-[6px] hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 transition cursor-pointer select-none shrink-0"
+                  >
+                    <Search size={19} strokeWidth={1.9} />
+                  </button>
+                )}
 
-                {/* Cart Icon Pill */}
+                {/* Cart Icon */}
                 <Link
                   to="/cart"
                   title="Shopping Cart"
-                  className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-100/80 dark:bg-slate-900/80 hover:bg-slate-200/80 dark:hover:bg-slate-800 transition cursor-pointer select-none shrink-0 group"
+                  aria-label="Shopping Cart"
+                  className="relative flex h-9 w-9 items-center justify-center rounded-[6px] hover:bg-slate-100 dark:hover:bg-slate-900 md:rounded-full md:bg-slate-100/80 md:dark:bg-slate-900/80 md:hover:bg-slate-200/80 md:dark:hover:bg-slate-800 transition cursor-pointer select-none shrink-0 group"
                 >
                   <ShoppingCart
-                    size={17}
-                    className="text-slate-800 dark:text-slate-200 group-hover:scale-110 transition-transform duration-200"
+                    size={19}
+                    strokeWidth={1.9}
+                    className="text-slate-800 dark:text-slate-100 md:w-[17px] md:h-[17px] group-hover:scale-110 transition-transform duration-200"
                   />
                   {cartCount > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-amber-500 text-slate-950 text-[9.5px] font-black shadow-xs">
-                      {cartCount}
+                    <span className="absolute top-0.5 right-0.5 md:-top-1 md:-right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#FF5722] md:bg-amber-500 text-white md:text-slate-950 text-[9.5px] font-bold md:font-black leading-none ring-2 ring-white dark:ring-slate-950 md:ring-0">
+                      {cartCount > 99 ? "99+" : cartCount}
                     </span>
                   )}
                 </Link>
@@ -1981,11 +2052,12 @@ const Navbar = () => {
                     <button
                       onClick={() => setNotiOpen((p) => !p)}
                       title="Notifications"
-                      className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-100/80 dark:bg-slate-900/80 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition cursor-pointer shrink-0"
+                      aria-label="Notifications"
+                      className="relative flex h-9 w-9 items-center justify-center rounded-[6px] hover:bg-slate-100 dark:hover:bg-slate-900 md:rounded-full md:bg-slate-100/80 md:dark:bg-slate-900/80 md:hover:bg-slate-200/80 md:dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 transition cursor-pointer shrink-0"
                     >
-                      <Bell size={16} className={unreadCount > 0 ? "animate-wiggle" : ""} />
+                      <Bell size={19} strokeWidth={1.9} className={`md:w-[16px] md:h-[16px] ${unreadCount > 0 ? "animate-wiggle" : ""}`} />
                       {unreadCount > 0 && (
-                        <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 animate-ping" />
+                        <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#FF5722] ring-1 ring-white dark:ring-slate-950" />
                       )}
                     </button>
 
@@ -2474,22 +2546,125 @@ const Navbar = () => {
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen((p) => !p)}
-                  className="md:hidden flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer shrink-0 border border-slate-200/80 dark:border-slate-800/80 ml-1"
+                  className="md:hidden flex h-9 w-9 items-center justify-center rounded-[6px] hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 transition cursor-pointer shrink-0"
                   aria-label="Toggle navigation menu"
                   title="Navigation Menu"
                 >
-                  {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+                  {mobileMenuOpen ? <X size={20} strokeWidth={1.9} /> : <Menu size={20} strokeWidth={1.9} />}
                 </button>
               </div>
             </div>
+              </div>
+            </div>
+
+            {/* ── Elevated Mobile Search Bar (Home page only; slides up to top with compact Cart shortcut when scrolled) ── */}
+            {isHomePage && (
+              <div
+                className={`md:hidden flex items-center gap-2 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen
+                    ? "py-2"
+                    : "pb-2.5 pt-0"
+                }`}
+              >
+                <div className="flex-1 min-w-0 h-11 rounded-[6px] bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setMobileSearchOpen(true)}
+                    className="flex-1 min-w-0 h-full px-3 flex items-center gap-2.5 text-left text-[13.5px] font-medium text-slate-500 dark:text-slate-400 active:bg-slate-100 dark:active:bg-slate-800/70 transition cursor-pointer"
+                    aria-label="Search products"
+                  >
+                    <Search size={16} strokeWidth={2.2} className="text-[#FF5722] shrink-0" />
+                    <span className="truncate">Search CartNOW...</span>
+                  </button>
+                  <span className="h-5 w-px bg-slate-200 dark:bg-slate-700 shrink-0" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSearchOpen(true);
+                      handleVoiceSearch();
+                    }}
+                    aria-label="Search by voice"
+                    title="Voice search"
+                    className={`h-full w-10 flex items-center justify-center shrink-0 transition cursor-pointer active:bg-slate-100 dark:active:bg-slate-800 ${
+                      isListening
+                        ? "text-[#FF5722] bg-orange-50 dark:bg-orange-950/30 animate-pulse"
+                        : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    <Mic size={16} strokeWidth={2} />
+                  </button>
+                </div>
+
+                {/* Compact Cart Shortcut glides in once the top navbar hides */}
+                <Link
+                  to="/cart"
+                  aria-label="Shopping Cart"
+                  aria-hidden={!(isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen)}
+                  tabIndex={isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen ? 0 : -1}
+                  className={`relative flex h-11 items-center justify-center rounded-[6px] border border-slate-200/90 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 overflow-hidden active:scale-95 ${
+                    isHomeNavCollapsed && !notiOpen && !mobileMenuOpen && !open && !pincodeOpen
+                      ? "w-11 opacity-100 ml-0"
+                      : "w-0 opacity-0 -ml-2 border-transparent pointer-events-none"
+                  }`}
+                >
+                  <ShoppingCart size={18} strokeWidth={2} className="shrink-0" />
+                  {cartCount > 0 && (
+                    <span className="absolute top-1.5 right-1.5 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none ring-2 ring-slate-50 dark:ring-slate-900">
+                      {cartCount > 99 ? "99+" : cartCount}
+                    </span>
+                  )}
+                </Link>
+              </div>
+            )}
           </div>
 
-          {/* ═══════════ SECONDARY CATEGORIES BAR (MOCKUP ALIGNMENT - HOME PAGE ONLY) ═══════════ */}
+          {/* ═══════════ SECONDARY CATEGORIES BAR (HOME PAGE ONLY) ═══════════ */}
           {isHomePage && (
-            <div className="relative z-40 bg-white dark:bg-slate-950 shadow-2xs">
-              <div className="w-full px-2 sm:px-4 lg:px-6 py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 text-xs select-none">
+            <div className="relative z-40 bg-white dark:bg-slate-950 border-t border-slate-100/90 dark:border-slate-900 border-b border-b-slate-200/80 dark:border-b-slate-800/80">
+              {/* Mobile: Monochrome Stacked Icon + Label Strip */}
+              <div className="flex md:hidden items-stretch gap-5 overflow-x-auto scrollbar-hide px-3.5 pt-2 select-none">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (categoriesOpen && activeMegaDept !== "more") {
+                      setCategoriesOpen(false);
+                    } else {
+                      setActiveMegaDept("men");
+                      setCategoriesOpen(true);
+                    }
+                  }}
+                  className="relative flex flex-col items-center justify-end gap-1 pb-2 shrink-0 min-w-[46px] text-slate-950 dark:text-white cursor-pointer active:opacity-70 transition"
+                >
+                  <Sparkles size={22} strokeWidth={1.65} />
+                  <span className="text-[11px] font-semibold leading-none whitespace-nowrap">
+                    For you
+                  </span>
+                  <span className="absolute bottom-0 inset-x-0 h-[2px] bg-slate-950 dark:bg-white" />
+                </button>
+
+                {NAV_STRIP_CATEGORIES.map((cat) => {
+                  const IconComponent = cat.icon;
+                  return (
+                    <Link
+                      key={`mob-${cat.label}`}
+                      to={cat.to}
+                      className="relative flex flex-col items-center justify-end gap-1 pb-2 shrink-0 min-w-[46px] text-slate-800 dark:text-slate-200 active:opacity-70 transition"
+                    >
+                      {IconComponent && (
+                        <IconComponent size={22} strokeWidth={1.55} />
+                      )}
+                      <span className="text-[11px] font-medium leading-none whitespace-nowrap">
+                        {cat.shortLabel || cat.label}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Desktop: Horizontal Inline Category Bar (Preserved) */}
+              <div className="hidden md:flex w-full px-4 lg:px-6 py-1.5 items-center justify-between gap-2 text-xs select-none">
                 {/* Category Links with Horizontal Scroll */}
-                <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide py-0.5 min-w-0 flex-1 [mask-image:linear-gradient(to_right,black_90%,transparent_100%)] md:[mask-image:none] pr-3 md:pr-0">
+                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5 min-w-0 flex-1">
                   {/* All Categories Button */}
                   <button
                     type="button"
@@ -2501,10 +2676,10 @@ const Navbar = () => {
                         setCategoriesOpen(true);
                       }
                     }}
-                    className={`flex items-center gap-1.5 pl-0 pr-2 sm:pr-2.5 py-1 rounded-md transition font-bold shrink-0 cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] transition font-bold shrink-0 cursor-pointer ${
                       categoriesOpen && activeMegaDept !== "more"
-                        ? "text-[#FF6A00] dark:text-orange-400 bg-orange-50/80 dark:bg-orange-950/30"
-                        : "text-slate-800 dark:text-slate-100 hover:text-[#FF6A00] dark:hover:text-orange-400 bg-transparent hover:bg-slate-100/60 dark:hover:bg-slate-900/50"
+                        ? "text-[#FF5722] bg-orange-50/90 dark:bg-orange-950/30"
+                        : "text-slate-900 dark:text-slate-100 bg-transparent hover:text-[#FF5722] hover:bg-slate-100/70 dark:hover:bg-slate-900/60"
                     }`}
                   >
                     <Menu size={14} className="stroke-[2.5]" />
@@ -2512,7 +2687,7 @@ const Navbar = () => {
                     <ChevronDown
                       size={11}
                       className={`transition-transform duration-200 ${
-                        categoriesOpen && activeMegaDept !== "more" ? "rotate-180 text-[#FF6A00]" : "text-slate-400"
+                        categoriesOpen && activeMegaDept !== "more" ? "rotate-180 text-[#FF5722]" : "text-slate-400"
                       }`}
                     />
                   </button>
@@ -2524,12 +2699,12 @@ const Navbar = () => {
                       <Link
                         key={cat.label}
                         to={cat.to}
-                        className="group flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-slate-700 dark:text-slate-300 hover:text-[#FF6A00] dark:hover:text-orange-400 font-bold whitespace-nowrap transition cursor-pointer text-xs shrink-0 rounded-md hover:bg-slate-100/60 dark:hover:bg-slate-900/50"
+                        className="group flex items-center gap-1.5 px-2.5 py-1.5 text-slate-700 dark:text-slate-300 hover:text-[#FF5722] font-bold whitespace-nowrap transition cursor-pointer text-[12px] shrink-0 rounded-[4px] hover:bg-slate-100/70 dark:hover:bg-slate-900/60"
                       >
                         {IconComponent && (
                           <IconComponent
                             size={13}
-                            className="text-slate-500 dark:text-slate-400 group-hover:text-[#FF6A00] dark:group-hover:text-orange-400 transition-colors duration-150 stroke-[2.2]"
+                            className="text-slate-500 dark:text-slate-400 group-hover:text-[#FF5722] transition-colors duration-150 stroke-[2]"
                           />
                         )}
                         <span>{cat.label}</span>
@@ -2538,7 +2713,7 @@ const Navbar = () => {
                   })}
                 </div>
 
-                {/* More ▾ Button in secondary bar (Opens rich multi-column Mega Menu with 'more' tab) */}
+                {/* More ▾ Button in secondary bar */}
                 <div className="relative shrink-0" ref={moreNavRef}>
                   <button
                     type="button"
@@ -3118,18 +3293,39 @@ const Navbar = () => {
       </AnimatePresence>
 
       {/* ═══════════ MOBILE BOTTOM NAV ═══════════ */}
-      <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl shadow-[0_-4px_24px_-4px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_-4px_rgba(0,0,0,0.4)]">
-        <div className="flex h-16 items-end justify-around pb-2 px-2 safe-area-inset-bottom">
-          {BOTTOM_NAV.map(({ label, icon: Icon, to, isProfile }) => {
+      <nav
+        aria-label="Bottom navigation"
+        className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 select-none"
+        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      >
+        <div className="relative grid grid-cols-5 h-15 items-stretch">
+          {/* Single GPU-composited sliding top indicator */}
+          {activeBottomNavIdx >= 0 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 w-1/5 flex justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+              style={{ transform: `translate3d(${activeBottomNavIdx * 100}%, 0, 0)` }}
+            >
+              <span className="h-[2.5px] w-8 bg-slate-950 dark:bg-white" />
+            </div>
+          )}
+
+          {BOTTOM_NAV.map(({ label, icon: Icon, to, isProfile }, idx) => {
+            const active = activeBottomNavIdx === idx;
+            const handleTap = () => {
+              setPendingBottomNavIdx(idx);
+              if (routeBottomNavIdx === idx) {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            };
+
             if (isProfile) {
-              const active =
-                location.pathname === "/profile" ||
-                location.pathname === "/login" ||
-                location.pathname === "/signup";
               return (
                 <button
                   key="profile"
+                  type="button"
                   onClick={() => {
+                    handleTap();
                     if (token) {
                       navigate("/profile");
                     } else {
@@ -3138,73 +3334,79 @@ const Navbar = () => {
                       });
                     }
                   }}
-                  className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer ${active ? "text-[#F43F5E]" : "text-slate-500 dark:text-slate-400"
-                    }`}
+                  className={`group relative flex flex-col items-center justify-center h-full gap-1 transition-colors duration-200 cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent] ${
+                    active
+                      ? "text-slate-950 dark:text-white"
+                      : "text-slate-600 dark:text-slate-400"
+                  }`}
                 >
                   <div
-                    className={`relative flex h-7 w-7 items-center justify-center rounded-full transition-all ${active
-                        ? "bg-[#F43F5E] text-slate-100 dark:text-white shadow-md shadow-[#F43F5E]/30"
-                        : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                      }`}
+                    className={`relative flex h-6 w-6 items-center justify-center rounded-full overflow-hidden transition-transform duration-150 ease-out group-active:scale-90 ${
+                      active && token ? "ring-[1.5px] ring-slate-950 dark:ring-white" : ""
+                    }`}
                   >
                     {token ? (
-                      profilePhoto && (profilePhoto.startsWith("data:") || profilePhoto.startsWith("http")) ? (
-                        <img src={profilePhoto} alt="" className="h-7 w-7 rounded-full object-cover" />
+                      profilePhoto &&
+                      (profilePhoto.startsWith("data:") ||
+                        profilePhoto.startsWith("http")) ? (
+                        <img
+                          src={profilePhoto}
+                          alt=""
+                          className="h-6 w-6 rounded-full object-cover"
+                        />
                       ) : profilePhoto && PRESET_AVATARS_MAP[profilePhoto] ? (
-                        <div className={`h-7 w-7 rounded-full bg-gradient-to-tr ${PRESET_AVATARS_MAP[profilePhoto]} text-white font-black text-[11px] flex items-center justify-center`}>
+                        <div
+                          className={`h-6 w-6 rounded-full bg-gradient-to-tr ${PRESET_AVATARS_MAP[profilePhoto]} text-white font-bold text-[10px] flex items-center justify-center`}
+                        >
                           {initials || <User size={13} />}
                         </div>
                       ) : initials ? (
-                        <span className="text-[11px] font-black">{initials}</span>
+                        <div className="h-6 w-6 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-[10px] flex items-center justify-center">
+                          {initials}
+                        </div>
                       ) : (
-                        <Icon size={14} />
+                        <Icon size={22} strokeWidth={active ? 2.15 : 1.55} />
                       )
                     ) : (
-                      <Icon size={14} />
+                      <Icon size={22} strokeWidth={active ? 2.15 : 1.55} />
                     )}
                   </div>
                   <span
-                    className={`text-[9px] font-bold transition-colors ${active ? "text-[#F43F5E]" : "text-slate-400 dark:text-slate-600"
-                      }`}
+                    className={`text-[11px] leading-none tracking-tight transition-opacity duration-200 ${
+                      active ? "font-semibold opacity-100" : "font-medium opacity-80"
+                    }`}
                   >
                     {label}
                   </span>
                 </button>
               );
             }
-            const active = isActive(to);
             return (
               <Link
                 key={to}
                 to={to}
-                className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all relative ${active ? "text-[#F43F5E]" : "text-slate-400 dark:text-slate-400"
-                  }`}
+                onClick={handleTap}
+                className={`group relative flex flex-col items-center justify-center h-full gap-1 transition-colors duration-200 touch-manipulation [-webkit-tap-highlight-color:transparent] ${
+                  active
+                    ? "text-slate-950 dark:text-white"
+                    : "text-slate-600 dark:text-slate-400"
+                }`}
               >
-                <div
-                  className={`relative flex h-7 w-7 items-center justify-center rounded-xl transition-all ${active
-                      ? "bg-rose-100 dark:bg-rose-950/30 text-[#F43F5E]"
-                      : ""
-                    }`}
-                >
-                  <Icon size={17} />
-                  {label === "Orders" && token && (
-                    <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[#F43F5E]" />
-                  )}
-                </div>
+                <span className="flex h-6 w-6 items-center justify-center transition-transform duration-150 ease-out group-active:scale-90">
+                  <Icon size={22} strokeWidth={active ? 2.15 : 1.55} />
+                </span>
                 <span
-                  className={`text-[9px] font-bold transition-colors ${active ? "text-[#F43F5E]" : "text-slate-400 dark:text-slate-500"
-                    }`}
+                  className={`text-[11px] leading-none tracking-tight transition-opacity duration-200 ${
+                    active ? "font-semibold opacity-100" : "font-medium opacity-80"
+                  }`}
                 >
                   {label}
                 </span>
-                {active && (
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 w-4 rounded-full bg-[#F43F5E]" />
-                )}
               </Link>
             );
           })}
         </div>
-      </div>
+      </nav>
     </>
   );
 };

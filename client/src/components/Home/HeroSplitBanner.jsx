@@ -17,85 +17,240 @@ import { getOptimizedImageUrl } from "../../utils/imageOptimizer";
 import BrandLogo from "../BrandLogo";
 import { toast } from "react-toastify";
 
-// Hero Model Cutout Assets
+// Hero Model & Campaign Assets (reusing existing project assets)
 const heroSlide1 = "/hero_slide_1.webp";
 import heroSlide2 from "../../assets/hero_slide_2.webp";
 import heroSlide3 from "../../assets/hero_slide_3.webp";
 import heroSlide4 from "../../assets/hero_slide_4.webp";
+import catMobilesImg from "../../assets/new_home/cat_mobiles.webp";
+import homeLifestyleImg from "../../assets/home_collection_composite.webp";
+
+const CAMPAIGN_THEMES = {
+  fashion: {
+    label: "Fashion",
+    tagColor: "text-[#C2410C] dark:text-orange-300",
+    tagPillBg:
+      "bg-white/75 text-[#B45309] dark:bg-orange-950/60 dark:text-orange-200 border-orange-200/70 dark:border-orange-800/40",
+    ctaBg:
+      "bg-[#EA580C] hover:bg-[#C2410C] text-white",
+    bgGradient:
+      "from-[#FFF4EB] via-[#FFE6D3] to-[#FBD1B0] dark:from-[#261A14] dark:via-[#2E1E16] dark:to-[#1E1410]",
+    borderColor: "border-orange-200/60 dark:border-orange-900/40",
+    glowColor: "bg-orange-300/20",
+    ctaText: "Shop Fashion",
+    ctaLink: "/product?category=women",
+    indicatorColor: "bg-[#EA580C]",
+    isPhoto: false,
+  },
+  electronics: {
+    label: "Electronics",
+    tagColor: "text-[#1D4ED8] dark:text-blue-300",
+    tagPillBg:
+      "bg-white/75 text-[#1D4ED8] dark:bg-blue-950/60 dark:text-blue-200 border-blue-200/70 dark:border-blue-800/40",
+    ctaBg:
+      "bg-[#1D4ED8] hover:bg-[#1E40AF] text-white",
+    bgGradient:
+      "from-[#EFF6FF] via-[#DCEBFF] to-[#C2DDFD] dark:from-[#111B2E] dark:via-[#15243E] dark:to-[#0F172A]",
+    borderColor: "border-blue-200/60 dark:border-blue-900/40",
+    glowColor: "bg-blue-300/20",
+    ctaText: "Shop Tech",
+    ctaLink: "/product?category=electronics",
+    indicatorColor: "bg-[#1D4ED8]",
+    isPhoto: false,
+  },
+  mobiles: {
+    label: "Mobiles",
+    tagColor: "text-[#6D28D9] dark:text-purple-300",
+    tagPillBg:
+      "bg-white/75 text-[#6D28D9] dark:bg-purple-950/60 dark:text-purple-200 border-purple-200/70 dark:border-purple-800/40",
+    ctaBg:
+      "bg-[#6D28D9] hover:bg-[#5B21B6] text-white",
+    bgGradient:
+      "from-[#F5F3FF] via-[#EAE4FF] to-[#D9CEFE] dark:from-[#1C1630] dark:via-[#231B3B] dark:to-[#151124]",
+    borderColor: "border-purple-200/60 dark:border-purple-900/40",
+    glowColor: "bg-purple-300/20",
+    ctaText: "Explore Mobiles",
+    ctaLink: "/product?category=mobiles",
+    indicatorColor: "bg-[#6D28D9]",
+    isPhoto: true,
+  },
+  home: {
+    label: "Home & Lifestyle",
+    tagColor: "text-[#047857] dark:text-emerald-300",
+    tagPillBg:
+      "bg-white/75 text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-200 border-emerald-200/70 dark:border-emerald-800/40",
+    ctaBg:
+      "bg-[#059669] hover:bg-[#047857] text-white",
+    bgGradient:
+      "from-[#F0FDF4] via-[#DCF8E6] to-[#BCEFD0] dark:from-[#112419] dark:via-[#142B1E] dark:to-[#0E1C14]",
+    borderColor: "border-emerald-200/60 dark:border-emerald-900/40",
+    glowColor: "bg-emerald-300/20",
+    ctaText: "Shop Living",
+    ctaLink: "/product?category=home",
+    indicatorColor: "bg-[#059669]",
+    isPhoto: true,
+  },
+  offers: {
+    label: "Special Offers",
+    tagColor: "text-[#C2410C] dark:text-amber-300",
+    tagPillBg:
+      "bg-white/75 text-[#C2410C] dark:bg-amber-950/60 dark:text-amber-200 border-amber-200/70 dark:border-amber-800/40",
+    ctaBg:
+      "bg-[#EA580C] hover:bg-[#C2410C] text-white",
+    bgGradient:
+      "from-[#FFF7ED] via-[#FFEAD1] to-[#FFD5A3] dark:from-[#2B1B0F] dark:via-[#332010] dark:to-[#1F140B]",
+    borderColor: "border-amber-200/60 dark:border-amber-900/40",
+    glowColor: "bg-amber-300/20",
+    ctaText: "Grab Deals",
+    ctaLink: "/product?sort=discount",
+    indicatorColor: "bg-[#EA580C]",
+    isPhoto: false,
+  },
+};
+
+const getCampaignTheme = (category = "", idx = 0) => {
+  const c = String(category || "").toLowerCase();
+  if (c.includes("mobile") || c.includes("phone") || c.includes("smartphone")) {
+    return CAMPAIGN_THEMES.mobiles;
+  }
+  if (c.includes("fashion") || c.includes("women") || c.includes("men") || c.includes("apparel") || c.includes("dress") || c.includes("style")) {
+    return CAMPAIGN_THEMES.fashion;
+  }
+  if (c.includes("elect") || c.includes("tech") || c.includes("gadget") || c.includes("laptop") || c.includes("audio")) {
+    return CAMPAIGN_THEMES.electronics;
+  }
+  if (c.includes("home") || c.includes("life") || c.includes("living") || c.includes("decor") || c.includes("beauty") || c.includes("skin") || c.includes("care")) {
+    return CAMPAIGN_THEMES.home;
+  }
+  if (c.includes("offer") || c.includes("deal") || c.includes("sale") || c.includes("special") || c.includes("watch") || c.includes("jewel") || c.includes("luxury")) {
+    return CAMPAIGN_THEMES.offers;
+  }
+  const cycle = [
+    CAMPAIGN_THEMES.fashion,
+    CAMPAIGN_THEMES.electronics,
+    CAMPAIGN_THEMES.mobiles,
+    CAMPAIGN_THEMES.home,
+    CAMPAIGN_THEMES.offers,
+  ];
+  return cycle[idx % cycle.length];
+};
 
 const DEFAULT_MODEL_SLIDES = [
   {
-    id: "style-limits",
-    tag: "NEW SEASON COLLECTION",
+    id: "fashion-campaign",
+    tag: "FASHION",
     line1: "Style",
     accentWord: "Without",
     line2Remainder: "Limits",
     title: ["Style", "Without Limits."],
-    subtitle: "Discover premium fashion, curated collections and everyday essentials for a better you — only at CartNow.",
-    ctaText: "Shop Now",
-    ctaLink: "/product",
+    subtitle: "Seasonal apparel and everyday essentials curated for you.",
+    ctaText: CAMPAIGN_THEMES.fashion.ctaText,
+    ctaLink: CAMPAIGN_THEMES.fashion.ctaLink,
     secondaryCtaText: "Explore Collection",
     secondaryCtaLink: "/product",
-    bgGradient: "from-[#FAF7F2] via-[#FAF7F2] to-[#FAF7F2] dark:from-slate-950 dark:via-slate-950 dark:to-slate-950",
-    borderColor: "border-stone-200/60 dark:border-slate-800",
-    glowColor: "bg-orange-300/20",
+    bgGradient: CAMPAIGN_THEMES.fashion.bgGradient,
+    tagColor: CAMPAIGN_THEMES.fashion.tagColor,
+    tagPillBg: CAMPAIGN_THEMES.fashion.tagPillBg,
+    ctaBg: CAMPAIGN_THEMES.fashion.ctaBg,
+    borderColor: CAMPAIGN_THEMES.fashion.borderColor,
+    glowColor: CAMPAIGN_THEMES.fashion.glowColor,
+    indicatorColor: CAMPAIGN_THEMES.fashion.indicatorColor,
     image: heroSlide1,
-    alt: "New Season Collection"
+    isPhoto: false,
+    alt: "Fashion Collection",
   },
   {
-    id: "tech-extravaganza",
-    tag: "SMART TECH COLLECTION",
+    id: "electronics-campaign",
+    tag: "ELECTRONICS",
     line1: "Future",
     accentWord: "Beyond",
     line2Remainder: "Reality",
     title: ["Future", "Beyond Reality."],
-    subtitle: "Immersive audio, flagship wearables & cutting-edge electronics at unbeatable prices.",
-    ctaText: "Shop Now",
-    ctaLink: "/product?category=electronics",
+    subtitle: "Flagship audio, wearables and smart gear at great prices.",
+    ctaText: CAMPAIGN_THEMES.electronics.ctaText,
+    ctaLink: CAMPAIGN_THEMES.electronics.ctaLink,
     secondaryCtaText: "Explore Collection",
-    secondaryCtaLink: "/product",
-    bgGradient: "from-[#FAF7F2] via-[#FAF7F2] to-[#FAF7F2] dark:from-slate-950 dark:via-slate-950 dark:to-slate-950",
-    borderColor: "border-stone-200/60 dark:border-slate-800",
-    glowColor: "bg-purple-300/20",
+    secondaryCtaLink: "/product?category=electronics",
+    bgGradient: CAMPAIGN_THEMES.electronics.bgGradient,
+    tagColor: CAMPAIGN_THEMES.electronics.tagColor,
+    tagPillBg: CAMPAIGN_THEMES.electronics.tagPillBg,
+    ctaBg: CAMPAIGN_THEMES.electronics.ctaBg,
+    borderColor: CAMPAIGN_THEMES.electronics.borderColor,
+    glowColor: CAMPAIGN_THEMES.electronics.glowColor,
+    indicatorColor: CAMPAIGN_THEMES.electronics.indicatorColor,
     image: heroSlide4,
-    alt: "Smart Tech Collection"
+    isPhoto: false,
+    alt: "Electronics Collection",
   },
   {
-    id: "organic-glow",
-    tag: "LUXURY MINERAL SCIENCE",
-    line1: "Radiant",
-    accentWord: "Natural",
-    line2Remainder: "Glow",
-    title: ["Radiant", "Natural Glow."],
-    subtitle: "Revitalize your skin with cellular restoration and clean organic formulas curated for true vitality.",
-    ctaText: "Shop Now",
-    ctaLink: "/product?category=beauty",
-    secondaryCtaText: "Explore Collection",
-    secondaryCtaLink: "/product",
-    bgGradient: "from-[#FAF7F2] via-[#FAF7F2] to-[#FAF7F2] dark:from-slate-950 dark:via-slate-950 dark:to-slate-950",
-    borderColor: "border-stone-200/60 dark:border-slate-800",
-    glowColor: "bg-rose-300/20",
-    image: heroSlide2,
-    alt: "Organic Glow Collection"
+    id: "mobiles-campaign",
+    tag: "MOBILES",
+    line1: "Flagship",
+    accentWord: "Power",
+    line2Remainder: "Daily",
+    title: ["Flagship", "Power Daily."],
+    subtitle: "Latest 5G smartphones and accessories with fast delivery.",
+    ctaText: CAMPAIGN_THEMES.mobiles.ctaText,
+    ctaLink: CAMPAIGN_THEMES.mobiles.ctaLink,
+    secondaryCtaText: "Explore Mobiles",
+    secondaryCtaLink: "/product?category=mobiles",
+    bgGradient: CAMPAIGN_THEMES.mobiles.bgGradient,
+    tagColor: CAMPAIGN_THEMES.mobiles.tagColor,
+    tagPillBg: CAMPAIGN_THEMES.mobiles.tagPillBg,
+    ctaBg: CAMPAIGN_THEMES.mobiles.ctaBg,
+    borderColor: CAMPAIGN_THEMES.mobiles.borderColor,
+    glowColor: CAMPAIGN_THEMES.mobiles.glowColor,
+    indicatorColor: CAMPAIGN_THEMES.mobiles.indicatorColor,
+    image: catMobilesImg,
+    isPhoto: true,
+    alt: "Mobiles Collection",
   },
   {
-    id: "chrono-luxury",
-    tag: "TIMELESS HOROLOGY EDIT",
-    line1: "Timeless",
-    accentWord: "Modern",
-    line2Remainder: "Craft",
-    title: ["Timeless", "Modern Craft."],
-    subtitle: "Precision Swiss movement meets obsidian craftsmanship & timeless styling for the bold.",
-    ctaText: "Shop Now",
-    ctaLink: "/product?category=watches",
-    secondaryCtaText: "Explore Collection",
+    id: "home-lifestyle-campaign",
+    tag: "HOME & LIFESTYLE",
+    line1: "Elevate",
+    accentWord: "Every",
+    line2Remainder: "Space",
+    title: ["Elevate", "Every Space."],
+    subtitle: "Modern decor, kitchen and daily living essentials.",
+    ctaText: CAMPAIGN_THEMES.home.ctaText,
+    ctaLink: CAMPAIGN_THEMES.home.ctaLink,
+    secondaryCtaText: "Explore Living",
+    secondaryCtaLink: "/product?category=home",
+    bgGradient: CAMPAIGN_THEMES.home.bgGradient,
+    tagColor: CAMPAIGN_THEMES.home.tagColor,
+    tagPillBg: CAMPAIGN_THEMES.home.tagPillBg,
+    ctaBg: CAMPAIGN_THEMES.home.ctaBg,
+    borderColor: CAMPAIGN_THEMES.home.borderColor,
+    glowColor: CAMPAIGN_THEMES.home.glowColor,
+    indicatorColor: CAMPAIGN_THEMES.home.indicatorColor,
+    image: homeLifestyleImg,
+    isPhoto: true,
+    alt: "Home & Lifestyle Collection",
+  },
+  {
+    id: "special-offers-campaign",
+    tag: "SPECIAL OFFERS",
+    line1: "Limited",
+    accentWord: "Flash",
+    line2Remainder: "Savings",
+    title: ["Limited", "Flash Savings."],
+    subtitle: "Top markdowns across bestsellers before they sell out.",
+    ctaText: CAMPAIGN_THEMES.offers.ctaText,
+    ctaLink: CAMPAIGN_THEMES.offers.ctaLink,
+    secondaryCtaText: "View All Deals",
     secondaryCtaLink: "/product",
-    bgGradient: "from-[#FAF7F2] via-[#FAF7F2] to-[#FAF7F2] dark:from-slate-950 dark:via-slate-950 dark:to-slate-950",
-    borderColor: "border-stone-200/60 dark:border-slate-800",
-    glowColor: "bg-amber-300/20",
+    bgGradient: CAMPAIGN_THEMES.offers.bgGradient,
+    tagColor: CAMPAIGN_THEMES.offers.tagColor,
+    tagPillBg: CAMPAIGN_THEMES.offers.tagPillBg,
+    ctaBg: CAMPAIGN_THEMES.offers.ctaBg,
+    borderColor: CAMPAIGN_THEMES.offers.borderColor,
+    glowColor: CAMPAIGN_THEMES.offers.glowColor,
+    indicatorColor: CAMPAIGN_THEMES.offers.indicatorColor,
     image: heroSlide3,
-    alt: "Chrono Luxury Watch"
-  }
+    isPhoto: false,
+    alt: "Special Offers",
+  },
 ];
 
 const renderEditorialTitle = (slide) => {
@@ -188,77 +343,15 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
           const dynamicSlides = res.data.assets.map((asset, idx) => {
             const catLower = (asset.category || "").toLowerCase();
 
-            // Rich themed backgrounds tailored to the model asset category
-            let theme;
-            if (catLower.includes("fashion") || catLower.includes("women") || catLower.includes("apparel") || catLower.includes("dress")) {
-              theme = {
-                tagColor: "text-orange-600 dark:text-orange-400",
-                tagPillBg: "bg-orange-100/90 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300 border-orange-200/80 dark:border-orange-800/40",
-                ctaBg: "bg-gradient-to-r from-[#FF6A00] to-[#E65100] hover:from-[#E55F00] hover:to-[#CC4400] text-white shadow-[0_4px_16px_rgba(255,106,0,0.35)]",
-                bgGradient: "from-[#FFF8F2] via-[#FEEDDF] to-[#FCE0CA] dark:from-slate-900 dark:via-slate-800 dark:to-slate-900",
-                borderColor: "border-orange-200/70 dark:border-slate-800",
-                glowColor: "bg-orange-400/25 dark:bg-orange-500/15",
-                ctaText: "Shop Fashion",
-                ctaLink: "/product?category=women"
-              };
-            } else if (catLower.includes("elect") || catLower.includes("tech") || catLower.includes("gadget") || catLower.includes("phone")) {
-              theme = {
-                tagColor: "text-purple-600 dark:text-purple-400",
-                tagPillBg: "bg-purple-100/90 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200/80 dark:border-purple-800/40",
-                ctaBg: "bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white shadow-[0_4px_16px_rgba(147,51,234,0.35)]",
-                bgGradient: "from-[#F7F5FF] via-[#EEE8FF] to-[#DFD5FE] dark:from-slate-900 dark:via-purple-950/40 dark:to-slate-900",
-                borderColor: "border-purple-200/70 dark:border-slate-800",
-                glowColor: "bg-purple-400/25 dark:bg-purple-500/15",
-                ctaText: "Shop Electronics",
-                ctaLink: "/product?category=electronics"
-              };
-            } else if (catLower.includes("beauty") || catLower.includes("skin") || catLower.includes("care") || catLower.includes("cosmetic")) {
-              theme = {
-                tagColor: "text-rose-600 dark:text-rose-400",
-                tagPillBg: "bg-rose-100/90 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/40",
-                ctaBg: "bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white shadow-[0_4px_16px_rgba(244,63,94,0.35)]",
-                bgGradient: "from-[#FFF2F5] via-[#FFE5EC] to-[#FCCCD7] dark:from-slate-900 dark:via-rose-950/40 dark:to-slate-900",
-                borderColor: "border-rose-200/70 dark:border-slate-800",
-                glowColor: "bg-rose-400/25 dark:bg-rose-500/15",
-                ctaText: "Explore Beauty",
-                ctaLink: "/product?category=beauty"
-              };
-            } else if (catLower.includes("watch") || catLower.includes("jewel") || catLower.includes("luxury")) {
-              theme = {
-                tagColor: "text-amber-700 dark:text-amber-400",
-                tagPillBg: "bg-amber-100/90 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/40",
-                ctaBg: "bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white shadow-[0_4px_16px_rgba(217,119,6,0.35)]",
-                bgGradient: "from-[#FFFDF5] via-[#FEF8E3] to-[#FDE8B5] dark:from-slate-900 dark:via-amber-950/40 dark:to-slate-900",
-                borderColor: "border-amber-200/70 dark:border-slate-800",
-                glowColor: "bg-amber-400/25 dark:bg-amber-500/15",
-                ctaText: "Shop Watches",
-                ctaLink: "/product?category=watches"
-              };
-            } else {
-              const fallbackPalettes = [
-                {
-                  tagColor: "text-sky-600 dark:text-sky-400",
-                  tagPillBg: "bg-sky-100/90 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200/80 dark:border-sky-800/40",
-                  ctaBg: "bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white shadow-[0_4px_16px_rgba(2,132,199,0.35)]",
-                  bgGradient: "from-[#F2F9FF] via-[#E2F4FE] to-[#BFE7FD] dark:from-slate-900 dark:via-sky-950/40 dark:to-slate-900",
-                  borderColor: "border-sky-200/70 dark:border-slate-800",
-                  glowColor: "bg-sky-400/25 dark:bg-sky-500/15",
-                  ctaText: `Explore ${asset.category || "Deals"}`,
-                  ctaLink: `/product?category=${encodeURIComponent(asset.category || "all")}`
-                },
-                {
-                  tagColor: "text-emerald-600 dark:text-emerald-400",
-                  tagPillBg: "bg-emerald-100/90 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/40",
-                  ctaBg: "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-[0_4px_16px_rgba(5,150,105,0.35)]",
-                  bgGradient: "from-[#F0FDF4] via-[#DCFCE7] to-[#BBF7D0] dark:from-slate-900 dark:via-emerald-950/40 dark:to-slate-900",
-                  borderColor: "border-emerald-200/70 dark:border-slate-800",
-                  glowColor: "bg-emerald-400/25 dark:bg-emerald-500/15",
-                  ctaText: `Discover ${asset.category || "Now"}`,
-                  ctaLink: `/product?category=${encodeURIComponent(asset.category || "all")}`
-                }
-              ];
-              theme = fallbackPalettes[idx % fallbackPalettes.length];
-            }
+            // Consistent 5-campaign soft gradient palette based on asset category
+            const matchedTheme = getCampaignTheme(asset.category || asset.name, idx);
+            const theme = {
+              ...matchedTheme,
+              ctaText: asset.category ? `Shop ${asset.category}` : matchedTheme.ctaText,
+              ctaLink: asset.category
+                ? `/product?category=${encodeURIComponent(asset.category.toLowerCase())}`
+                : matchedTheme.ctaLink,
+            };
 
             // Clean concise title extraction (Max 2-3 punchy words for the headline)
             const rawName = (asset.name || "Exclusive Collection").trim();
@@ -314,6 +407,8 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
                 bgGradient: theme.bgGradient,
                 borderColor: theme.borderColor,
                 glowColor: theme.glowColor,
+                indicatorColor: theme.indicatorColor,
+                isPhoto: false,
                 image: trimmedImgUrl,
                 alt: asset.name || "Hero Model"
               };
@@ -335,14 +430,124 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
     };
   }, []);
 
-  // Auto slide timer
+  // Native Scroll-Snap Mobile Carousel Refs & State (works on touch, trackpad, mouse drag & DevTools)
+  const mobileScrollRef = React.useRef(null);
+  const resumeTimerRef = React.useRef(null);
+  const isPointerDownRef = React.useRef(false);
+  const pointerStartXRef = React.useRef(0);
+  const pointerStartScrollRef = React.useRef(0);
+  const didDragRef = React.useRef(false);
+  const currentSlideRef = React.useRef(currentSlide);
+
+  useEffect(() => {
+    currentSlideRef.current = currentSlide;
+  }, [currentSlide]);
+
+  const pauseTemporarily = (delayMs = 5000) => {
+    setIsPaused(true);
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      setIsPaused(false);
+    }, delayMs);
+  };
+
+  const getSlideStep = (scroller) => {
+    const card = scroller?.querySelector("[data-hero-slide]");
+    return card ? card.offsetWidth + 12 : 0;
+  };
+
+  const scrollToSlideIndex = (idx, behavior = "smooth") => {
+    const scroller = mobileScrollRef.current;
+    if (!scroller) return;
+    const step = getSlideStep(scroller);
+    if (step <= 0) return;
+    scroller.scrollTo({ left: idx * step, behavior });
+  };
+
+  // Sync currentSlide when user manually swipes/scrolls
+  const handleMobileScroll = () => {
+    const scroller = mobileScrollRef.current;
+    if (!scroller) return;
+    const step = getSlideStep(scroller);
+    if (step <= 0) return;
+    const idx = Math.round(scroller.scrollLeft / step);
+    const clamped = Math.max(0, Math.min(slides.length - 1, idx));
+    if (clamped !== currentSlideRef.current) {
+      currentSlideRef.current = clamped;
+      setCurrentSlide(clamped);
+    }
+  };
+
+  // Mouse drag-to-scroll support for desktop/DevTools testing
+  const handlePointerDown = (e) => {
+    didDragRef.current = false;
+    if (e.pointerType === "touch") return; // native touch scrolling handles touch smoothly
+    const scroller = mobileScrollRef.current;
+    if (!scroller) return;
+    isPointerDownRef.current = true;
+    pointerStartXRef.current = e.clientX;
+    pointerStartScrollRef.current = scroller.scrollLeft;
+    setIsPaused(true);
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!isPointerDownRef.current || e.pointerType === "touch") return;
+    const scroller = mobileScrollRef.current;
+    if (!scroller) return;
+    const dx = e.clientX - pointerStartXRef.current;
+    if (Math.abs(dx) > 5) {
+      didDragRef.current = true;
+      // Temporarily disable snap while actively dragging so it never fights the cursor
+      scroller.style.scrollSnapType = "none";
+      scroller.scrollLeft = pointerStartScrollRef.current - dx;
+    }
+  };
+
+  const handlePointerUp = () => {
+    if (!isPointerDownRef.current) return;
+    isPointerDownRef.current = false;
+    const scroller = mobileScrollRef.current;
+    if (scroller && didDragRef.current) {
+      const step = getSlideStep(scroller);
+      if (step > 0) {
+        const delta = scroller.scrollLeft - pointerStartScrollRef.current;
+        const startIdx = Math.round(pointerStartScrollRef.current / step);
+        let targetIdx = Math.round(scroller.scrollLeft / step);
+        if (Math.abs(delta) > 40 && targetIdx === startIdx) {
+          targetIdx = delta > 0 ? startIdx + 1 : startIdx - 1;
+        }
+        const clamped = Math.max(0, Math.min(slides.length - 1, targetIdx));
+        currentSlideRef.current = clamped;
+        setCurrentSlide(clamped);
+        scroller.style.scrollSnapType = "";
+        scroller.scrollTo({ left: clamped * step, behavior: "smooth" });
+      } else {
+        scroller.style.scrollSnapType = "";
+      }
+    } else if (scroller) {
+      scroller.style.scrollSnapType = "";
+    }
+    pauseTemporarily(5000);
+  };
+
+  // Auto slide timer (8 seconds, pauses cleanly on user interaction)
   useEffect(() => {
     if (isPaused || slides.length <= 1) return;
     const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 6000);
+      const next = (currentSlideRef.current + 1) % slides.length;
+      currentSlideRef.current = next;
+      setCurrentSlide(next);
+      scrollToSlideIndex(next, "smooth");
+    }, 8000);
     return () => clearInterval(interval);
   }, [isPaused, slides.length]);
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, []);
 
   // Preload only the next slide image lazily
   useEffect(() => {
@@ -357,20 +562,30 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
   }, [currentSlide, slides]);
 
   const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
+    if (slides.length <= 1) return;
+    const next = (currentSlideRef.current + 1) % slides.length;
+    currentSlideRef.current = next;
+    setCurrentSlide(next);
+    scrollToSlideIndex(next, "smooth");
   };
 
   const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+    if (slides.length <= 1) return;
+    const next = (currentSlideRef.current - 1 + slides.length) % slides.length;
+    currentSlideRef.current = next;
+    setCurrentSlide(next);
+    scrollToSlideIndex(next, "smooth");
   };
 
-  // Touch swipe support for mobile
+  // Touch swipe handlers for desktop fallback view
   const touchStartX = React.useRef(null);
   const touchEndX = React.useRef(null);
 
   const handleTouchStart = (e) => {
     if (e.targetTouches && e.targetTouches[0]) {
       touchStartX.current = e.targetTouches[0].clientX;
+      setIsPaused(true);
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
     }
   };
 
@@ -381,113 +596,155 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
   };
 
   const handleTouchEnd = () => {
-    if (touchStartX.current === null || touchEndX.current === null) return;
-    const diff = touchStartX.current - touchEndX.current;
-    if (diff > 45) {
-      nextSlide();
-    } else if (diff < -45) {
-      prevSlide();
+    if (touchStartX.current !== null && touchEndX.current !== null) {
+      const diff = touchStartX.current - touchEndX.current;
+      if (diff > 45) nextSlide();
+      else if (diff < -45) prevSlide();
     }
     touchStartX.current = null;
     touchEndX.current = null;
+    pauseTemporarily(5000);
   };
 
   const activeSlide = slides[currentSlide] || slides[0];
 
   return (
-    <div className="w-full h-full px-0 py-0 select-none flex flex-col">
+    <div className="w-full min-w-0 h-full px-0 py-0 select-none flex flex-col">
       {/* ════════════════════════════════════════════════════════
-          MOBILE HERO VIEW ONLY (< md)
+          MOBILE VERTICAL POSTER CAROUSEL (< md)
+          Native horizontal scroll-snap + touch + mouse drag
           ════════════════════════════════════════════════════════ */}
-      <div
-        className={`block md:hidden relative w-full h-[275px] min-[400px]:h-[295px] bg-gradient-to-br ${
-          activeSlide.bgGradient || "from-[#FAF7F2] via-[#F7EFE6] to-[#EFE2D3] dark:from-slate-900 dark:via-slate-950 dark:to-slate-900"
-        } overflow-hidden border-b border-slate-200/70 dark:border-slate-800`}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-      >
-        {/* Subtle Ambient Glow */}
-        <div className="pointer-events-none absolute -right-6 bottom-0 w-56 h-56 rounded-full blur-[65px] opacity-65 dark:opacity-35">
-          <div className={`w-full h-full rounded-full ${activeSlide.glowColor || "bg-orange-300/30"}`} />
-        </div>
+      <div className="block md:hidden w-full min-w-0 pt-3 pb-2 bg-white dark:bg-slate-950">
+        <div
+          ref={mobileScrollRef}
+          onScroll={handleMobileScroll}
+          onTouchStart={() => {
+            setIsPaused(true);
+            if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+          }}
+          onTouchEnd={() => pauseTemporarily(5000)}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onPointerLeave={handlePointerUp}
+          className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-pl-3 pl-3 pr-3 pb-1 scrollbar-hide cursor-grab active:cursor-grabbing"
+          style={{ WebkitOverflowScrolling: "touch" }}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Featured Campaigns"
+        >
+          {slides.map((slide, idx) => {
+            const titleText = Array.isArray(slide.title)
+              ? slide.title.join(" ")
+              : String(slide.title || "Shop Collection");
+            const slideKey = `${slide.id}-${idx}`;
 
-        <AnimatePresence mode="sync">
-          <motion.div
-            key={activeSlide.id}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="absolute inset-0 w-full h-full"
-          >
-            {/* Full-Height Right Showcase Cutout */}
-            <div className="absolute right-0 bottom-0 top-2 w-[50%] flex items-end justify-end pr-1 pointer-events-none z-10 [mask-image:linear-gradient(to_bottom,black_88%,transparent_100%)]">
-              <img
-                src={activeSlide.image}
-                alt={activeSlide.alt}
-                className="h-full max-h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_10px_22px_rgba(15,23,42,0.12)]"
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-              />
-            </div>
-
-            {/* Soft Left Gradient Scrim for Text Contrast */}
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-[68%] bg-gradient-to-r from-white/55 via-white/25 to-transparent dark:from-slate-950/75 dark:via-slate-950/35 z-10" />
-
-            {/* Vertically Centered Left Content */}
-            <div className="relative z-20 w-[60%] h-full flex flex-col justify-center items-start pl-4 pr-1 pb-5 pt-2 text-left">
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase border mb-2 ${
-                  activeSlide.tagPillBg || "bg-orange-100/90 text-orange-800 border-orange-200/80"
-                }`}
+            return (
+              <div
+                key={slideKey}
+                data-hero-slide
+                onClick={() => {
+                  if (!didDragRef.current) {
+                    navigate(slide.ctaLink || "/product");
+                  }
+                }}
+                className={`relative shrink-0 w-[78vw] max-w-[330px] h-[370px] min-[390px]:h-[400px] sm:h-[430px] snap-start rounded-[6px] bg-gradient-to-b ${
+                  slide.bgGradient || CAMPAIGN_THEMES.fashion.bgGradient
+                } border ${
+                  slide.borderColor || "border-black/[0.04] dark:border-white/[0.08]"
+                } overflow-hidden cursor-pointer flex flex-col justify-between`}
               >
-                {activeSlide.tag || "FEATURED COLLECTION"}
-              </span>
+                {slide.isPhoto ? (
+                  <>
+                    <img
+                      src={slide.image}
+                      alt={slide.alt || titleText}
+                      draggable={false}
+                      className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+                      loading={idx <= 1 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/88 via-slate-950/35 to-transparent" />
+                  </>
+                ) : (
+                  <>
+                    <div className="absolute inset-x-0 top-3 bottom-[112px] flex items-end justify-center px-3 pointer-events-none overflow-hidden [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]">
+                      <img
+                        src={slide.image}
+                        alt={slide.alt || titleText}
+                        draggable={false}
+                        className="h-full max-h-full w-auto max-w-full object-contain object-bottom"
+                        loading={idx <= 1 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    </div>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[155px] bg-gradient-to-t from-white/75 via-white/35 to-transparent dark:from-slate-950/90 dark:via-slate-950/50" />
+                  </>
+                )}
 
-              <h1 className="font-editorial text-[26px] min-[400px]:text-[29px] font-bold text-slate-950 dark:text-white leading-[1.06] tracking-tight">
-                {renderEditorialTitle(activeSlide)}
-              </h1>
+                {/* Top Eyebrow Badge */}
+                <div className="relative z-10 p-4 flex items-start justify-start">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-[9.5px] font-extrabold uppercase tracking-[0.1em] border backdrop-blur-sm ${
+                      slide.isPhoto
+                        ? "bg-slate-950/45 text-white border-white/25"
+                        : slide.tagPillBg || CAMPAIGN_THEMES.fashion.tagPillBg
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                        slide.isPhoto
+                          ? "bg-white"
+                          : slide.indicatorColor || "bg-[#EA580C]"
+                      }`}
+                    />
+                    <span>{slide.tag || "FEATURED"}</span>
+                  </span>
+                </div>
 
-              <p className="text-[11px] text-slate-700 dark:text-slate-300 font-normal leading-snug line-clamp-2 mt-1.5 max-w-[210px]">
-                {activeSlide.subtitle || "Curated styles & everyday essentials at great prices."}
-              </p>
+                {/* Bottom Content Stack */}
+                <div className="relative z-10 p-4 pt-2 flex flex-col items-start text-left gap-1.5">
+                  <h2
+                    className={`text-[24px] min-[390px]:text-[26px] font-extrabold leading-[1.08] tracking-tight line-clamp-2 ${
+                      slide.isPhoto
+                        ? "text-white"
+                        : "text-slate-950 dark:text-white"
+                    }`}
+                  >
+                    {titleText}
+                  </h2>
 
-              <div className="flex items-center gap-3 mt-3.5">
-                <button
-                  type="button"
-                  onClick={() => navigate(activeSlide.ctaLink || "/product")}
-                  className={`inline-flex items-center justify-center gap-1.5 text-white font-semibold text-[11px] px-4 py-2 rounded-full cursor-pointer transition active:scale-95 whitespace-nowrap border-none ${
-                    activeSlide.ctaBg || "bg-[#FF5722] shadow-sm"
-                  }`}
-                >
-                  <span>{activeSlide.ctaText || "Shop Now"}</span>
-                  <ArrowRight size={12} className="stroke-[2.5]" />
-                </button>
+                  <p
+                    className={`text-[12px] leading-snug line-clamp-2 ${
+                      slide.isPhoto
+                        ? "text-white/85"
+                        : "text-slate-700 dark:text-slate-300"
+                    }`}
+                  >
+                    {slide.subtitle || "Curated styles and everyday essentials."}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!didDragRef.current) {
+                        navigate(slide.ctaLink || "/product");
+                      }
+                    }}
+                    className={`mt-1.5 inline-flex items-center justify-center gap-1.5 text-[12px] font-bold px-4 py-2.5 min-h-[38px] rounded-[4px] cursor-pointer transition active:scale-95 whitespace-nowrap border-none ${
+                      slide.ctaBg || CAMPAIGN_THEMES.fashion.ctaBg
+                    }`}
+                  >
+                    <span>{slide.ctaText || "Shop Now"}</span>
+                    <ArrowRight size={14} className="stroke-[2.5] shrink-0" />
+                  </button>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Bottom-Left Sleek Slide Progress Dots */}
-        {slides.length > 1 && (
-          <div className="absolute bottom-2.5 left-4 z-30 flex items-center gap-1.5">
-            {slides.slice(0, 6).map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                aria-label={`Slide ${idx + 1}`}
-                onClick={() => setCurrentSlide(idx)}
-                className={`h-1.5 rounded-full transition-all border-none p-0 cursor-pointer ${
-                  idx === currentSlide
-                    ? "w-5 bg-[#FF5722]"
-                    : "w-1.5 bg-slate-900/20 dark:bg-white/30"
-                }`}
-              />
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
 
       {/* ════════════════════════════════════════════════════════

@@ -11,6 +11,11 @@ const FestiveEffects = ({ effectType = "diya", density = "medium", enabled = tru
 
     const ctx = canvas.getContext("2d");
     let animationFrameId;
+    let isScrolling = false;
+    let scrollResumeTimer = null;
+    let lastDrawTime = 0;
+    const isMobile = window.innerWidth < 768;
+    const minFrameGap = isMobile ? 33 : 0; // ~30fps cap on mobile for smooth scrolling
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -20,7 +25,27 @@ const FestiveEffects = ({ effectType = "diya", density = "medium", enabled = tru
       height = canvas.height = window.innerHeight;
     };
 
+    const handleScroll = () => {
+      isScrolling = true;
+      if (scrollResumeTimer) clearTimeout(scrollResumeTimer);
+      scrollResumeTimer = setTimeout(() => {
+        isScrolling = false;
+      }, 120);
+    };
+
+    const scheduleNext = (fn) => {
+      animationFrameId = requestAnimationFrame((now) => {
+        if (isScrolling || (minFrameGap > 0 && now - lastDrawTime < minFrameGap)) {
+          scheduleNext(fn);
+          return;
+        }
+        lastDrawTime = now;
+        fn();
+      });
+    };
+
     window.addEventListener("resize", handleResize);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     // Particle counts by density
     const multiplier = density === "high" ? 1.5 : density === "low" ? 0.6 : 1;
@@ -60,7 +85,7 @@ const FestiveEffects = ({ effectType = "diya", density = "medium", enabled = tru
           if (f.x < 0) f.x = width;
         });
 
-        animationFrameId = requestAnimationFrame(render);
+        scheduleNext(render);
       };
 
       render();
@@ -107,7 +132,7 @@ const FestiveEffects = ({ effectType = "diya", density = "medium", enabled = tru
           }
         });
 
-        animationFrameId = requestAnimationFrame(render);
+        scheduleNext(render);
       };
 
       render();
@@ -161,7 +186,7 @@ const FestiveEffects = ({ effectType = "diya", density = "medium", enabled = tru
           if (p.y > height) p.y = 0;
         });
 
-        animationFrameId = requestAnimationFrame(render);
+        scheduleNext(render);
       };
 
       render();
@@ -204,7 +229,7 @@ const FestiveEffects = ({ effectType = "diya", density = "medium", enabled = tru
           }
         });
 
-        animationFrameId = requestAnimationFrame(render);
+        scheduleNext(render);
       };
 
       render();
@@ -212,6 +237,8 @@ const FestiveEffects = ({ effectType = "diya", density = "medium", enabled = tru
 
     return () => {
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("scroll", handleScroll);
+      if (scrollResumeTimer) clearTimeout(scrollResumeTimer);
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, [effectType, density, enabled]);

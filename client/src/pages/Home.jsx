@@ -291,7 +291,7 @@ const Home = () => {
         <section className="w-full px-0 py-0 select-none">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-1.5 sm:gap-2 items-stretch">
             {/* LEFT: HERO CAROUSEL BANNER (7 Columns on Desktop) */}
-            <div className="lg:col-span-7 xl:col-span-7 relative flex flex-col h-full min-h-0 md:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
+            <div className="min-w-0 lg:col-span-7 xl:col-span-7 relative flex flex-col h-full min-h-0 md:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
               <HeroSplitBanner
                 homepageData={homepageData}
                 onAddToCart={onAddToCart}
@@ -300,7 +300,7 @@ const Home = () => {
             </div>
 
             {/* RIGHT: DEAL OF THE DAY SPOTLIGHT (5 Columns on Desktop) */}
-            <div className="lg:col-span-5 xl:col-span-5 relative flex flex-col h-full min-h-0 md:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
+            <div className="min-w-0 lg:col-span-5 xl:col-span-5 relative flex flex-col h-full min-h-0 md:min-h-[350px] lg:min-h-[380px] xl:min-h-[400px]">
               <DealOfTheDayBanner
                 deals={homepageData.dealsOfDay}
                 activeDeal={activeDeal}
@@ -314,10 +314,10 @@ const Home = () => {
         {/* 3. COMBINED CAMPAIGN BANNER & TRENDING 3D SHOWCASE ROW */}
         <section className="w-full px-0 py-0 select-none">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-1.5 sm:gap-2 items-stretch">
-            <div className="lg:col-span-5 relative flex flex-col">
+            <div className="min-w-0 lg:col-span-5 relative flex flex-col">
               <TechAdBanner compact />
             </div>
-            <div className="lg:col-span-7 relative flex flex-col">
+            <div className="min-w-0 lg:col-span-7 relative flex flex-col">
               <TrendingProductsSection
                 homepageData={homepageData}
                 onAddToCartProp={onAddToCart}
@@ -329,27 +329,35 @@ const Home = () => {
         </section>
 
         {/* 4. FEATURED DEALS CAROUSEL (Daily Spotlight & Interactive Angles) */}
-        <FeaturedDealsCarousel />
+        <div className="cv-auto">
+          <FeaturedDealsCarousel />
+        </div>
 
         {/* 4. FLASH DEALS 3x3 MATRIX SECTION */}
-        <FlashDealsSection homepageData={homepageData} />
+        <div className="cv-auto">
+          <FlashDealsSection homepageData={homepageData} />
+        </div>
 
         {/* 5. RECENTLY VIEWED & SMART HISTORY SUGGESTIONS (Pick Up Where You Left Off) */}
-        <HistorySuggestions
-          fallbackProducts={homepageData.recommended || []}
-          onQuickView={setQuickViewProduct}
-        />
+        <div className="cv-auto">
+          <HistorySuggestions
+            fallbackProducts={homepageData.recommended || []}
+            onQuickView={setQuickViewProduct}
+          />
+        </div>
 
         {/* 6. RECOMMENDED CATEGORIES 4-QUADRANT MATRICES */}
-        <RecommendedCategories homepageData={homepageData} />
+        <div className="cv-auto">
+          <RecommendedCategories homepageData={homepageData} />
+        </div>
 
         {/* 7. POPULAR BRANDS */}
-        <section className="w-full px-0 py-0 select-none">
+        <section className="cv-auto w-full px-0 py-0 select-none">
           <ShopByBrands popularBrands={homepageData.popularBrands} />
         </section>
 
         {/* 8. UNIFIED DISCOVERY & RECOMMENDATION SHOWCASE */}
-        <section className="w-full px-0 py-0 select-none">
+        <section className="cv-auto w-full px-0 py-0 select-none">
           <RecommendedProducts
             recommended={homepageData.recommended}
             trending={homepageData.trending}
@@ -368,15 +376,17 @@ const Home = () => {
         </section>
 
         {/* 9. CURATED THEME COLLECTIONS */}
-        <section className="w-full px-0 py-0 select-none">
+        <section className="cv-auto w-full px-0 py-0 select-none">
           <ShopByCollections trendingCollections={homepageData.trendingCollections} />
         </section>
 
         {/* 9B. CURATED LOOKS FOR YOU (3D COVERFLOW SHOWCASE) */}
-        <CuratedLooksSection />
+        <div className="cv-auto">
+          <CuratedLooksSection />
+        </div>
 
         {/* 10. BUDGET STORE & PRICE DROP RADAR */}
-        <section className="w-full px-0 py-0 select-none">
+        <section className="cv-auto w-full px-0 py-0 select-none">
           <BudgetStoreRadar
             homepageData={homepageData}
             onQuickView={setQuickViewProduct}
@@ -387,7 +397,7 @@ const Home = () => {
         </section>
 
         {/* 11. "THIS OR THAT?" COMMUNITY PRODUCT DUELS */}
-        <section className="w-full px-0 py-0 select-none">
+        <section className="cv-auto w-full px-0 py-0 select-none">
           <ProductDuel
             homepageData={homepageData}
             onQuickView={setQuickViewProduct}
@@ -396,10 +406,14 @@ const Home = () => {
         </section>
 
         {/* 12. DEDICATED SELLER SPOTLIGHT SHOWCASE */}
-        <SellerSpotlightSection />
+        <div className="cv-auto">
+          <SellerSpotlightSection />
+        </div>
 
         {/* 13. BRAND BENEFITS & TRUST GUARANTEES */}
-        <BenefitsStrip />
+        <div className="cv-auto">
+          <BenefitsStrip />
+        </div>
       </div>
 
       {/* REVEALED PREMIUM DEAL SPOTLIGHT OVERLAY (Outside flex flow) */}
