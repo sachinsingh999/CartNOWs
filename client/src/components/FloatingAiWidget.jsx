@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import { backendUrl } from "../config";
 import {
@@ -26,6 +26,11 @@ const QUICK_SUGGESTIONS = [
 
 const FloatingAiWidget = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const hideOnMobileBottomBar =
+    location.pathname === "/cart" ||
+    location.pathname === "/place-order" ||
+    location.pathname === "/placeorder";
   const [isOpen, setIsOpen] = useState(false);
   const [inputVal, setInputVal] = useState("");
   const [messages, setMessages] = useState([
@@ -158,7 +163,11 @@ const FloatingAiWidget = () => {
   };
 
   return (
-    <div className="fixed bottom-[72px] right-3 lg:bottom-0 lg:right-auto lg:left-1/2 lg:-translate-x-1/2 z-[120] font-sans flex flex-col items-end lg:items-center pointer-events-none pb-0">
+    <div
+      className={`${
+        hideOnMobileBottomBar ? "hidden lg:flex" : "flex"
+      } fixed bottom-[72px] right-3 lg:bottom-0 lg:right-auto lg:left-1/2 lg:-translate-x-1/2 z-[120] font-sans flex-col items-end lg:items-center pointer-events-none pb-0`}
+    >
       {/* Floating Modal / Drawer - Centered directly above the bottom-middle trigger */}
       <AnimatePresence>
         {isOpen && (

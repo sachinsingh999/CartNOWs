@@ -654,62 +654,58 @@ const ProductDuel = ({ homepageData, onQuickView, onAddToCart }) => {
       {/* 2-Contender Head-to-Head Arena: Side-by-Side on Mobile (grid-cols-2), 2-Col on Desktop */}
       <div className="w-full grid grid-cols-2 gap-2 sm:gap-4 lg:gap-6 relative">
         
-        {/* Center Floating "VS" Emblem - Perfectly Positioned on Both Mobile & Desktop */}
-        <div className="absolute top-[86px] min-[400px]:top-[94px] md:top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none flex items-center justify-center">
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="w-7 h-7 min-[400px]:w-8 min-[400px]:h-8 md:w-11 md:h-11 rounded-full bg-slate-950 dark:bg-slate-900 border-2 border-white dark:border-slate-800 shadow-xl flex items-center justify-center text-white font-black text-[8.5px] min-[400px]:text-[9.5px] md:text-xs tracking-wider ring-4 ring-rose-500/25"
-          >
-            <span className="text-white font-black">VS</span>
-          </motion.div>
+        {/* Center Floating "VS" Emblem */}
+        <div className="absolute top-[74px] min-[400px]:top-[82px] md:top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none flex items-center justify-center">
+          <div className="w-7 h-7 md:w-11 md:h-11 rounded-full bg-slate-950 dark:bg-slate-900 border-2 border-white dark:border-slate-800 shadow-md md:shadow-xl md:ring-4 md:ring-rose-500/25 flex items-center justify-center text-white font-extrabold md:font-black text-[9px] md:text-xs tracking-wider">
+            VS
+          </div>
         </div>
 
         {/* Contender A Card */}
         <motion.div
           whileHover={{ y: -2 }}
-          className={`relative bg-white dark:bg-slate-900 border rounded-[4px] md:rounded-none p-2 sm:p-4 md:p-5 flex flex-col justify-between transition-all duration-200 select-none ${
+          className={`relative bg-white dark:bg-slate-900 border rounded-[6px] md:rounded-none p-2.5 sm:p-4 md:p-5 flex flex-col justify-between transition-all duration-200 select-none ${
             votedContender === "A"
-              ? "border-blue-500 dark:border-blue-400 shadow-md ring-2 ring-blue-500/20"
+              ? "border-slate-950 md:border-blue-500 dark:border-white md:dark:border-blue-400 md:shadow-md md:ring-2 md:ring-blue-500/20"
               : "border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
           }`}
         >
           <div>
-            {/* Top Badge & Status */}
-            <div className="flex items-center justify-between mb-1.5 sm:mb-3 gap-1">
-              <span className="px-1.5 sm:px-2.5 py-0.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-black text-[7.5px] sm:text-[9px] uppercase tracking-wider rounded-[3px] sm:rounded-none truncate min-w-0">
+            {/* Top Badge & Status (Desktop badge; mobile shows only when Picked) */}
+            <div className={`${votedContender === "A" ? "flex" : "hidden md:flex"} items-center justify-between mb-1.5 sm:mb-3 gap-1`}>
+              <span className="hidden md:inline-block px-2.5 py-0.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-black text-[9px] uppercase tracking-wider truncate min-w-0">
                 {currentDuel.contenderA.badge}
               </span>
 
               {votedContender === "A" && (
-                <span className="flex items-center gap-0.5 sm:gap-1 text-[8px] sm:text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-1 sm:px-2 py-0.5 rounded-[3px] sm:rounded-none shrink-0">
-                  <CheckCircle2 size={9} className="stroke-[3]" />
-                  <span className="sm:hidden">Picked</span>
-                  <span className="hidden sm:inline">Your Pick</span>
+                <span className="inline-flex items-center gap-1 text-[9.5px] md:text-[10px] font-bold md:font-black text-slate-950 md:text-emerald-600 dark:text-white md:dark:text-emerald-400 bg-slate-100 md:bg-emerald-50 dark:bg-slate-800 md:dark:bg-emerald-950/60 md:border md:border-emerald-200 md:dark:border-emerald-800 px-1.5 md:px-2 py-0.5 rounded-[3px] md:rounded-none shrink-0">
+                  <CheckCircle2 size={10} className="stroke-[2.5] text-emerald-600" />
+                  <span className="md:hidden">Picked</span>
+                  <span className="hidden md:inline">Your Pick</span>
                 </span>
               )}
             </div>
 
             {/* Product Image & Main Details: Stacked on Mobile, Horizontal on Desktop */}
-            <div className="flex flex-col md:flex-row items-center md:items-start gap-2 sm:gap-3 md:gap-4 mb-2 md:mb-3.5">
+            <div className="flex flex-col md:flex-row items-center md:items-start gap-2.5 sm:gap-3 md:gap-4 mb-2.5 md:mb-3.5">
               <div 
                 onClick={() => handleOpenProductDetail(currentDuel.contenderA)}
-                className="relative w-full aspect-[4/4.1] max-h-[140px] min-[400px]:max-h-[155px] md:w-32 md:h-32 md:max-h-none rounded-[3px] md:rounded-none overflow-hidden bg-white dark:bg-slate-800 md:bg-slate-50 border border-slate-100 md:border-slate-200/70 dark:border-slate-700 shrink-0 cursor-pointer group"
+                className="relative w-full aspect-[4/4.2] md:w-32 md:h-32 md:aspect-auto rounded-[4px] md:rounded-none overflow-hidden bg-[#F5F5F4] md:bg-slate-50 dark:bg-slate-800 md:border md:border-slate-200/70 md:dark:border-slate-700 shrink-0 cursor-pointer group"
               >
                 <img
                   src={currentDuel.contenderA.image}
                   alt={currentDuel.contenderA.name}
-                  className="w-full h-full object-contain md:object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-cover object-top md:object-center group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
 
-              <div className="w-full text-center md:text-left min-w-0 flex-1">
-                <span className="text-[9px] sm:text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-wider block truncate">
+              <div className="w-full text-left min-w-0 flex-1">
+                <span className="text-[9.5px] sm:text-[10px] font-bold md:font-black text-slate-500 md:text-blue-600 dark:text-slate-400 md:dark:text-blue-400 uppercase tracking-[0.06em] md:tracking-wider block truncate">
                   {currentDuel.contenderA.brand}
                 </span>
                 <h3 
                   onClick={() => handleOpenProductDetail(currentDuel.contenderA)}
-                  className="text-xs sm:text-sm md:text-base font-black text-slate-950 dark:text-white line-clamp-2 leading-tight cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors min-h-[30px] md:min-h-0"
+                  className="text-[12.5px] sm:text-sm md:text-base font-bold md:font-black text-slate-950 dark:text-white line-clamp-2 leading-snug md:leading-tight cursor-pointer hover:text-[#FF5722] md:hover:text-blue-600 md:dark:hover:text-blue-400 transition-colors min-h-[34px] md:min-h-0 mt-0.5 md:mt-0"
                 >
                   {currentDuel.contenderA.name}
                 </h3>
@@ -717,18 +713,18 @@ const ProductDuel = ({ homepageData, onQuickView, onAddToCart }) => {
                   {currentDuel.contenderA.tagline}
                 </p>
 
-                <div className="flex items-center justify-center md:justify-start gap-1 sm:gap-2 mt-1 sm:mt-1.5 flex-wrap">
-                  <span className="text-xs sm:text-base font-black text-slate-900 dark:text-white">
+                <div className="flex items-baseline md:items-center gap-1.5 md:gap-2 mt-1.5 flex-wrap">
+                  <span className="text-[14px] sm:text-base font-extrabold md:font-black text-slate-950 md:text-slate-900 dark:text-white tabular-nums">
                     ₹{currentDuel.contenderA.price.toLocaleString("en-IN")}
                   </span>
                   {currentDuel.contenderA.originalPrice > currentDuel.contenderA.price && (
-                    <span className="text-[9.5px] sm:text-xs line-through text-slate-400">
+                    <span className="text-[10px] sm:text-xs line-through text-slate-400 tabular-nums">
                       ₹{currentDuel.contenderA.originalPrice.toLocaleString("en-IN")}
                     </span>
                   )}
                   {currentDuel.contenderA.originalPrice > currentDuel.contenderA.price && (
-                    <span className="text-[8px] sm:text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1 py-0.2 rounded-none">
-                      {Math.round(((currentDuel.contenderA.originalPrice - currentDuel.contenderA.price) / currentDuel.contenderA.originalPrice) * 100)}% OFF
+                    <span className="text-[10px] font-bold md:font-black text-emerald-700 md:text-emerald-600 dark:text-emerald-400 md:bg-emerald-50 md:dark:bg-emerald-950/60 md:px-1 md:py-0.2">
+                      {Math.round(((currentDuel.contenderA.originalPrice - currentDuel.contenderA.price) / currentDuel.contenderA.originalPrice) * 100)}% off
                     </span>
                   )}
                 </div>
@@ -788,91 +784,77 @@ const ProductDuel = ({ homepageData, onQuickView, onAddToCart }) => {
             </button>
           </div>
 
-          {/* Mobile Actions: Touch-friendly 2-tier buttons */}
-          <div className="flex md:hidden flex-col space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <motion.button
+          {/* Mobile Actions: Clean 2-button stack */}
+          <div className="flex md:hidden flex-col gap-1.5 pt-2">
+            <button
               type="button"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
               onClick={() => handleCastVote("A")}
-              className={`w-full py-1.5 px-2 rounded-[4px] font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 transition-all cursor-pointer shadow-2xs ${
+              className={`w-full h-8 px-2 rounded-[4px] font-bold text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 border ${
                 votedContender === "A"
-                  ? "bg-blue-600 text-white shadow-blue-500/20"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-blue-600 hover:text-white"
+                  ? "bg-slate-950 text-white border-slate-950 dark:bg-white dark:text-slate-950 dark:border-white"
+                  : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700"
               }`}
             >
-              <ThumbsUp size={11} className="stroke-[2.5] shrink-0" />
-              <span className="truncate">{votedContender === "A" ? `Voted (${voteStats.percentA}%)` : `Vote ${currentDuel.contenderA.brand}`}</span>
-            </motion.button>
+              <ThumbsUp size={11} strokeWidth={2.2} className="shrink-0" />
+              <span className="truncate">{votedContender === "A" ? `Voted · ${voteStats.percentA}%` : "Vote"}</span>
+            </button>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleAddToCartContender(currentDuel.contenderA)}
-                title="Add to Cart"
-                className="flex-1 py-1.5 px-2 rounded-[4px] bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
-              >
-                <ShoppingCart size={11} className="stroke-[2.5]" />
-                <span>Buy</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickViewContender(currentDuel.contenderA)}
-                title="Quick View"
-                className="p-1.5 rounded-[4px] border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer shadow-2xs"
-              >
-                <Eye size={12} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => handleAddToCartContender(currentDuel.contenderA)}
+              className="w-full h-8 px-2 rounded-[4px] bg-slate-950 dark:bg-white text-white dark:text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition border-none"
+            >
+              <ShoppingCart size={11} strokeWidth={2.2} />
+              <span>Add</span>
+            </button>
           </div>
         </motion.div>
 
         {/* Contender B Card */}
         <motion.div
           whileHover={{ y: -2 }}
-          className={`relative bg-white dark:bg-slate-900 border rounded-[4px] md:rounded-none p-2 sm:p-4 md:p-5 flex flex-col justify-between transition-all duration-200 select-none ${
+          className={`relative bg-white dark:bg-slate-900 border rounded-[6px] md:rounded-none p-2.5 sm:p-4 md:p-5 flex flex-col justify-between transition-all duration-200 select-none ${
             votedContender === "B"
-              ? "border-rose-500 dark:border-rose-400 shadow-md ring-2 ring-rose-500/20"
+              ? "border-slate-950 md:border-rose-500 dark:border-white md:dark:border-rose-400 md:shadow-md md:ring-2 md:ring-rose-500/20"
               : "border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
           }`}
         >
           <div>
-            {/* Top Badge & Status */}
-            <div className="flex items-center justify-between mb-1.5 sm:mb-3 gap-1">
-              <span className="px-1.5 sm:px-2.5 py-0.5 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-black text-[7.5px] sm:text-[9px] uppercase tracking-wider rounded-[3px] sm:rounded-none truncate min-w-0">
+            {/* Top Badge & Status (Desktop badge; mobile shows only when Picked) */}
+            <div className={`${votedContender === "B" ? "flex" : "hidden md:flex"} items-center justify-between mb-1.5 sm:mb-3 gap-1`}>
+              <span className="hidden md:inline-block px-2.5 py-0.5 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-black text-[9px] uppercase tracking-wider truncate min-w-0">
                 {currentDuel.contenderB.badge}
               </span>
 
               {votedContender === "B" && (
-                <span className="flex items-center gap-0.5 sm:gap-1 text-[8px] sm:text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-1 sm:px-2 py-0.5 rounded-[3px] sm:rounded-none shrink-0">
-                  <CheckCircle2 size={9} className="stroke-[3]" />
-                  <span className="sm:hidden">Picked</span>
-                  <span className="hidden sm:inline">Your Pick</span>
+                <span className="inline-flex items-center gap-1 text-[9.5px] md:text-[10px] font-bold md:font-black text-slate-950 md:text-emerald-600 dark:text-white md:dark:text-emerald-400 bg-slate-100 md:bg-emerald-50 dark:bg-slate-800 md:dark:bg-emerald-950/60 md:border md:border-emerald-200 md:dark:border-emerald-800 px-1.5 md:px-2 py-0.5 rounded-[3px] md:rounded-none shrink-0">
+                  <CheckCircle2 size={10} className="stroke-[2.5] text-emerald-600" />
+                  <span className="md:hidden">Picked</span>
+                  <span className="hidden md:inline">Your Pick</span>
                 </span>
               )}
             </div>
 
             {/* Product Image & Main Details: Stacked on Mobile, Horizontal on Desktop */}
-            <div className="flex flex-col md:flex-row items-center md:items-start gap-2 sm:gap-3 md:gap-4 mb-2 md:mb-3.5">
+            <div className="flex flex-col md:flex-row items-center md:items-start gap-2.5 sm:gap-3 md:gap-4 mb-2.5 md:mb-3.5">
               <div 
                 onClick={() => handleOpenProductDetail(currentDuel.contenderB)}
-                className="relative w-full aspect-[4/4.1] max-h-[140px] min-[400px]:max-h-[155px] md:w-32 md:h-32 md:max-h-none rounded-[3px] md:rounded-none overflow-hidden bg-white dark:bg-slate-800 md:bg-slate-50 border border-slate-100 md:border-slate-200/70 dark:border-slate-700 shrink-0 cursor-pointer group"
+                className="relative w-full aspect-[4/4.2] md:w-32 md:h-32 md:aspect-auto rounded-[4px] md:rounded-none overflow-hidden bg-[#F5F5F4] md:bg-slate-50 dark:bg-slate-800 md:border md:border-slate-200/70 md:dark:border-slate-700 shrink-0 cursor-pointer group"
               >
                 <img
                   src={currentDuel.contenderB.image}
                   alt={currentDuel.contenderB.name}
-                  className="w-full h-full object-contain md:object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-cover object-top md:object-center group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
 
-              <div className="w-full text-center md:text-left min-w-0 flex-1">
-                <span className="text-[9px] sm:text-[10px] font-black text-rose-600 dark:text-rose-400 uppercase tracking-wider block truncate">
+              <div className="w-full text-left min-w-0 flex-1">
+                <span className="text-[9.5px] sm:text-[10px] font-bold md:font-black text-slate-500 md:text-rose-600 dark:text-slate-400 md:dark:text-rose-400 uppercase tracking-[0.06em] md:tracking-wider block truncate">
                   {currentDuel.contenderB.brand}
                 </span>
                 <h3 
                   onClick={() => handleOpenProductDetail(currentDuel.contenderB)}
-                  className="text-xs sm:text-sm md:text-base font-black text-slate-950 dark:text-white line-clamp-2 leading-tight cursor-pointer hover:text-rose-600 dark:hover:text-rose-400 transition-colors min-h-[30px] md:min-h-0"
+                  className="text-[12.5px] sm:text-sm md:text-base font-bold md:font-black text-slate-950 dark:text-white line-clamp-2 leading-snug md:leading-tight cursor-pointer hover:text-[#FF5722] md:hover:text-rose-600 md:dark:hover:text-rose-400 transition-colors min-h-[34px] md:min-h-0 mt-0.5 md:mt-0"
                 >
                   {currentDuel.contenderB.name}
                 </h3>
@@ -880,18 +862,18 @@ const ProductDuel = ({ homepageData, onQuickView, onAddToCart }) => {
                   {currentDuel.contenderB.tagline}
                 </p>
 
-                <div className="flex items-center justify-center md:justify-start gap-1 sm:gap-2 mt-1 sm:mt-1.5 flex-wrap">
-                  <span className="text-xs sm:text-base font-black text-slate-900 dark:text-white">
+                <div className="flex items-baseline md:items-center gap-1.5 md:gap-2 mt-1.5 flex-wrap">
+                  <span className="text-[14px] sm:text-base font-extrabold md:font-black text-slate-950 md:text-slate-900 dark:text-white tabular-nums">
                     ₹{currentDuel.contenderB.price.toLocaleString("en-IN")}
                   </span>
                   {currentDuel.contenderB.originalPrice > currentDuel.contenderB.price && (
-                    <span className="text-[9.5px] sm:text-xs line-through text-slate-400">
+                    <span className="text-[10px] sm:text-xs line-through text-slate-400 tabular-nums">
                       ₹{currentDuel.contenderB.originalPrice.toLocaleString("en-IN")}
                     </span>
                   )}
                   {currentDuel.contenderB.originalPrice > currentDuel.contenderB.price && (
-                    <span className="text-[8px] sm:text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1 py-0.2 rounded-none">
-                      {Math.round(((currentDuel.contenderB.originalPrice - currentDuel.contenderB.price) / currentDuel.contenderB.originalPrice) * 100)}% OFF
+                    <span className="text-[10px] font-bold md:font-black text-emerald-700 md:text-emerald-600 dark:text-emerald-400 md:bg-emerald-50 md:dark:bg-emerald-950/60 md:px-1 md:py-0.2">
+                      {Math.round(((currentDuel.contenderB.originalPrice - currentDuel.contenderB.price) / currentDuel.contenderB.originalPrice) * 100)}% off
                     </span>
                   )}
                 </div>
@@ -951,85 +933,72 @@ const ProductDuel = ({ homepageData, onQuickView, onAddToCart }) => {
             </button>
           </div>
 
-          {/* Mobile Actions: Touch-friendly 2-tier buttons */}
-          <div className="flex md:hidden flex-col space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <motion.button
+          {/* Mobile Actions: Clean 2-button stack */}
+          <div className="flex md:hidden flex-col gap-1.5 pt-2">
+            <button
               type="button"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
               onClick={() => handleCastVote("B")}
-              className={`w-full py-1.5 px-2 rounded-[4px] font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 transition-all cursor-pointer shadow-2xs ${
+              className={`w-full h-8 px-2 rounded-[4px] font-bold text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 border ${
                 votedContender === "B"
-                  ? "bg-rose-600 text-white shadow-rose-500/20"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-rose-600 hover:text-white"
+                  ? "bg-slate-950 text-white border-slate-950 dark:bg-white dark:text-slate-950 dark:border-white"
+                  : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700"
               }`}
             >
-              <ThumbsUp size={11} className="stroke-[2.5] shrink-0" />
-              <span className="truncate">{votedContender === "B" ? `Voted (${voteStats.percentB}%)` : `Vote ${currentDuel.contenderB.brand}`}</span>
-            </motion.button>
+              <ThumbsUp size={11} strokeWidth={2.2} className="shrink-0" />
+              <span className="truncate">{votedContender === "B" ? `Voted · ${voteStats.percentB}%` : "Vote"}</span>
+            </button>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleAddToCartContender(currentDuel.contenderB)}
-                title="Add to Cart"
-                className="flex-1 py-1.5 px-2 rounded-[4px] bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
-              >
-                <ShoppingCart size={11} className="stroke-[2.5]" />
-                <span>Buy</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickViewContender(currentDuel.contenderB)}
-                title="Quick View"
-                className="p-1.5 rounded-[4px] border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer shadow-2xs"
-              >
-                <Eye size={12} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => handleAddToCartContender(currentDuel.contenderB)}
+              className="w-full h-8 px-2 rounded-[4px] bg-slate-950 dark:bg-white text-white dark:text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition border-none"
+            >
+              <ShoppingCart size={11} strokeWidth={2.2} />
+              <span>Add</span>
+            </button>
           </div>
         </motion.div>
 
       </div>
 
-      {/* Unified Head-to-Head Specs Battle Matrix: Shown on Mobile Only (on Desktop specs are cleanly inside the cards) */}
-      {combinedSpecs.length > 0 && (
-        <div className="block md:hidden mt-3 w-full bg-slate-50/90 dark:bg-slate-850/90 border border-slate-200/90 dark:border-slate-800 rounded-[4px] overflow-hidden select-none shadow-2xs">
-          <div className="px-3 py-2 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700/80 grid grid-cols-3 items-center text-[10px] font-black uppercase tracking-wider">
-            <span className="text-left truncate text-blue-600 dark:text-blue-400">
-              {currentDuel.contenderA.brand}
-            </span>
-            <span className="text-center text-slate-900 dark:text-white flex items-center justify-center gap-1 whitespace-nowrap">
-              <Swords size={11} className="text-rose-500 stroke-[2.5] shrink-0" />
-              <span>Specs Duel</span>
-            </span>
-            <span className="text-right truncate text-rose-600 dark:text-rose-400">
-              {currentDuel.contenderB.brand}
-            </span>
-          </div>
+      {/* Unified Head-to-Head Compare Matrix (Mobile Only — filters out identical filler rows) */}
+      {(() => {
+        const diffSpecs = combinedSpecs.filter(
+          (spec) => String(spec.valueA || "").trim() !== String(spec.valueB || "").trim()
+        );
+        if (diffSpecs.length === 0) return null;
+        return (
+          <div className="block md:hidden mt-2.5 w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-[6px] overflow-hidden select-none">
+            <div className="px-3 py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200/80 dark:border-slate-800 grid grid-cols-3 items-center text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-left truncate text-slate-900 dark:text-white">
+                {currentDuel.contenderA.brand}
+              </span>
+              <span className="text-center text-slate-400">Compare</span>
+              <span className="text-right truncate text-slate-900 dark:text-white">
+                {currentDuel.contenderB.brand}
+              </span>
+            </div>
 
-          <div className="divide-y divide-slate-200/70 dark:divide-slate-800">
-            {combinedSpecs.map((spec, i) => (
-              <div key={i} className="px-3 py-2 hover:bg-white dark:hover:bg-slate-800/50 transition-colors">
-                <div className="text-center text-[9px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
-                  {spec.label}
-                </div>
-                <div className="grid grid-cols-2 gap-3 items-center text-[10.5px] leading-snug">
-                  <div className="text-left font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 min-w-0">
-                    {spec.winnerA && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" title="Leading Spec" />}
-                    <span className="truncate">{spec.valueA}</span>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {diffSpecs.map((spec, i) => (
+                <div key={i} className="px-3 py-2">
+                  <div className="text-center text-[9.5px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">
+                    {spec.label}
                   </div>
-                  <div className="text-right font-bold text-slate-800 dark:text-slate-200 flex items-center justify-end gap-1.5 min-w-0">
-                    <span className="truncate">{spec.valueB}</span>
-                    {spec.winnerB && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" title="Leading Spec" />}
+                  <div className="grid grid-cols-2 gap-3 items-center text-[11px] leading-snug">
+                    <span className="text-left font-semibold text-slate-800 dark:text-slate-200 truncate">
+                      {spec.valueA}
+                    </span>
+                    <span className="text-right font-semibold text-slate-800 dark:text-slate-200 truncate">
+                      {spec.valueB}
+                    </span>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
     </div>
   );

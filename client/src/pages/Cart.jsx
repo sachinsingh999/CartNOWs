@@ -594,35 +594,48 @@ const Cart = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FC] dark:bg-[#050508] px-0 sm:px-6 py-6 transition-colors duration-200 pb-28 lg:pb-12 text-slate-800 dark:text-slate-100">
+    <div className="min-h-screen bg-[#F7F7F8] dark:bg-[#050508] px-0 sm:px-6 py-4 sm:py-6 transition-colors duration-200 pb-40 lg:pb-12 text-slate-800 dark:text-slate-100">
       <div className="mx-auto max-w-[1440px]">
         
-        {/* Breadcrumb and Header */}
-        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 dark:border-slate-800/60 pb-4 text-left px-3 sm:px-0">
+        {/* Clean Minimal Header */}
+        <div className="mb-3 sm:mb-6 flex items-center sm:items-end justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800/60 pb-3 sm:pb-4 text-left px-3.5 sm:px-0">
           <div>
-            <nav className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
-              <span className="hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer transition" onClick={() => navigate("/")}>Home</span>
+            <nav className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
+              <span className="hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer transition" onClick={() => navigate("/")}>Home</span>
               <ChevronRight size={10} />
               <span className="text-slate-700 dark:text-slate-400">Cart</span>
             </nav>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-950 dark:text-white flex items-center gap-2 tracking-tight">
-              <span>Shopping Cart</span>
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-200/50 dark:bg-slate-800/80 px-2 py-0.5 rounded-md">
-                {cartItems.length} {cartItems.length === 1 ? "Item" : "Items"}
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <h1 className="text-[22px] sm:text-2xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-none">
+                Cart
+              </h1>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
               </span>
-              {itemCount > 0 && (
-                <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/20 px-2.5 py-0.5 rounded-md border border-indigo-100/50 dark:border-indigo-900/30">
-                  {itemCount} Selected
-                </span>
-              )}
-            </h1>
+            </div>
           </div>
+
+          {/* Mobile: inline Select All toggle inside header (removes extra box row) */}
+          {!pageLoading && cartItems.length > 0 && (
+            <label className="flex lg:hidden items-center gap-2 cursor-pointer text-[12px] font-semibold text-slate-800 dark:text-slate-200 select-none shrink-0">
+              <input
+                type="checkbox"
+                checked={cartItems.length > 0 && cartItems.every((item) => item.selected)}
+                onChange={toggleSelectAll}
+                className="h-4 w-4 rounded-[3px] border-slate-300 dark:border-slate-700 cursor-pointer accent-slate-950 dark:accent-white"
+              />
+              <span>
+                All ({selectedItems.length}/{cartItems.length})
+              </span>
+            </label>
+          )}
+
           <button
             onClick={() => navigate("/product")}
-            className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 transition cursor-pointer self-start sm:self-auto"
+            className="hidden lg:flex text-xs font-semibold text-slate-900 dark:text-white hover:text-[#FF5722] items-center gap-1 transition cursor-pointer shrink-0 pb-0.5"
           >
-            <span>Continue Shopping</span>
-            <ArrowRight size={12} />
+            <span>Continue</span>
+            <ArrowRight size={13} />
           </button>
         </div>
 
@@ -633,26 +646,26 @@ const Cart = () => {
           <CartSkeleton />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+            <div className="grid grid-cols-1 gap-4 lg:gap-6 lg:grid-cols-12 items-start">
           
           {/* Left Side: Cart items & Saved items (8 Columns) */}
-          <div className="lg:col-span-8 space-y-4">
+          <div className="lg:col-span-8 space-y-2.5 sm:space-y-4 px-3 sm:px-0">
             
-            {/* Select All Banner */}
+            {/* Select All Banner (Desktop only; mobile integrates into header) */}
             {cartItems.length > 0 && (
-              <div className="flex items-center justify-between bg-white dark:bg-[#0F131C] border border-slate-200 dark:border-slate-800 rounded p-3 px-4 shadow-xs text-left">
-                <label className="flex items-center gap-2.5 cursor-pointer text-[11px] font-bold text-slate-700 dark:text-slate-400 select-none">
+              <div className="hidden lg:flex items-center justify-between bg-white dark:bg-[#0F131C] border border-slate-200/90 dark:border-slate-800 rounded-[6px] py-2.5 px-3.5 text-left">
+                <label className="flex items-center gap-2.5 cursor-pointer text-[12px] font-semibold text-slate-800 dark:text-slate-200 select-none">
                   <input
                     type="checkbox"
                     checked={cartItems.length > 0 && cartItems.every((item) => item.selected)}
                     onChange={toggleSelectAll}
-                    className="h-4.5 w-4.5 rounded border-slate-300 dark:border-slate-700 text-indigo-600 cursor-pointer accent-indigo-600 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+                    className="h-4 w-4 rounded-[3px] border-slate-300 dark:border-slate-700 cursor-pointer accent-slate-950 dark:accent-white"
                   />
                   <span>Select All ({cartItems.length})</span>
                 </label>
                 {selectedItems.length > 0 && (
-                  <span className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">
-                    {selectedItems.length} Checked
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    {selectedItems.length} selected
                   </span>
                 )}
               </div>
@@ -817,24 +830,30 @@ const Cart = () => {
                       </div>
                     </div>
 
-                    {/* MOBILE CARD VIEW */}
+                    {/* MOBILE CARD VIEW (Crisp Clean White Card, Sharp Corners) */}
                     <div
-                      className={`block lg:hidden rounded border p-4 shadow-xs transition-all duration-300 ${ item.selected ? "border-amber-500/30 bg-amber-500/5" : "border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0F131C]" }`}
+                      className={`block lg:hidden rounded-[6px] p-3.5 transition-colors duration-200 border bg-white dark:bg-[#0F131C] ${
+                        item.selected
+                          ? "border-slate-300 dark:border-slate-700"
+                          : "border-slate-200/80 dark:border-slate-800/80 opacity-75"
+                      }`}
                     >
                       {/* Top Row: Checkbox, Image, Title & Attributes */}
                       <div className="flex gap-3 items-start">
-                        {/* Checkbox Selector */}
-                        <div className="flex items-center justify-center shrink-0 mt-2">
+                        <div className="flex items-center justify-center shrink-0 pt-1">
                           <input
                             type="checkbox"
                             checked={item.selected}
                             onChange={() => toggleSelectItem(index)}
-                            className="h-4.5 w-4.5 rounded border-slate-300 dark:border-slate-700 text-indigo-600 cursor-pointer accent-indigo-600 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+                            className="h-4 w-4 rounded-[3px] border-slate-300 dark:border-slate-700 cursor-pointer accent-slate-950 dark:accent-white"
                           />
                         </div>
 
                         {/* Product Image Frame */}
-                        <div className="h-20 w-20 flex items-center justify-center rounded bg-slate-50 dark:bg-[#0C0F16] overflow-hidden border border-slate-200 dark:border-slate-800 p-1.5 shrink-0 shadow-xs">
+                        <div
+                          onClick={() => navigate(`/product/${item.product._id}`)}
+                          className="h-20 w-20 flex items-center justify-center rounded-[4px] bg-[#F7F7F8] dark:bg-[#0C0F16] overflow-hidden border border-slate-100 dark:border-slate-800 p-1.5 shrink-0 cursor-pointer"
+                        >
                           <img
                             src={imageUrl}
                             className="h-full w-full object-contain"
@@ -843,113 +862,101 @@ const Cart = () => {
                         </div>
 
                         {/* Details (Right of Image) */}
-                        <div className="flex-1 min-w-0 text-left">
-                          <h3 className="text-xs font-black text-slate-900 dark:text-white leading-snug line-clamp-2 tracking-tight">
+                        <div className="flex-1 min-w-0 text-left space-y-1">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400 truncate">
+                            {item.product.brand || item.product.category}
+                          </p>
+                          <h3
+                            onClick={() => navigate(`/product/${item.product._id}`)}
+                            className="text-[13px] font-bold text-slate-950 dark:text-white leading-snug line-clamp-2 cursor-pointer"
+                          >
                             {item.product.name}
                           </h3>
-                          
-                          {/* Brand & Category */}
-                          <div className="flex items-center gap-1.5 mt-1">
-                            <BrandLogo
-                              brand={item.product.brand || "Acme"}
-                              brandDomain={item.product.brandDomain}
-                              className="w-3 h-3 rounded-2xs shrink-0"
-                            />
-                            <p className="text-[9px] font-bold uppercase tracking-wider text-[#10B981]">
-                              {item.product.category} · {item.product.brand || "Acme"}
-                            </p>
-                          </div>
 
-                          {/* Selected Size Badge */}
                           {item.size && (
-                            <div className="mt-1">
-                              <span className="inline-block text-[9px] font-black bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded border border-slate-200/40 dark:border-white/[0.04] uppercase tracking-wider">
-                                {item.size.includes(":") ? (
-                                  item.size.split(",").map(pair => {
+                            <span className="inline-block text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-[3px]">
+                              {item.size.includes(":")
+                                ? item.size.split(",").map((pair) => {
                                     const [k, v] = pair.split(":");
                                     return `${k}: ${v}`;
-                                  }).join(" • ")
-                                ) : (
-                                  `Size ${item.size}`
-                                )}
-                              </span>
-                            </div>
+                                  }).join(" · ")
+                                : `Size ${item.size}`}
+                            </span>
                           )}
                         </div>
                       </div>
 
-                      {/* Middle Row: Price, Stock, Stepper */}
-                      <div className="mt-3.5 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4">
-                        {/* Pricing Info */}
-                        <div className="text-left">
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="text-sm font-black text-slate-900 dark:text-white">
-                              ₹{itemPrice.toLocaleString("en-IN")}
-                            </span>
-                            {discountPercent > 0 && (
-                              <span className="text-[10px] font-semibold text-slate-400 line-through">
-                                  ₹{originalPrice.toLocaleString("en-IN")}
-                              </span>
-                            )}
-                          </div>
+                      {/* Middle Row: Price & Stepper */}
+                      <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3">
+                        <div className="flex items-baseline gap-1.5 flex-wrap text-left">
+                          <span className="text-[16px] font-extrabold text-slate-950 dark:text-white tabular-nums leading-none">
+                            ₹{itemPrice.toLocaleString("en-IN")}
+                          </span>
                           {discountPercent > 0 && (
-                            <span className="text-[9px] font-black bg-rose-500/10 text-rose-600 dark:text-rose-400 px-1.5 py-0.5 rounded border border-rose-500/20 mt-0.5 inline-block">
-                              {discountPercent}% OFF
-                            </span>
+                            <>
+                              <span className="text-[11px] font-normal text-slate-400 line-through tabular-nums">
+                                ₹{originalPrice.toLocaleString("en-IN")}
+                              </span>
+                              <span className="text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400">
+                                {discountPercent}% off
+                              </span>
+                            </>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <div className="flex items-center rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0C0F16] overflow-hidden h-7 shrink-0 p-0.5">
+                        <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex items-center rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0C0F16] overflow-hidden h-8">
                             <button
                               onClick={() => updateQty(index, item.qty - 1)}
-                              className="h-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-[#1e293b]/40 dark:hover:bg-[#1e293b]/85 text-slate-550 hover:text-slate-705 transition px-2 rounded-xs active:scale-90"
+                              aria-label="Decrease quantity"
+                              className="h-full px-2.5 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer active:scale-90"
                             >
-                              <Minus className="h-2 w-2 stroke-[3]" />
+                              <Minus className="h-3 w-3 stroke-[2.5]" />
                             </button>
-                            <span className="min-w-5 text-center text-xs font-black text-slate-900 dark:text-white">
+                            <span className="min-w-6 text-center text-xs font-bold text-slate-950 dark:text-white tabular-nums">
                               {item.qty}
                             </span>
                             <button
                               onClick={() => updateQty(index, item.qty + 1)}
-                              className="h-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-[#1e293b]/40 dark:hover:bg-[#1e293b]/85 text-slate-550 hover:text-slate-705 transition px-2 rounded-xs active:scale-90"
+                              aria-label="Increase quantity"
+                              className="h-full px-2.5 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer active:scale-90"
                             >
-                              <Plus className="h-2 w-2 stroke-[3]" />
+                              <Plus className="h-3 w-3 stroke-[2.5]" />
                             </button>
                           </div>
 
                           <button
                             onClick={() => removeItem(index)}
-                            className="p-1.5 text-slate-400 hover:text-rose-500 rounded-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+                            aria-label="Remove item"
+                            className="h-8 w-8 flex items-center justify-center text-slate-400 hover:text-rose-500 rounded-[4px] hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                             title="Remove"
                           >
-                            <Trash2 size={14} className="stroke-[2.5]" />
+                            <Trash2 size={15} strokeWidth={2} />
                           </button>
                         </div>
                       </div>
 
-                      {/* Bottom Row: Wishlist, Save for later, Est Delivery */}
-                      <div className="mt-2.5 pt-2.5 border-t border-dashed border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                      {/* Bottom Row: Wishlist, Save for later, Delivery */}
+                      <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/70 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
                         <div className="flex items-center gap-4">
                           <button
                             onClick={() => moveToWishlist(index)}
-                            className="flex items-center gap-1 hover:text-rose-500 transition cursor-pointer"
+                            className="flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition cursor-pointer"
                           >
-                            <Heart size={11} className="stroke-[2.5]" />
+                            <Heart size={12} strokeWidth={1.9} />
                             <span>Wishlist</span>
                           </button>
                           <button
                             onClick={() => saveForLater(index)}
-                            className="flex items-center gap-1 hover:text-indigo-600 transition cursor-pointer"
+                            className="flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition cursor-pointer"
                           >
-                            <Bookmark size={11} className="stroke-[2.5]" />
-                            <span>Save Later</span>
+                            <Bookmark size={12} strokeWidth={1.9} />
+                            <span>Save</span>
                           </button>
                         </div>
 
-                        {/* Delivery Date */}
-                        <div className="flex items-center gap-1 text-[9px] font-bold text-slate-400 dark:text-slate-500 lowercase">
-                          <Truck size={10} className="text-emerald-500 shrink-0" />
+                        <div className="flex items-center gap-1 text-[10.5px] text-emerald-700 dark:text-emerald-400 font-medium">
+                          <Truck size={11} strokeWidth={2} className="shrink-0" />
                           <span>by {getDeliveryDate()}</span>
                         </div>
                       </div>
@@ -1336,27 +1343,30 @@ const Cart = () => {
 
       {/* Mobile Sticky Bottom Checkout Bar */}
       {!pageLoading && cartItems.length > 0 && (
-        <div className="lg:hidden fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 bg-white/95 dark:bg-[#0F131C]/95 backdrop-blur-md border-t border-slate-200/60 dark:border-slate-800/80 p-4 shadow-[0_-6px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_-6px_20px_rgba(0,0,0,0.3)] flex items-center justify-between select-none animate-slideUp">
-        <div className="text-left">
-          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider leading-none">Total Amount</p>
-          <div className="flex items-baseline gap-1.5 mt-1">
-            <span className="text-lg font-black text-slate-950 dark:text-white leading-none">
+        <div className="lg:hidden fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 bg-white dark:bg-[#0F131C] border-t border-slate-200 dark:border-slate-800 px-3.5 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] flex items-center justify-between gap-3 select-none">
+          <div className="text-left min-w-0">
+            <span className="text-[19px] font-extrabold text-slate-950 dark:text-white tabular-nums leading-none block">
               ₹{grandTotal.toLocaleString("en-IN")}
             </span>
+            {savings > 0 && (
+              <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 leading-none">
+                You save ₹{savings.toLocaleString("en-IN")}
+              </p>
+            )}
           </div>
-          {savings > 0 && (
-            <p className="text-[9px] font-bold text-emerald-650 mt-0.5">Saved: ₹{savings.toLocaleString("en-IN")}</p>
-          )}
+          <button
+            disabled={itemCount === 0}
+            onClick={handleCheckout}
+            className={`px-6 h-11 rounded-[4px] text-[13px] font-bold tracking-wide text-white dark:text-slate-950 flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0 border-none cursor-pointer ${
+              itemCount === 0
+                ? "bg-slate-300 dark:bg-slate-800 text-slate-500 cursor-not-allowed"
+                : "bg-slate-950 hover:bg-[#FF5722] dark:bg-white dark:hover:bg-[#FF5722] dark:hover:text-white"
+            }`}
+          >
+            <span>Checkout ({itemCount})</span>
+            <ArrowRight size={14} strokeWidth={2.5} />
+          </button>
         </div>
-        <button
-          disabled={itemCount === 0}
-          onClick={handleCheckout}
-          className={`px-5 py-3 rounded text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5 transition active:scale-95 shadow-md border-none ${ itemCount === 0 ? "bg-slate-300 dark:bg-slate-800 cursor-not-allowed hover:shadow-none" : "bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-450 hover:to-emerald-550" }`}
-        >
-          <Lock size={12} className="stroke-[2.5]" />
-          <span>Checkout ({itemCount})</span>
-        </button>
-      </div>
       )}
 
     </div>

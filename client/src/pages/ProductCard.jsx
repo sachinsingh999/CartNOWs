@@ -371,17 +371,19 @@ const ProductCard = ({ product, compact = false, onQuickView }) => {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (onQuickView) onQuickView(product);
-              }}
-              className="h-8 w-8 shrink-0 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-[4px] flex items-center justify-center text-slate-600 dark:text-slate-300 transition active:scale-95 border border-slate-200/80 dark:border-slate-700 cursor-pointer"
-              title="Quick View"
-            >
-              <Eye size={13} className="stroke-[2.2]" />
-            </button>
+            {onQuickView && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onQuickView(product);
+                }}
+                className="h-8 w-8 shrink-0 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-[4px] flex items-center justify-center text-slate-600 dark:text-slate-300 transition active:scale-95 border border-slate-200/80 dark:border-slate-700 cursor-pointer"
+                title="Quick View"
+              >
+                <Eye size={13} className="stroke-[2.2]" />
+              </button>
+            )}
           </div>
         </div>
       </div>

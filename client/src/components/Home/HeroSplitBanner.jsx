@@ -653,7 +653,7 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
                   slide.bgGradient || CAMPAIGN_THEMES.fashion.bgGradient
                 } border ${
                   slide.borderColor || "border-black/[0.04] dark:border-white/[0.08]"
-                } overflow-hidden cursor-pointer flex flex-col justify-between`}
+                } overflow-hidden cursor-pointer flex flex-col justify-end`}
               >
                 {slide.isPhoto ? (
                   <>
@@ -665,11 +665,11 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
                       loading={idx <= 1 ? "eager" : "lazy"}
                       decoding="async"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/88 via-slate-950/35 to-transparent" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent" />
                   </>
                 ) : (
                   <>
-                    <div className="absolute inset-x-0 top-3 bottom-[112px] flex items-end justify-center px-3 pointer-events-none overflow-hidden [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]">
+                    <div className="absolute inset-x-0 top-3 bottom-[132px] flex items-end justify-center px-3 pointer-events-none overflow-hidden [mask-image:linear-gradient(to_bottom,black_88%,transparent_100%)]">
                       <img
                         src={slide.image}
                         alt={slide.alt || titleText}
@@ -679,14 +679,14 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
                         decoding="async"
                       />
                     </div>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[155px] bg-gradient-to-t from-white/75 via-white/35 to-transparent dark:from-slate-950/90 dark:via-slate-950/50" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[185px] bg-gradient-to-t from-white/85 via-white/50 to-transparent dark:from-slate-950/92 dark:via-slate-950/55" />
                   </>
                 )}
 
-                {/* Top Eyebrow Badge */}
-                <div className="relative z-10 p-4 flex items-start justify-start">
+                {/* Bottom Content Stack (Eyebrow moved here so model face/hair is never overlapped) */}
+                <div className="relative z-10 p-4 pt-2 flex flex-col items-start text-left gap-1.5">
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-[9.5px] font-extrabold uppercase tracking-[0.1em] border backdrop-blur-sm ${
+                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] text-[9.5px] font-extrabold uppercase tracking-[0.1em] border backdrop-blur-sm ${
                       slide.isPhoto
                         ? "bg-slate-950/45 text-white border-white/25"
                         : slide.tagPillBg || CAMPAIGN_THEMES.fashion.tagPillBg
@@ -701,10 +701,7 @@ const HeroSplitBanner = ({ homepageData, onAddToCart, wishlist: externalWishlist
                     />
                     <span>{slide.tag || "FEATURED"}</span>
                   </span>
-                </div>
 
-                {/* Bottom Content Stack */}
-                <div className="relative z-10 p-4 pt-2 flex flex-col items-start text-left gap-1.5">
                   <h2
                     className={`text-[24px] min-[390px]:text-[26px] font-extrabold leading-[1.08] tracking-tight line-clamp-2 ${
                       slide.isPhoto

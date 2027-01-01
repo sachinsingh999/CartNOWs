@@ -570,13 +570,13 @@ const Categories = () => {
   }, [dbCategories, selectedBubble, searchQuery, sortBy]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#07090E] text-slate-800 dark:text-slate-100 font-sans transition-colors duration-200 pb-12 w-full">
-      {/* ================= 1. CATEGORIES TOP HERO BANNER SLIDESHOW (FULL WIDTH, ZERO TOP GAP, BALANCED DESKTOP LAYOUT) ================= */}
+    <div className="min-h-screen bg-white dark:bg-[#07090E] text-slate-800 dark:text-slate-100 font-sans transition-colors duration-200 pb-16 w-full">
+      {/* ================= 1. DESKTOP HERO BANNER (hidden on mobile so categories appear immediately) ================= */}
       <div
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         style={{ backgroundColor: activeSlide?.bgColor || undefined }}
-        className={`relative overflow-hidden rounded-none bg-gradient-to-r ${activeSlide?.gradient || "from-[#EFF6FF] via-[#F3F4FD] to-[#E9EFFD] dark:from-[#0F172A] dark:via-[#111C38] dark:to-[#0B132B]"} border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs w-full transition-colors duration-700 m-0 p-0 border-t-0`}
+        className={`hidden md:block relative overflow-hidden rounded-none bg-gradient-to-r ${activeSlide?.gradient || "from-[#EFF6FF] via-[#F3F4FD] to-[#E9EFFD] dark:from-[#0F172A] dark:via-[#111C38] dark:to-[#0B132B]"} border-b border-slate-200/80 dark:border-slate-800/80 w-full transition-colors duration-700 m-0 p-0 border-t-0`}
       >
         {/* Subtle Ambient Background Gradients & Glow Orbs */}
         <div className="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-blue-400/20 dark:bg-blue-600/15 blur-[90px] pointer-events-none" />
@@ -778,204 +778,211 @@ const Categories = () => {
         )}
       </div>
 
-        <div className="w-full px-0 sm:px-4 lg:px-6 py-2.5 space-y-5">
-          {/* ================= 2. HORIZONTAL CATEGORY ICON BUBBLES BAR (MOVING LEFT-TO-RIGHT INFINITE TICKER, NO SCROLLBAR) ================= */}
-        <div className="w-full overflow-hidden py-2.5 sm:py-3.5 select-none relative group/marquee">
-          {/* Subtle ambient fade on left and right edges */}
-          <div className="absolute left-0 top-0 bottom-0 w-6 sm:w-12 bg-gradient-to-r from-[#F8FAFC] dark:from-[#07090E] to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-6 sm:w-12 bg-gradient-to-l from-[#F8FAFC] dark:from-[#07090E] to-transparent z-10 pointer-events-none" />
+        <div className="w-full max-w-7xl mx-auto px-3.5 sm:px-5 lg:px-8 pt-4 md:pt-5 pb-4 space-y-4">
+          {/* ================= MOBILE COMPACT HEADER + SEARCH (< md) ================= */}
+          <div className="flex flex-col gap-3 md:hidden">
+            <div className="flex items-baseline justify-between gap-2">
+              <h1 className="text-[22px] font-extrabold text-slate-950 dark:text-white tracking-tight leading-none">
+                Categories
+              </h1>
+              <span className="text-[12px] font-medium text-slate-500 dark:text-slate-400">
+                {displayCards.length} departments
+              </span>
+            </div>
 
-          <div
-            className="flex items-center gap-4 sm:gap-6 lg:gap-7 w-max category-marquee-track cursor-pointer hover:[animation-play-state:paused] py-1.5 px-2"
-            style={{
-              animation: "marquee-left-to-right 34s linear infinite"
-            }}
-          >
-            {[...QUICK_BUBBLE_CATEGORIES, ...QUICK_BUBBLE_CATEGORIES].map((item, idx) => {
-              const IconComp = item.icon;
-              const isActive = selectedBubble === item.id;
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Search size={15} className="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search categories..."
+                  className="w-full h-10 bg-slate-100/90 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-[6px] pl-9 pr-8 text-[13px] font-medium text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-slate-400 dark:focus:border-slate-600"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
 
-              return (
-                <div
-                  key={`${item.id}-${idx}`}
-                  onClick={() => setSelectedBubble(item.id)}
-                  className="flex flex-col items-center gap-2 cursor-pointer group select-none transition-transform duration-200 hover:-translate-y-1 shrink-0"
-                >
-                  {/* Circular Bubble */}
-                  <div
-                    className={`w-14 h-14 sm:w-16 sm:h-16 lg:w-[72px] lg:h-[72px] rounded-full flex items-center justify-center transition-all duration-300 shadow-xs ${isActive
-                      ? "bg-blue-50/90 dark:bg-blue-950/70 border-[2px] border-[#3B5AFE] text-[#3B5AFE] shadow-md scale-105 ring-3 ring-blue-500/20"
-                      : "bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 hover:shadow-xs"
-                      }`}
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort categories"
+                className="h-10 shrink-0 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-[6px] px-2.5 text-[12px] font-semibold text-slate-800 dark:text-slate-200 outline-none cursor-pointer"
+              >
+                <option value="popular">Popular</option>
+                <option value="count">Most Items</option>
+                <option value="alphabetical">A–Z</option>
+              </select>
+            </div>
+          </div>
+
+          {/* ================= 2. STATIC MONOCHROME CATEGORY FILTER STRIP (NO MOVING MARQUEE) ================= */}
+          <div className="w-full border-b border-slate-200/80 dark:border-slate-800/80 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
+            <div className="flex items-stretch gap-5 sm:gap-3 overflow-x-auto scrollbar-hide select-none pb-0 sm:pb-3">
+              {QUICK_BUBBLE_CATEGORIES.filter((item) => item.id !== "more").map((item) => {
+                const IconComp = item.icon;
+                const isActive = selectedBubble === item.id;
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedBubble(item.id)}
+                    className={`relative flex flex-col sm:flex-row items-center justify-end sm:justify-center gap-1 sm:gap-2 pb-2.5 pt-1 sm:py-2 sm:px-3.5 sm:rounded-[4px] sm:border shrink-0 min-w-[52px] sm:min-w-0 cursor-pointer transition-colors ${
+                      isActive
+                        ? "text-slate-950 dark:text-white sm:bg-slate-950 sm:text-white sm:border-slate-950 dark:sm:bg-white dark:sm:text-slate-950"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white sm:bg-white sm:dark:bg-slate-900 sm:border-slate-200 sm:dark:border-slate-800"
+                    }`}
                   >
                     <IconComp
-                      size={26}
-                      strokeWidth={1.8}
-                      className={`transition-transform duration-300 group-hover:scale-110 w-6 h-6 sm:w-7 sm:h-7 lg:w-[30px] lg:h-[30px] ${isActive ? "text-[#3B5AFE]" : item.color
-                        }`}
+                      size={21}
+                      strokeWidth={isActive ? 2 : 1.55}
+                      className="sm:w-4 sm:h-4 shrink-0"
                     />
-                  </div>
-
-                  {/* Label */}
-                  <span
-                    className={`text-[11px] sm:text-xs font-semibold tracking-tight text-center transition-colors duration-200 ${isActive
-                      ? "font-bold text-[#3B5AFE] dark:text-[#5373FF]"
-                      : "text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white"
+                    <span
+                      className={`text-[11px] sm:text-[12px] leading-none whitespace-nowrap ${
+                        isActive ? "font-semibold" : "font-medium"
                       }`}
-                  >
-                    {item.label}
-                  </span>
-                </div>
-              );
-            })}
+                    >
+                      {item.label}
+                    </span>
+                    {isActive && (
+                      <span className="sm:hidden absolute bottom-0 inset-x-0 h-[2px] bg-slate-950 dark:bg-white" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
-        {/* ================= 3. POPULAR CATEGORIES SECTION (SHARP CORNERS) ================= */}
+        {/* ================= 3. CLEAN CATEGORY GRID ================= */}
         <div id="popular-categories-grid" className="space-y-3.5 scroll-mt-20">
 
-          {/* Section Header with Title, Search & Filter Controls */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 px-3 sm:px-0">
-
-            {/* Title & Subtitle */}
+          {/* Desktop Section Header with Search & Sort */}
+          <div className="hidden md:flex items-end justify-between gap-3">
             <div className="text-left">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                Popular Categories
+              <h2 className="text-xl lg:text-2xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+                {selectedBubble === "all" ? "All Categories" : QUICK_BUBBLE_CATEGORIES.find((c) => c.id === selectedBubble)?.label || "Categories"}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                Discover our most loved departments
+                {displayCards.length} departments available
               </p>
             </div>
 
-            {/* Right Controls: Search + Sort Dropdown + View All */}
-            <div className="flex flex-wrap items-center gap-2">
-
-              {/* Search Bar */}
-              <div className="relative min-w-[220px] sm:min-w-[280px]">
+            <div className="flex items-center gap-2">
+              <div className="relative w-[260px]">
                 <Search size={14} className="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search categories or departments..."
-                  className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm pl-9 pr-8 py-1.5 text-xs font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-blue-500 shadow-xs"
+                  placeholder="Search categories..."
+                  className="w-full h-9 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] pl-9 pr-8 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-slate-400"
                 />
                 {searchQuery && (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                   >
                     <X size={13} />
                   </button>
                 )}
               </div>
 
-              {/* Sort By Dropdown */}
-              <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 shadow-xs">
-                <span className="text-slate-400 font-medium mr-1">Sort by:</span>
+              <div className="flex items-center h-9 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] px-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <span className="text-slate-400 font-medium mr-1">Sort:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-transparent border-none outline-none cursor-pointer text-xs font-bold text-slate-900 dark:text-slate-200"
+                  className="bg-transparent border-none outline-none cursor-pointer text-xs font-semibold text-slate-900 dark:text-slate-200"
                 >
                   <option value="popular" className="bg-white dark:bg-slate-900">Popular</option>
-                  <option value="count" className="bg-white dark:bg-slate-900">Items Count</option>
-                  <option value="alphabetical" className="bg-white dark:bg-slate-900">Alphabetical</option>
+                  <option value="count" className="bg-white dark:bg-slate-900">Most Items</option>
+                  <option value="alphabetical" className="bg-white dark:bg-slate-900">A–Z</option>
                 </select>
               </div>
 
-              {/* View All Link */}
-              <button
-                onClick={() => {
-                  setSelectedBubble("all");
-                  setSearchQuery("");
-                }}
-                className="inline-flex items-center gap-1 text-xs font-black text-[#4361EE] hover:text-blue-700 transition ml-1 cursor-pointer"
-              >
-                <span>View All</span>
-                <ArrowRight size={13} />
-              </button>
-
+              {(selectedBubble !== "all" || searchQuery) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedBubble("all");
+                    setSearchQuery("");
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-slate-900 dark:text-white hover:text-[#FF5722] transition px-2 cursor-pointer"
+                >
+                  <span>Reset</span>
+                  <ArrowRight size={13} />
+                </button>
+              )}
             </div>
-
           </div>
 
-          {/* 2x4 Visual Photography Cards Grid (Sharp Corners) */}
+          {/* 2-Column Mobile / 4-Column Desktop Sharp Category Cards (No cursive clutter) */}
           {displayCards.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-10 text-center space-y-2">
-              <ShoppingBag size={32} className="mx-auto text-slate-400" />
-              <h3 className="text-base font-bold text-slate-800 dark:text-white">No categories found</h3>
-              <p className="text-xs text-slate-500">We couldn't find any category matching "{searchQuery}".</p>
+            <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[6px] p-10 text-center space-y-2">
+              <ShoppingBag size={28} className="mx-auto text-slate-400" strokeWidth={1.6} />
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">No categories found</h3>
+              <p className="text-xs text-slate-500">Nothing matched "{searchQuery}".</p>
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery("");
                   setSelectedBubble("all");
                 }}
-                className="mt-2 px-4 py-1.5 bg-[#4361EE] text-white rounded-sm text-xs font-bold"
+                className="mt-2 px-4 py-2 bg-slate-950 dark:bg-white text-white dark:text-slate-950 rounded-[4px] text-xs font-bold cursor-pointer"
               >
-                Reset Filters
+                Show All
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <AnimatePresence>
-                {displayCards.map((card, idx) => (
-                  <motion.div
-                    key={card.id}
-                    layout
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.25, delay: idx * 0.03 }}
-                    onClick={() => navigate(`/categories/${card.slug || card.id}`)}
-                    className="group relative overflow-hidden rounded-sm bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
-                  >
-                    {/* Top Photo Frame with Cursive Quote Overlay */}
-                    <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-800">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5">
+              {displayCards.map((card) => (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => navigate(`/categories/${card.slug || card.id}`)}
+                  className="group relative overflow-hidden rounded-[6px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition-all duration-200 active:scale-[0.98] cursor-pointer flex flex-col text-left"
+                >
+                  {/* Clean Photo Frame */}
+                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-800">
+                    <img
+                      src={optimizeImageUrl(card.image, { width: 420, quality: 75 })}
+                      alt={card.name}
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
 
-                      {/* High-res Photography */}
-                      <img
-                        src={optimizeImageUrl(card.image, { width: 420, quality: 75 })}
-                        alt={card.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
-                        decoding="async"
-                      />
-
-                      {/* Subtle Light Top Vignette for Typography Readability */}
-                      <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-transparent pointer-events-none" />
-
-                      {/* Handwritten Cursive Quote Top-Left */}
-                      <div className="absolute top-3 left-3 z-10 select-none max-w-[85%] text-left">
-                        <p className="font-handwriting text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-900 drop-shadow-xs leading-tight">
-                          {card.quote}
-                          {card.hasHeart && <span className="text-pink-500 font-handwriting ml-1">♡</span>}
-                          {card.hasBurst && <span className="text-orange-500 font-handwriting ml-1">✧</span>}
-                        </p>
-                      </div>
-
+                  {/* Minimal Label Row */}
+                  <div className="p-2.5 sm:p-3 flex items-center justify-between gap-2 bg-white dark:bg-slate-900 w-full">
+                    <div className="min-w-0">
+                      <h3 className="text-[13px] sm:text-sm font-bold text-slate-950 dark:text-white group-hover:text-[#FF5722] transition-colors truncate">
+                        {card.name}
+                      </h3>
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        {card.itemsCount}
+                      </p>
                     </div>
-
-                    {/* Bottom Details Row */}
-                    <div className="p-3 flex items-center justify-between bg-white dark:bg-slate-900 text-left">
-                      <div>
-                        <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white group-hover:text-[#4361EE] transition-colors">
-                          {card.name}
-                        </h3>
-                        <p className="text-[10.5px] font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
-                          {card.itemsCount}
-                        </p>
-                      </div>
-
-                      {/* Circular Action Button */}
-                      <div className="w-6.5 h-6.5 rounded-full bg-slate-100 dark:bg-slate-800 group-hover:bg-[#4361EE] text-slate-700 dark:text-slate-300 group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-xs shrink-0">
-                        <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
-                      </div>
-                    </div>
-
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+                    <ArrowRight
+                      size={14}
+                      strokeWidth={2}
+                      className="text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0"
+                    />
+                  </div>
+                </button>
+              ))}
             </div>
           )}
 

@@ -489,69 +489,78 @@ const CatalogDetail = ({ type: propType }) => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 px-0 sm:px-6 lg:px-10 py-4 text-left transition-colors duration-350">
-      <div className="px-3 sm:px-0">
-        {/* Back button */}
-        <button
-          onClick={() => navigate(meta.backPath)}
-          className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors border-none bg-transparent cursor-pointer mb-2"
-        >
-          <ArrowLeft size={13} className="stroke-[2.5]" />
-          <span>{meta.backLabel}</span>
-        </button>
+    <div className="min-h-screen bg-white dark:bg-slate-950 px-0 sm:px-6 lg:px-10 py-3 sm:py-5 text-left transition-colors duration-350">
+      <div className="px-3 sm:px-0 pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-900 mb-3 sm:mb-4">
+        {/* Back button + Count row */}
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <button
+            onClick={() => navigate(meta.backPath)}
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-colors border-none bg-transparent cursor-pointer p-0"
+          >
+            <ArrowLeft size={14} strokeWidth={2} />
+            <span>{meta.backLabel}</span>
+          </button>
 
-        {/* Header section with Per-Page Toolbar */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
-          <div>
-            <span className={`inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md mb-1 ${meta.badgeColor}`}>
-            <HeaderIcon size={10} className="stroke-[2.5]" />
-            {meta.badgeLabel}
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-slate-100 capitalize leading-tight">
-            {meta.title}
-          </h1>
-          <p className="text-[11px] font-bold text-slate-500 mt-0.5">
-            {meta.subtitle}
-          </p>
+          {!loading && products.length > 0 && (
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">
+              {products.length} {products.length === 1 ? "item" : "items"}
+            </span>
+          )}
         </div>
 
-        {!loading && products.length > 0 && (
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-              Per Page:
-            </span>
-            <select
-              value={itemsPerPage}
-              onChange={(e) => {
-                setItemsPerPage(Number(e.target.value));
-                setCurrentPage(1);
-              }}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold px-2 py-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-xs"
-            >
-              <option value={6}>6</option>
-              <option value={9}>9</option>
-              <option value={12}>12</option>
-              <option value={18}>18</option>
-              <option value={24}>24</option>
-            </select>
+        {/* Title + Desktop Toolbar */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3">
+          <div className="min-w-0">
+            <h1 className="text-[22px] sm:text-3xl font-extrabold text-slate-950 dark:text-white capitalize leading-tight tracking-tight truncate">
+              {meta.title}
+            </h1>
+            <p className="hidden sm:block text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+              {meta.subtitle}
+            </p>
           </div>
-        )}
-      </div>
+
+          {!loading && products.length > 0 && (
+            <div className="hidden sm:flex items-center gap-3 self-auto shrink-0">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {products.length} {products.length === 1 ? "product" : "products"}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  Show:
+                </span>
+                <select
+                  value={itemsPerPage}
+                  onChange={(e) => {
+                    setItemsPerPage(Number(e.target.value));
+                    setCurrentPage(1);
+                  }}
+                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold px-2 py-1 rounded-[4px] focus:outline-none focus:border-slate-400 cursor-pointer"
+                >
+                  <option value={6}>6</option>
+                  <option value={9}>9</option>
+                  <option value={12}>12</option>
+                  <option value={18}>18</option>
+                  <option value={24}>24</option>
+                </select>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {loading ? (
         <ProductGridSkeleton count={itemsPerPage} />
       ) : products.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 text-center animate-fade-in">
-          <SlidersHorizontal size={32} className="text-slate-300 dark:text-slate-600 mb-2 animate-bounce" />
-          <h3 className="text-sm font-black text-slate-800 dark:text-white">No Products Found</h3>
-          <p className="text-xs text-slate-400 dark:text-slate-500 font-bold max-w-[320px] mt-0.5 leading-normal">
+        <div className="mx-3 sm:mx-0 flex flex-col items-center justify-center py-16 border border-dashed border-slate-200 dark:border-slate-800 rounded-[6px] bg-slate-50 dark:bg-slate-900 text-center animate-fade-in">
+          <SlidersHorizontal size={28} className="text-slate-400 mb-2" strokeWidth={1.6} />
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">No Products Found</h3>
+          <p className="text-xs text-slate-500 max-w-[300px] mt-1 leading-normal">
             {meta.emptyText}
           </p>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in">
+          <div className="px-2 sm:px-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3.5 animate-fade-in">
             {paginatedProducts.map((p) => (
               <ProductCard key={p._id} product={p} />
             ))}
@@ -559,41 +568,41 @@ const CatalogDetail = ({ type: propType }) => {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                Showing <span className="font-black text-slate-800 dark:text-white">{(currentPage - 1) * itemsPerPage + 1}</span>–
-                <span className="font-black text-slate-800 dark:text-white">{Math.min(currentPage * itemsPerPage, products.length)}</span> of{" "}
-                <span className="font-black text-slate-800 dark:text-white">{products.length}</span> products
+            <div className="mx-3 sm:mx-0 mt-8 pt-5 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Showing <span className="font-bold text-slate-900 dark:text-white">{(currentPage - 1) * itemsPerPage + 1}</span>–
+                <span className="font-bold text-slate-900 dark:text-white">{Math.min(currentPage * itemsPerPage, products.length)}</span> of{" "}
+                <span className="font-bold text-slate-900 dark:text-white">{products.length}</span>
               </p>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
                 <button
                   disabled={currentPage === 1}
                   onClick={() => handlePageChange(1)}
                   title="First Page"
-                  className="p-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition duration-150"
+                  className="p-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition duration-150"
                 >
-                  <ChevronsLeft size={14} className="stroke-[2.5]" />
+                  <ChevronsLeft size={14} className="stroke-[2.2]" />
                 </button>
 
                 <button
                   disabled={currentPage === 1}
                   onClick={() => handlePageChange(currentPage - 1)}
                   title="Previous Page"
-                  className="px-3 py-1.5 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition duration-150 flex items-center gap-1"
+                  className="px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition duration-150 flex items-center gap-1"
                 >
-                  <ChevronLeft size={14} className="stroke-[2.5]" />
+                  <ChevronLeft size={14} className="stroke-[2.2]" />
                   <span>Prev</span>
                 </button>
 
-                <div className="flex items-center gap-1 px-1">
+                <div className="flex items-center gap-1 px-0.5">
                   {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((page) => (
                     <button
                       key={page}
                       onClick={() => handlePageChange(page)}
-                      className={`w-8 h-8 text-xs font-black rounded-lg transition duration-150 cursor-pointer border ${
+                      className={`w-8 h-8 text-xs font-bold rounded-[4px] transition duration-150 cursor-pointer border ${
                         currentPage === page
-                          ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                          ? "bg-slate-950 dark:bg-white text-white dark:text-slate-950 border-slate-950 dark:border-white"
                           : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
                       }`}
                     >
@@ -606,19 +615,19 @@ const CatalogDetail = ({ type: propType }) => {
                   disabled={currentPage === totalPages}
                   onClick={() => handlePageChange(currentPage + 1)}
                   title="Next Page"
-                  className="px-3 py-1.5 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition duration-150 flex items-center gap-1"
+                  className="px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition duration-150 flex items-center gap-1"
                 >
                   <span>Next</span>
-                  <ChevronRight size={14} className="stroke-[2.5]" />
+                  <ChevronRight size={14} className="stroke-[2.2]" />
                 </button>
 
                 <button
                   disabled={currentPage === totalPages}
                   onClick={() => handlePageChange(totalPages)}
                   title="Last Page"
-                  className="p-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition duration-150"
+                  className="p-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition duration-150"
                 >
-                  <ChevronsRight size={14} className="stroke-[2.5]" />
+                  <ChevronsRight size={14} className="stroke-[2.2]" />
                 </button>
               </div>
             </div>

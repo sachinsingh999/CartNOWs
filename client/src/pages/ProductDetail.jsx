@@ -1195,19 +1195,19 @@ ${specsText ? `- Full Specifications: ${specsText}` : ""}
 
         {/* Mobile Product Header: Product Name at Top on Mobile View */}
         {product && (
-          <div className="block lg:hidden px-3.5 sm:px-4 mb-2.5 space-y-1 text-left">
+          <div className="block lg:hidden px-3.5 sm:px-4 mb-2 space-y-1 text-left">
             {product.brand && (
-              <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-blue-600 dark:text-blue-400">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.06em] uppercase text-slate-900 dark:text-slate-100">
                 <span>{product.brand}</span>
                 {product.category && (
                   <>
-                    <span className="text-slate-300 dark:text-slate-700">•</span>
-                    <span className="text-slate-500 dark:text-slate-400 capitalize">{product.category}</span>
+                    <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+                    <span className="text-slate-500 dark:text-slate-400 font-semibold normal-case tracking-normal">{product.category}</span>
                   </>
                 )}
               </div>
             )}
-            <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white leading-snug">
+            <h1 className="text-[18px] sm:text-xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-snug">
               {product.name}
             </h1>
             <BadgeChips product={product} />
@@ -1293,33 +1293,42 @@ ${specsText ? `- Full Specifications: ${specsText}` : ""}
               </div>
 
               {/* Main Media Showcase Window */}
-              <div className="flex-1 relative aspect-[3/4] overflow-hidden rounded-none">
+              <div className="flex-1 relative aspect-square max-h-[340px] sm:max-h-none sm:aspect-[3/4] overflow-hidden bg-[#F7F7F8] dark:bg-slate-900/60 sm:bg-transparent sm:dark:bg-transparent rounded-none border-y border-slate-100 dark:border-slate-900 sm:border-0">
 
                 {/* Float overlays */}
                 {displayStock <= 5 && displayStock > 0 && (
-                  <div className="absolute top-4 left-4 z-25 flex gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-none bg-rose-100/90 dark:bg-rose-950/40 px-3 py-1 text-[9px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 animate-pulse">
-                      Low Stock
+                  <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-25 flex gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-[3px] bg-rose-100/95 dark:bg-rose-950/60 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                      Only {displayStock} left
                     </span>
                   </div>
                 )}
 
+                {/* Mobile Photo Index Pill */}
+                {mediaMode === "image" && displayImages?.length > 1 && (
+                  <span className="sm:hidden absolute bottom-3 left-3 z-25 px-2 py-0.5 rounded-[3px] bg-slate-950/75 text-white text-[10.5px] font-semibold tabular-nums">
+                    {Math.max(1, displayImages.indexOf(mainImg) + 1)} / {displayImages.length}
+                  </span>
+                )}
+
                 {/* Action buttons on image */}
-                <div className="absolute top-4 right-4 z-25 flex flex-col gap-2">
+                <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-25 flex flex-col gap-2">
                   <button
                     onClick={toggleFavorite}
-                    className="h-10 w-10 flex items-center justify-center rounded-none bg-white/95 dark:bg-slate-900/95 text-slate-500 dark:text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:scale-105 active:scale-95 transition cursor-pointer"
+                    aria-label={isFavorite ? "Remove from wishlist" : "Add to wishlist"}
+                    className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center rounded-full sm:rounded-none bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-700/80 sm:border-0 shadow-xs sm:shadow-none text-slate-600 dark:text-slate-300 hover:text-rose-500 active:scale-90 transition cursor-pointer"
                   >
-                    <Heart size={16} className={isFavorite ? "fill-rose-500 stroke-rose-500 scale-105" : ""} />
+                    <Heart size={16} strokeWidth={1.9} className={isFavorite ? "fill-rose-500 stroke-rose-500" : ""} />
                   </button>
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(window.location.href);
                       toast.info("Product link copied to clipboard!");
                     }}
-                    className="h-10 w-10 flex items-center justify-center rounded-none bg-white/95 dark:bg-slate-900/95 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:scale-105 active:scale-95 transition cursor-pointer"
+                    aria-label="Share product"
+                    className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center rounded-full sm:rounded-none bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-700/80 sm:border-0 shadow-xs sm:shadow-none text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white active:scale-90 transition cursor-pointer"
                   >
-                    <Share2 size={16} />
+                    <Share2 size={15} strokeWidth={1.9} />
                   </button>
                 </div>
 
@@ -1339,7 +1348,7 @@ ${specsText ? `- Full Specifications: ${specsText}` : ""}
                       }
                     }}
                     onPointerMove={(e) => {
-                      if (e.pointerType !== "touch" || isZoomed) {
+                      if (e.pointerType !== "touch") {
                         handleMouseMove(e);
                       }
                     }}
@@ -1347,31 +1356,8 @@ ${specsText ? `- Full Specifications: ${specsText}` : ""}
                       setIsZoomed(false);
                       setZoomPos({ x: 50, y: 50 });
                     }}
-                    onPointerDown={(e) => {
-                      if (e.pointerType === "touch") {
-                        setIsZoomed(true);
-                        handleMouseMove(e);
-                      }
-                    }}
-                    onPointerUp={() => {
-                      setIsZoomed(false);
-                      setZoomPos({ x: 50, y: 50 });
-                    }}
-                    onTouchStart={(e) => {
-                      setIsZoomed(true);
-                      handleTouchMove(e);
-                    }}
-                    onTouchMove={handleTouchMove}
-                    onTouchEnd={() => {
-                      setIsZoomed(false);
-                      setZoomPos({ x: 50, y: 50 });
-                    }}
-                    onTouchCancel={() => {
-                      setIsZoomed(false);
-                      setZoomPos({ x: 50, y: 50 });
-                    }}
                     onClick={() => triggerLightbox(displayImages.indexOf(mainImg))}
-                    className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-transparent select-none rounded-none ${isZoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+                    className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-transparent p-4 sm:p-0 select-none rounded-none ${isZoomed ? "cursor-zoom-out" : "cursor-zoom-in"
                       }`}
                   >
                     <img
@@ -1454,7 +1440,7 @@ ${specsText ? `- Full Specifications: ${specsText}` : ""}
             </div>
 
             {/* Horizontal Swipeable thumbnails (Mobile view) */}
-            <div className="sm:hidden flex items-center gap-3 overflow-x-auto mt-3.5 pt-1.5 pb-3 px-1.5 scrollbar-thin">
+            <div className="sm:hidden flex items-center gap-2 overflow-x-auto scrollbar-hide pt-2.5 pb-1 px-3.5">
               {displayImages?.map((img, i) => (
                 <button
                   key={i}
@@ -1462,11 +1448,15 @@ ${specsText ? `- Full Specifications: ${specsText}` : ""}
                     setMainImg(img);
                     setMediaMode("image");
                   }}
-                  className={`relative aspect-[3/4] w-14 overflow-hidden shrink-0 ${mainImg === img && mediaMode === "image" ? "ring-2 ring-slate-950 dark:ring-white" : "opacity-80 hover:opacity-100"}`}
+                  className={`relative w-14 h-14 p-1 rounded-[4px] bg-[#F7F7F8] dark:bg-slate-900 overflow-hidden shrink-0 border transition-colors cursor-pointer ${
+                    mainImg === img && mediaMode === "image"
+                      ? "border-slate-950 dark:border-white"
+                      : "border-slate-200 dark:border-slate-800 opacity-75"
+                  }`}
                 >
                   <img
                     src={img.startsWith("http") ? img : `${backendUrl}/${img}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                     alt="thumbnail"
                     onError={() => markImageBroken(img)}
                   />
@@ -1474,19 +1464,27 @@ ${specsText ? `- Full Specifications: ${specsText}` : ""}
               ))}
               <button
                 onClick={() => setMediaMode("video")}
-                className={`w-14 aspect-[3/4] shrink-0 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900 ${mediaMode === "video" ? "ring-2 ring-slate-950 dark:ring-white" : "opacity-80 hover:opacity-100"}`}
+                className={`w-14 h-14 rounded-[4px] shrink-0 flex flex-col items-center justify-center bg-[#F7F7F8] dark:bg-slate-900 border transition-colors cursor-pointer ${
+                  mediaMode === "video"
+                    ? "border-slate-950 dark:border-white text-slate-950 dark:text-white"
+                    : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                }`}
               >
-                <Video size={14} className="text-slate-500" />
-                <span className="text-[8px] font-bold mt-1">VIDEO</span>
+                <Video size={15} strokeWidth={1.8} />
+                <span className="text-[9px] font-semibold mt-0.5">Video</span>
               </button>
               <button
                 onClick={() => setMediaMode("360")}
-                className={`w-14 aspect-[3/4] shrink-0 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900 ${mediaMode === "360" ? "ring-2 ring-slate-950 dark:ring-white" : "opacity-80 hover:opacity-100"}`}
+                className={`w-14 h-14 rounded-[4px] shrink-0 flex flex-col items-center justify-center bg-[#F7F7F8] dark:bg-slate-900 border transition-colors cursor-pointer ${
+                  mediaMode === "360"
+                    ? "border-slate-950 dark:border-white text-slate-950 dark:text-white"
+                    : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                }`}
               >
-                <Rotate3d size={14} className="text-slate-500" />
-                <span className="text-[8px] font-bold mt-1">360°</span>
+                <Rotate3d size={15} strokeWidth={1.8} />
+                <span className="text-[9px] font-semibold mt-0.5">360°</span>
               </button>
-              <div className="w-2.5 shrink-0" aria-hidden="true" />
+              <div className="w-1 shrink-0" aria-hidden="true" />
             </div>
 
             {/* Trust Badges Card (Desktop only in Column 1, mobile places it at bottom below buy actions) */}
@@ -1512,27 +1510,32 @@ ${specsText ? `- Full Specifications: ${specsText}` : ""}
               </div>
             </div>
 
-            {/* Review Rating Bar at bottom of image section (Mobile view) */}
-            <div className="sm:hidden px-3.5 py-1 flex items-center justify-between text-left">
-              <button
-                type="button"
-                onClick={() => {
-                  const revSection = document.getElementById("customer-reviews-section");
-                  if (revSection) {
-                    setOpenSections(prev => ({ ...prev, reviews: true }));
-                    revSection.scrollIntoView({ behavior: "smooth" });
-                  }
-                }}
-                className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer active:scale-95 transition-all"
-              >
-                <div className="flex items-center gap-1 px-2 py-0.5 bg-emerald-600 text-white rounded-none text-[11px] font-black">
-                  <span>{averageRating ? averageRating.toFixed(1) : "4.6"}</span>
-                  <Star size={10} className="fill-white stroke-none" />
-                </div>
-                <span className="text-slate-300 dark:text-slate-700 font-normal">•</span>
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2">{reviewCount || "245"} Ratings & Reviews</span>
-              </button>
-            </div>
+            {/* Review Rating Bar at bottom of image section (Mobile view - real data only) */}
+            {(averageRating > 0 || reviewCount > 0) && (
+              <div className="sm:hidden px-3.5 pt-1 flex items-center justify-between text-left">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const revSection = document.getElementById("customer-reviews-section");
+                    if (revSection) {
+                      setOpenSections(prev => ({ ...prev, reviews: true }));
+                      revSection.scrollIntoView({ behavior: "smooth" });
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer active:opacity-75 transition"
+                >
+                  <div className="flex items-center gap-1 px-1.5 py-0.5 bg-emerald-600 text-white rounded-[3px] text-[11px] font-bold">
+                    <span>{averageRating.toFixed(1)}</span>
+                    <Star size={10} className="fill-white stroke-none" />
+                  </div>
+                  {reviewCount > 0 && (
+                    <span className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400">
+                      {reviewCount.toLocaleString("en-IN")} {reviewCount === 1 ? "Rating" : "Ratings"}
+                    </span>
+                  )}
+                </button>
+              </div>
+            )}
 
           </div>
 
